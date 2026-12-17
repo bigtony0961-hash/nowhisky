@@ -139,6 +139,7 @@ function ach(id){
   const n=Object.keys(SAVE.ach).length, tot=Object.keys(ACH).length;
   toast(`체험 달성 ✔ ${ACH[id]} (${n}/${tot}) · 💰+30`);
   if(n===tot) setTimeout(()=>toast('🌙 오늘 밤 노위스키의 모든 걸 즐기셨어요!'),2800);
+  storyCheck();
   hud();
 }
 let drink=null, sips=0, nowLP=null;
@@ -862,7 +863,7 @@ if(GTA){ cam.pitch=.3; cam.dist=7.5; cam.yaw=Math.PI; }
 body.night #radar{border-color:#D4A853}`;
   document.head.appendChild(css);
   mk('canvas','radar').width=192; $('#radar').height=192;
-  mk('div','mis','<b>임무</b><div id="mt"></div>');
+  mk('div','mis','<b id="mh">임무</b><div id="mt"></div>');
   mk('div','joy','<i id="jk"></i>'); const eb=mk('button','eb','<b>E</b><span id="el"></span>'); eb.style.display='none';
   const jb=$('#joy'), jk=$('#jk'); let jid=null;
   const setJ=e=>{ const r=jb.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; let dx=(e.clientX-cx)/46, dy=(e.clientY-cy)/46; const m=Math.hypot(dx,dy); if(m>1){ dx/=m; dy/=m; } JOY.x=Math.abs(dx)<.15?0:dx; JOY.y=Math.abs(dy)<.15?0:dy; jk.style.transform=`translate(${dx*34}px,${dy*34}px)`; };
@@ -883,20 +884,22 @@ function interact(){ if(!started||modalOn) return; ac(); const o=nearestThing();
 addEventListener('keydown',e=>{ if(e.key.toLowerCase()==='e'&&started&&!modalOn&&!e.repeat) interact(); });
 const MIS=[['door','입구 문을 열고 들어가기','door'],['talk','바텐더와 이야기하기','bartB'],['drink','음료를 주문해서 받기','bartA'],['sit','바 의자에 앉기','SEAT:bar'],['lp','LP 선반에서 음반 고르기','lp'],['whisky','위스키 선반 구경하기','shelf'],['photo','트리 앞에서 사진 찍기','tree'],['piano','피아노 의자에 앉아 연주하기','SEAT:piano'],['drums','드럼 의자에 앉아 연주하기','SEAT:drums'],['cocktail','칵테일 만들기 — 바텐더에게 말 걸기','bartC','night'],['brunch','브런치 만들기 — 바텐더에게 말 걸기','bartC','day'],['gather','재료 구하러 가기 (🧺 버튼)',null,'night']];
 function curMission(){
-  for(const m of MIS){ if(SAVE.ach[m[0]]) continue; if(m[3]==='night'&&isDay) continue; if(m[3]==='day'&&!isDay) continue;
+  const chp=STORY[SAVE.story.done], want=chp?chp.need.filter(n=>!needDone(n)).map(n=>{ const a=n.split('|'); return a.length>1?(a.includes('cocktail')?(isDay?'brunch':'cocktail'):a[0]):n; }):null;
+  for(const m of MIS){ if(SAVE.ach[m[0]]) continue; if(want&&want.length&&!want.includes(m[0])) continue; if(m[3]==='night'&&isDay) continue; if(m[3]==='day'&&!isDay) continue;
     let tg=null; const key=m[2];
     if(key&&key.startsWith('SEAT:')){ const ty=key.slice(5); let bd=1e9; SEATS.filter(s=>s.type===ty).forEach(s=>{ const d=Math.hypot(s.x+.5-p.x/TS,s.y+.5-p.y/TS); if(d<bd){ bd=d; tg={x:s.x+.5,z:s.y+.5}; } }); }
     else if(key){ const o=OBJ.find(q=>q.id===key); if(o){ const r=o.r; tg={x:(r[0]+r[2]+1)/2,z:(r[1]+r[3]+1)/2}; } }
-    return {text:m[1],tg}; }
-  return {text:'모든 체험 완료! 자유롭게 즐기세요',tg:null};
+    return {text:m[1],tg,head:chp?chp.t:'임무'}; }
+  return {text:chp&&chp.need.some(n=>!needDone(n))?chp.t+' — 체험 목록을 이어가세요':'모든 이야기를 마쳤어요. 자유롭게 즐기세요',tg:null,head:chp?chp.t:'자유 모드'};
 }
 const mkTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle='#ffd23a'; g.strokeStyle='#14100d'; g.lineWidth=4; g.beginPath(); g.moveTo(32,4); g.lineTo(52,32); g.lineTo(32,60); g.lineTo(12,32); g.closePath(); g.fill(); g.stroke(); return new THREE.CanvasTexture(c); })();
 const missionMk=new THREE.Sprite(new THREE.SpriteMaterial({map:mkTex,transparent:true,depthTest:false})); missionMk.scale.set(.55,.7,1); missionMk.renderOrder=12; missionMk.visible=false; scene.add(missionMk);
 let gtaN=0, curM={text:'',tg:null};
 function gtaTick(dt){
-  if(!started) return; const t=performance.now()/1000;
+  if(!started) return; storyTick(); const t=performance.now()/1000;
   if((gtaN++%12)===0){ curM=curMission(); }
   const px=p.x/TS, pz=p.y/TS;
+  const mh=$('#mh'); if(mh&&curM.head&&mh.textContent!==curM.head) mh.textContent=curM.head;
   const mt=$('#mt'); if(mt){ const d=curM.tg?Math.round(Math.hypot(curM.tg.x-px,curM.tg.z-pz)):null; const h=curM.text+(d!=null?` <span>· ${d}m</span>`:''); if(mt._h!==h){ mt._h=h; mt.innerHTML=h; } }
   if(curM.tg&&!modalOn){ missionMk.visible=true; missionMk.position.set(curM.tg.x,3.9+.15*Math.sin(t*3),curM.tg.z); } else missionMk.visible=false;
   const o=modalOn?null:nearestThing(), eb=$('#eb');
@@ -916,6 +919,65 @@ function drawRadar(px,pz,t){
   g.save(); g.translate(C,C); const hx=Math.sin(faceAng), hz=Math.cos(faceAng); const sx=hx*Math.cos(cam.yaw)-hz*Math.sin(cam.yaw), sy=hx*Math.sin(cam.yaw)+hz*Math.cos(cam.yaw);
   g.rotate(Math.atan2(sx,-sy)); g.fillStyle='#fff'; g.strokeStyle='#000'; g.lineWidth=2; g.beginPath(); g.moveTo(0,-9); g.lineTo(7,8); g.lineTo(0,4); g.lineTo(-7,8); g.closePath(); g.fill(); g.stroke(); g.restore();
 }
+
+/* =========================================================
+   이야기 진행 · 저장 메뉴 (챕터는 체험(ach)을 달성하면 이어져요 — 내용은 게임용 창작)
+========================================================= */
+if(!SAVE.story) SAVE.story={done:0,pro:0};
+const PP=[[-56,-10],[-142,-52],[-230,-44]];
+const STORY=[
+ {t:'1장 · 문을 열면',need:['door'],who:0,say:'어서 오세요, {n}님. 계단이 가파르죠? 안쪽에서 편히 쉬다 가세요. 오늘 밤은 길 거예요.',recap:'계단을 올라 노위스키의 문을 열었다.',coin:50},
+ {t:'2장 · 바 앞의 이야기',need:['sit','talk'],who:1,say:'바 의자에 앉으니까 이제 손님 같네요, {n}님. 저는 Dana예요. 궁금한 건 뭐든 물어보세요.',recap:'바에 앉아 바텐더들과 인사를 나눴다.',coin:50},
+ {t:'3장 · 첫 잔',need:['drink'],who:2,say:'첫 잔은 오래 기억에 남아요. 천천히 드세요, {n}님. 잔이 비면 다음 이야기를 해 드릴게요.',recap:'첫 잔을 받았다.',coin:50},
+ {t:'4장 · 음악과 위스키',need:['lp','whisky'],who:0,say:'LP 소리 좋죠? 위스키는 정답이 없어요. {n}님 입에 맞는 걸 찾는 게 전부예요.',recap:'LP를 틀고 위스키 도감을 펼쳤다.',coin:60},
+ {t:'5장 · 제주의 맛',need:['cocktail|brunch'],who:1,say:'직접 만든 한 잔, 한 접시는 맛이 달라요. 제주 재료라 더 그렇고요. 솜씨 좋은데요, {n}님?',recap:'제주 재료로 직접 만들어 냈다.',coin:60},
+ {t:'6장 · 재료를 찾아서',need:['gather'],who:2,say:'재료를 직접 구해 오다니, 이제 거의 식구예요. 저희 재료 창고도 마음껏 쓰세요, {n}님.',recap:'재료를 직접 구해 창고에 채웠다.',coin:60},
+ {t:'7장 · 트리 앞에서',need:['photo','piano|drums'],who:0,say:'사진도 남기고 연주도 하고, {n}님 덕분에 오늘 가게가 살아났어요. 이 밤은 오래 남을 거예요.',recap:'트리 앞 사진과 무대 연주를 남겼다.',coin:70},
+ {t:'마지막 장 · 단골',need:['tasting'],who:1,say:'{n}님만의 테이스팅 노트까지 생겼네요. 오늘부터 노위스키의 단골이에요. 언제든 다시 오세요.',recap:'나만의 테이스팅 노트를 남기고 단골이 되었다.',coin:100,end:true}
+];
+const needDone=n=>n.split('|').some(a=>SAVE.ach[a]);
+function storyCheck(){ const c=STORY[SAVE.story.done]; if(c&&c.need.every(needDone)&&!SAVE.story.pend){ SAVE.story.pend=1; save(); } }
+function storyPortrait(i){ const pp=PP[i]; return `<div style="flex:none;width:88px;height:88px;border-radius:50%;border:3px solid var(--g);background:url(bartenders.jpg) ${pp[0]}px ${pp[1]}px/367px auto no-repeat"></div>`; }
+function storyShow(){
+  const c=STORY[SAVE.story.done]; if(!c){ SAVE.story.pend=0; return; }
+  SAVE.story.pend=0; SAVE.story.done++; SAVE.coins+=c.coin; save(); hud(); chord([392,494,587],.9);
+  const nx=STORY[SAVE.story.done];
+  openModal(`<h2>📖 ${c.t} 완료</h2><div class="say" style="display:flex;gap:12px;align-items:center">${storyPortrait(c.who)}<div><small>${BT[c.who].name}</small>${c.say.replace('{n}',myName()||'손님')}</div></div>
+    <p class="sub">💰 +${c.coin} 코인 · ${c.recap}</p>
+    ${c.end?`<p class="sub"><b>이야기를 모두 따라왔어요!</b> 체험 ${Object.keys(SAVE.ach).length}/${Object.keys(ACH).length} · 이제부터는 자유롭게 즐기세요.</p>`:nx?`<p class="sub">다음 이야기 · <b>${nx.t}</b></p>`:''}
+    <button class="b" id="go">${c.end?'단골이 되었어요 ✨':'계속하기'}</button><button class="b alt" id="sv2">💾 여기서 저장</button>`);
+  $('#go').onclick=()=>{ closeModal(); storyCheck(); }; $('#sv2').onclick=()=>{ doSave(); closeModal(); storyCheck(); };
+}
+function storyIntro(){
+  const n=myName()||'손님';
+  if(!SAVE.story.pro){ SAVE.story.pro=1; save();
+    openModal(`<h2>📖 프롤로그 · 제주의 어느 밤</h2><p class="sub" style="font-size:15px;line-height:1.7">${n}님은 제주시의 낡은 건물 계단을 올라, 불빛이 새어 나오는 문 앞에 섰다. 문 너머에서는 LP 소리와 잔 부딪치는 소리가 들린다.<br>간판에는 <b>노위스키</b>라고 쓰여 있다.</p>
+      <p class="sub">🎯 먼저 입구 문을 열어 보세요. 왼쪽 위 임무창이 다음 할 일을 알려 줘요.</p><button class="b" id="go">문 앞에 서기</button>`);
+    $('#go').onclick=()=>{ closeModal(); storyCheck(); };
+  } else toast(`${n}님, 다시 오셨네요 · 이야기는 ${STORY[SAVE.story.done]?STORY[SAVE.story.done].t:'자유 모드'}`);
+}
+function doSave(){ SAVE.pos={x:p.x,y:p.y,at:Date.now()}; save(); const d=new Date(); toast(`💾 저장했어요 (${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')})`); }
+function restorePos(){ if(SAVE.pos&&typeof SAVE.pos.x==='number'){ const tx=Math.floor(SAVE.pos.x/TS), ty=Math.floor(SAVE.pos.y/TS); if(inb(tx,ty)&&!solid[ty][tx]){ p.x=SAVE.pos.x; p.y=SAVE.pos.y; p.path=[]; } } }
+function saveMenu(){
+  const at=SAVE.pos&&SAVE.pos.at?new Date(SAVE.pos.at).toLocaleString('ko-KR'):'아직 없음';
+  menu('💾 저장 · 메뉴',`${myName()||'손님'}님 · 마지막 저장: ${at}<br>코인·체험·재료·노트는 자동으로 저장돼요. 저장하면 지금 위치도 기억해서 다음에 그 자리에서 이어해요.`,[
+    ['💾 지금 저장하기',()=>{ doSave(); closeModal(); }],
+    ['📖 이야기 기록 보기',storyLog],
+    ['✏ 이름·외모 바꾸기',()=>creator(()=>{},false),1],
+    ['🗑 처음부터 새로 시작',resetAsk,1]]);
+}
+function storyLog(){
+  const d=SAVE.story.done, cur=STORY[d];
+  menu('📖 이야기 기록',cur?`지금 이야기: <b>${cur.t}</b>`:'이야기를 모두 따라왔어요.',[...STORY.slice(0,d).map(c=>[`✅ ${c.t}<br><small>${c.recap}</small>`,saveMenu,1]),['뒤로',saveMenu,1]]);
+}
+function resetAsk(){
+  menu('🗑 처음부터 새로 시작','코인, 체험, 재료, 노트, 이야기 진행이 모두 지워지고 되돌릴 수 없어요. 정말 새로 시작할까요?',[
+    ['지우고 새로 시작',()=>{ try{ localStorage.removeItem('nowhisky2'); }catch(e){} location.reload(); }],['취소',saveMenu,1]]);
+}
+(function(){ const st=$('#stage'); const b=document.createElement('button'); b.id='svb'; b.textContent='💾'; b.title='저장 · 메뉴'; st.appendChild(b);
+  const css=document.createElement('style'); css.textContent='#svb{position:absolute;right:8px;top:68px;width:42px;height:42px;border-radius:50%;border:2px solid #e9e2d2;background:rgba(0,0,0,.55);font-size:20px;cursor:pointer;z-index:4;padding:0}'; document.head.appendChild(css);
+  b.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(started&&!modalOn) saveMenu(); }); })();
+function storyTick(){ if(started&&!modalOn&&SAVE.story.pend) storyShow(); }
 
 /* =========================================================
    UI 공통
@@ -1475,7 +1537,7 @@ openModal(`<h2>노위스키에 오신 걸 환영해요</h2>
   <small>※ 화면을 눌러 이동해요. 앨범·메뉴는 게임용 가상의 내용이에요.</small></p>
   <button class="b" id="enter">계단 위에 서기</button>`);
 $('#enter').onclick=()=>{ ac(); tone(392,.2);
-  const begin=()=>{ started=true; closeModal(); toast('계단참의 입구 문을 눌러 열어보세요 🚪'); };
+  const begin=()=>{ started=true; closeModal(); restorePos(); storyIntro(); };
   if(SAVE.char&&SAVE.char.name) begin(); else creator(begin,true); };
 $('#wb').onclick=()=>{ if(started&&!modalOn) wardrobe(); };
 $('#pt').onclick=()=>{ if(started&&!modalOn) pantry(); };
