@@ -282,7 +282,7 @@ const OBJ=[
  {id:'shopFood', name:'식당(위층)', r:[7,1,8,3], stand:[3,1], act:()=>menu('🍽 식당','위층 식당은 곧 문을 열어요! (준비 중)',[['확인',closeModal,1]])},
  {id:'panel', name:'컬러 패널', r:[12,15,12,17], stand:[11,16], act:()=>menu('컬러 패널','벽을 장식한 노랑·파랑 줄무늬와 빨간 원의 큰 패널이에요.',[['똑같이 맞춰보기 (미니게임)',()=>runGame('panel','컬러 패널',panelGame)]])},
  {id:'fullMirror', name:'전신 거울', r:[8,5,9,5], stand:[8,6], act:()=>menu('🪞 전신 거울','노위스키 간판 아래 큰 거울이에요. 오늘의 내 모습이 비쳐요.',[['옷장 열어서 옷 갈아입기',wardrobe],['이름·성별·머리·피부 바꾸기',()=>creator(()=>{},false)]])},
- {id:'convexMirror', name:'둥근 거울', r:[1,5,1,5], stand:[2,5], act:()=>menu('🪞 둥근 볼록 거울','볼록한 거울 속에 반짝이는 트리와 간판 불빛이 둥글게 일그러져 비쳐요. 아래에는 "WHISKY NO MUSIC NO LOVE" 띠가 붙어 있어요.',[['확인',closeModal,1]])},
+ {id:'convexMirror', name:'둥근 거울', r:[1,5,1,5], stand:[2,5], act:()=>menu('🪞 둥근 볼록 거울','볼록한 거울 속에 반짝이는 트리와 간판 불빛이 둥글게 일그러져 비쳐요. 아래에는 "NO MUSIC NO LOVE NO WHISKY" 검은 테이프가 붙어 있어요.',[['확인',closeModal,1]])},
  {id:'tree', name:'크리스마스 트리', r:[1,6,2,9], stand:[3,8], act:()=>treeMenu()},
  {id:'lp', name:'LP 선반', r:[4,5,7,5], stand:[5,6], act:()=>lpBrowser()},
  {id:'turn', name:'턴테이블', r:[6,20,7,21], stand:[6,19], act:()=>turntableMenu()},
@@ -561,14 +561,14 @@ function updateMirror(){ const M=MIRROR; if(!M.mesh) return; camera.updateMatrix
     for(let i=0;i<22;i++){ const a=(i*47+seed*31)%360*Math.PI/180, d=30+((i*53+seed*17)%90); g.fillStyle=['rgba(255,214,140,.55)','rgba(255,120,90,.45)','rgba(140,210,255,.4)'][i%3]; g.beginPath(); g.arc(w/2+Math.cos(a)*d,h/2+Math.sin(a)*d*.8,3+(i%4)*1.6,0,7); g.fill(); }
     g.save(); g.translate(w*(.42+seed*.04),h*.52); g.fillStyle='#14482a'; [[70,-70],[56,-30],[42,8]].forEach(([r,y])=>{ g.beginPath(); g.moveTo(-r,y+40); g.lineTo(0,y-30); g.lineTo(r,y+40); g.closePath(); g.fill(); });
     ['#ff5a5a','#ffd04a','#fff2b0','#7dd0ff'].forEach((c,k)=>{ g.fillStyle=c; for(let j=0;j<7;j++){ g.beginPath(); g.arc(-34+((j*29+k*13)%68),-52+((j*23+k*17)%90),3.2,0,7); g.fill(); } }); g.fillStyle='#ffd04a'; g.beginPath(); g.arc(0,-72,5,0,7); g.fill(); g.restore();
-    if(script){ g.save(); g.translate(w/2,h*.64); g.rotate(-.16); g.fillStyle='#e6b04a'; g.shadowColor='#ff9a30'; g.shadowBlur=10; g.font='italic bold 44px "Brush Script MT",cursive,serif'; g.textAlign='center'; g.fillText('No Whisky',0,0); g.restore(); }
+    if(script){ g.save(); g.translate(w/2,h*.64); g.rotate(-.16); g.fillStyle='#e6b04a'; g.shadowColor='#ff9a30'; g.shadowBlur=10; g.font='italic bold 36px "Brush Script MT",cursive,serif'; g.textAlign='center'; g.fillText('NOWHISKY',0,0); g.restore(); }
     g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=5; g.beginPath(); g.arc(w*.5,h*.5,w*.42,3.6,4.7); g.stroke();
     g.fillStyle='rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(w*.36,h*.3,34,20,-.6,0,7); g.fill(); }); }
-  [[1.0,3.12,.55,1,true],[1.62,2.78,.3,2,false],[.95,1.95,.72,3,false]].forEach(([x,y,r,sd,sc])=>{
+  [[.64,3.15,.47,1,true],[1.13,2.62,.3,2,false],[1.3,1.93,.62,3,false]].forEach(([x,y,r,sd,sc])=>{
     const cm=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({map:paintConvex(sd,sc),color:0xdddddd})); cm.position.set(x,y,5.03); scene.add(cm);
     const rg=new THREE.Mesh(new THREE.TorusGeometry(r,.045,10,44),brass); rg.position.set(x,y,5.05); rg.castShadow=true; scene.add(rg); });
-  const strip=ctex(512,64,(g,w,h)=>{ g.fillStyle='#120c08'; g.fillRect(0,0,w,h); g.strokeStyle='#b8893a'; g.lineWidth=3; g.strokeRect(2,2,w-4,h-4); g.font='bold 22px sans-serif'; g.textAlign='left'; g.textBaseline='middle'; let x=10; [['WHISKY',0],['NO',1],['MUSIC',0],['NO',1],['LOVE',0]].forEach(([s,box])=>{ const tw=g.measureText(s).width; if(box){ g.fillStyle='#e8dcc0'; g.fillRect(x-4,h/2-14,tw+8,28); g.fillStyle='#120c08'; } else g.fillStyle='#e8dcc0'; g.fillText(s,x,h/2+1); x+=tw+(box?16:14); }); });
-  const sp=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.2),new THREE.MeshBasicMaterial({map:strip})); sp.position.set(1.0,1.0,5.03); scene.add(sp);
+  const strip=ctex(512,64,(g,w,h)=>{ g.fillStyle='#0b0b0c'; g.fillRect(0,0,w,h); g.font='bold 22px sans-serif'; g.textAlign='left'; g.textBaseline='middle'; let x=34; [['NO',1],['MUSIC',0],['NO',1],['LOVE',0],['NO',1],['WHISKY',0]].forEach(([s,box])=>{ const tw=g.measureText(s).width; if(box){ g.fillStyle='#e8dcc0'; g.fillRect(x-4,h/2-14,tw+8,28); g.fillStyle='#120c08'; } else g.fillStyle='#e8dcc0'; g.fillText(s,x,h/2+1); x+=tw+(box?16:14); }); });
+  const sp=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.2),new THREE.MeshBasicMaterial({map:strip})); sp.position.set(1.0,1.1,5.03); scene.add(sp);
   // 책·LP 더미와 마른 풀
   [[.52,.1,.5,0x2a4a8a,.05],[.5,.3,.46,0xd9c9a0,-.04],[.55,.45,.42,0x8a2a2a,.06],[.5,.6,.38,0x2a6a4a,-.02]].forEach(([w,y,d,c,rz],i)=>{ const b=bx(w*1.5,.16,d,mat(c,{roughness:.7}),1.95,y-.0,5.4,scene,false); b.position.y=.12+i*.17; b.rotation.y=rz*3; });
   cyl(.12,.1,.5,mat(0x3a2a1c,{roughness:.8}),1.2,.25,5.4,scene,false,10);
