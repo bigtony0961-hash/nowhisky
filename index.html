@@ -686,8 +686,13 @@ function animChar(ch,t,s){ const P=ch.parts, sw=s.moving?Math.sin(t*10)*.7:0;
 
 /* 캐릭터 인스턴스 */
 let pChar=null, curKey='', bChar=null;
-function syncChar(){ const o=outfit(); const key=JSON.stringify({...o,hat:o.hat&&o.hat.id,glass:o.glass&&o.glass.id});
-  if(key!==curKey){ if(pChar) scene.remove(pChar.group); pChar=makeChar(o); scene.add(pChar.group); curKey=key; } }
+const myName=()=>(SAVE.char&&SAVE.char.name)||'';
+function nameSprite(text,border){ const c=document.createElement('canvas'); c.width=256; c.height=80; const g=c.getContext('2d');
+  g.fillStyle='rgba(20,14,10,.78)'; g.beginPath(); if(g.roundRect) g.roundRect(8,10,240,60,30); else g.rect(8,10,240,60); g.fill(); g.lineWidth=3; g.strokeStyle=border; g.stroke();
+  g.fillStyle='#F7EBD3'; g.textAlign='center'; g.textBaseline='middle'; let fs=34; const F=s=>'bold '+s+'px "Noto Sans KR",sans-serif'; g.font=F(fs); while(g.measureText(text).width>210&&fs>16){ fs-=2; g.font=F(fs); } g.fillText(text,128,41);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false})); s.scale.set(1.6,.5,1); s.renderOrder=10; return s; }
+function syncChar(){ const o=outfit(); const key=JSON.stringify({...o,hat:o.hat&&o.hat.id,glass:o.glass&&o.glass.id,nm:myName()});
+  if(key!==curKey){ if(pChar) scene.remove(pChar.group); pChar=makeChar(o); if(myName()){ const ns=nameSprite(myName(),'#46d27a'); ns.position.set(0,3.7,0); pChar.group.add(ns); } scene.add(pChar.group); curKey=key; } }
 /* 바텐더 3명 — 이름·말투는 마음대로 고쳐 쓰세요 (name, hello, fav) */
 const BT=[
   {id:'bartA',name:'Jinsu',z:7.5,style:{gender:'m',body:'#d9c7a8',bottom:'#1a1714',apron:'#2a2420',splat:true,rings:true,hair:'#16110f',hairStyle:'wavy',skin:'#e8bf98',sleeve:'rolled',open:true,bracelet:true,faceTex:[185,95,135,155]},
@@ -958,7 +963,7 @@ const DRINKS=[['하이볼','위스키에 탄산을 더한 시원하고 가벼운
 const DRINKS_DAY=[['한라봉 에이드','제주 한라봉으로 만든 상큼한 에이드'],['우도 땅콩 라떼','고소한 땅콩 크림을 올린 부드러운 라떼'],['제주 녹차 라떼','진하게 우린 녹차와 우유의 라떼'],['감귤 주스','착즙한 감귤의 산뜻한 한 잔']];
 function serve(name){ drink=name; sips=0; hud(); ach('drink'); chord([392,494],.6); }
 const NODES={
-  root:()=>({t:(isDay?curB.helloDay:curB.hello)+' 뭘 도와드릴까요?',o:isDay?[
+  root:()=>({t:(myName()?myName()+'님, ':'')+(isDay?curB.helloDay:curB.hello)+' 뭘 도와드릴까요?',o:isDay?[
     ['☕ 음료 한 잔 주문할게요','order'],['🥐 제주 브런치 메뉴 보기',()=>{closeModal();brunchBook();return 'x'}],['🍳 제주 브런치 직접 만들어볼래요',()=>{closeModal();brunchMenu();return 'x'}],['지금 흐르는 음악은 뭐예요?','music'],['여긴 어떤 곳이에요?','about'],['피아노나 드럼도 쳐봐도 돼요?','play'],['안녕히 계세요',null]]:[
     ['한 잔 주문할게요','order'],['🍊 제주 칵테일 레시피 보기',()=>{closeModal();jejuBook();return 'x'}],['🍸 제주 칵테일 직접 만들어볼래요',()=>{closeModal();cocktailMenu();return 'x'}],['🧺 재료 창고 · 재료 구하러 가기',()=>{closeModal();pantry();return 'x'}],['오늘 분위기에 맞는 위스키 추천해 주세요','mood'],['지금 흐르는 음악은 뭐예요?','music'],['여긴 어떤 곳이에요?','about'],['피아노나 드럼도 쳐봐도 돼요?','play'],['안녕히 계세요',null]]}),
   order:()=>({t:'오늘은 이런 것들이 있어요. (※ 게임용 가상 메뉴예요)',o:[...(isDay?DRINKS_DAY:DRINKS).map(d=>[`${d[0]} — ${d[1]}`,()=>{serve(d[0]);return 'served'}]),['뒤로','root']]}),
@@ -1471,7 +1476,7 @@ openModal(`<h2>노위스키에 오신 걸 환영해요</h2>
   <button class="b" id="enter">계단 위에 서기</button>`);
 $('#enter').onclick=()=>{ ac(); tone(392,.2);
   const begin=()=>{ started=true; closeModal(); toast('계단참의 입구 문을 눌러 열어보세요 🚪'); };
-  if(SAVE.char) begin(); else creator(begin,true); };
+  if(SAVE.char&&SAVE.char.name) begin(); else creator(begin,true); };
 $('#wb').onclick=()=>{ if(started&&!modalOn) wardrobe(); };
 $('#pt').onclick=()=>{ if(started&&!modalOn) pantry(); };
 
@@ -1517,17 +1522,18 @@ const SKIN=[['#f0c8a0','밝은'],['#e0a878','중간'],['#a8724a','태닝'],['#6a
 function creator(done,first){
   const ch=SAVE.char?{...SAVE.char}:{gender:'f',hair:'#2a1a14',skin:'#f0c8a0'};
   const draw=()=>{
-    openModal(`${first?'':xbtn()}<h2>${first?'내 캐릭터 만들기':'외모 바꾸기'}</h2><p class="sub">${first?'오늘 밤 노위스키를 찾은 손님이에요. 어떤 모습인가요?':'성별과 머리·피부색을 바꿀 수 있어요.'}</p>${PV}
+    openModal(`${first?'':xbtn()}<h2>${first?'내 캐릭터 만들기':'외모 바꾸기'}</h2><p class="sub">${first?'노위스키를 찾은 손님이에요. 이름과 모습을 정해 주세요.':'이름, 성별, 머리·피부색을 바꿀 수 있어요.'}</p>${PV}
+      <h3>내 이름</h3><input id="nm" maxlength="10" autocomplete="off" placeholder="예: 지현" value="${(ch.name||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}" style="width:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:12px;padding:10px;font-family:inherit;font-size:16px;background:var(--s2);color:var(--ink)"><div id="nmerr" style="color:#d94a4a;font-size:13px;min-height:16px"></div>
       <h3>성별</h3><div class="chips" id="gd">${[['f','여자'],['m','남자']].map(([k,l])=>`<button class="chip${ch.gender===k?' on':''}" data-k="${k}">${l}</button>`).join('')}</div>
       <h3>머리 색</h3><div class="chips" id="hr">${HAIR.map(([c2,l])=>`<button class="chip${ch.hair===c2?' on':''}" data-k="${c2}"><span class="sw" style="background:${c2}"></span>${l}</button>`).join('')}</div>
       <h3>피부 톤</h3><div class="chips" id="sk">${SKIN.map(([c2,l])=>`<button class="chip${ch.skin===c2?' on':''}" data-k="${c2}"><span class="sw" style="background:${c2}"></span>${l}</button>`).join('')}</div>
       <button class="b" id="ok">${first?'이 모습으로 시작':'확인'}</button>`);
     if(!first) bindX();
-    previewChar($('#pv'),null,ch);
+    previewChar($('#pv'),null,ch); $('#nm').oninput=e=>{ ch.name=e.target.value; $('#nmerr').textContent=''; };
     document.querySelectorAll('#gd .chip').forEach(e=>e.onclick=()=>{ch.gender=e.dataset.k;draw()});
     document.querySelectorAll('#hr .chip').forEach(e=>e.onclick=()=>{ch.hair=e.dataset.k;draw()});
     document.querySelectorAll('#sk .chip').forEach(e=>e.onclick=()=>{ch.skin=e.dataset.k;draw()});
-    $('#ok').onclick=()=>{ SAVE.char=ch; save(); closeModal(); done&&done(); };
+    $('#ok').onclick=()=>{ const nm=(ch.name||'').trim().slice(0,10); if(!nm){ $('#nmerr').textContent='이름을 입력해 주세요'; $('#nm').focus(); return; } ch.name=nm; SAVE.char=ch; save(); closeModal(); done&&done(); };
   };
   draw();
 }
