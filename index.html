@@ -758,7 +758,10 @@ function makeCharReal(o){
   cap(.22,.5,top,0,2.02,0,G,tw,1,.88);                          // 상체
   if(o.open){ bx(.14,.3,.03,skin,0,2.36,.2,G,false); [-1,1].forEach(s=>{ const c=bx(.16,.05,.22,top,s*.1,2.5,.1,G,false); c.rotation.z=-s*.5; }); }
   if(o.vest){ bx(.62,.85,.06,sm(0x1e1a1c,.7),0,2.0,.2,G,false); }
-  if(o.apron){ const am=sm(o.apron,.75); bx(.62,1.05,.05,am,0,1.9,.21,G,false); [-1,1].forEach(s=>{ const st=bx(.06,.5,.05,am,s*.14,2.36,.2,G,false); st.rotation.z=s*.25; }); bx(.64,.05,.07,sm(0x3a2412,.6),0,1.52,.22,G,false); }
+  const texMat=src=>new THREE.MeshStandardMaterial({map:new THREE.TextureLoader().load(src),roughness:.85,metalness:0});
+  if(o.skirtImg){ const sk=new THREE.Mesh(new THREE.PlaneGeometry(.62,.56),texMat(o.skirtImg)); sk.position.set(0,1.5,.405); sk.userData.noOutline=true; G.add(sk); }
+  if(o.apron){ const am=sm(o.apron,.75); bx(.62,1.05,.05,am,0,1.9,.21,G,false);
+    if(o.aprImg){ const ap=new THREE.Mesh(new THREE.PlaneGeometry(.6,.86),texMat(o.aprImg)); ap.position.set(0,1.86,.238); ap.userData.noOutline=true; G.add(ap); } [-1,1].forEach(s=>{ const st=bx(.06,.5,.05,am,s*.14,2.36,.2,G,false); st.rotation.z=s*.25; }); bx(.64,.05,.07,sm(0x3a2412,.6),0,1.52,.22,G,false); }
   cyl(.075,.085,.16,skin,0,2.55,0,G,false,12);
   const arm=(sx)=>{ const a=new THREE.Group(); a.position.set(sx*(fem?.4:.46),2.38,0); G.add(a);
     ball(.1,top,0,0,0,a,false); cap(.085,.3,top,0,-.26,0,a);
@@ -776,7 +779,7 @@ function makeCharReal(o){
   const hd=ball(.3,skin,0,0,0,head); hd.scale.set(.92,1.1,.98);
   const jaw=ball(.2,skin,0,-.17,.06,head,false); jaw.scale.set(1,.8,.9);
   [-1,1].forEach(s=>{ const e=ball(.05,skin,s*.28,-.02,0,head,false); e.scale.set(.5,1,.7); });
-  const dark=sm(0x1c1210,.4); if(!o.faceTex){
+  const dark=sm(0x1c1210,.4); if(!(o.faceTex||o.faceImg)){
   [-1,1].forEach(s=>{ const w=ball(.05,sm(0xf4f0ea,.4),s*.105,.04,.255,head,false); w.scale.set(1.1,.7,.5);
     ball(.028,sm(0x2a1a14,.25),s*.105,.04,.283,head,false);
     bx(.11,.012,.012,dark,s*.105,.088,.282,head,false);
@@ -787,8 +790,8 @@ function makeCharReal(o){
   }
   const hc=new THREE.Mesh(new THREE.SphereGeometry(.325,28,18,0,Math.PI*2,0,Math.PI*.36),hairM); hc.position.set(0,.02,-.02); hc.castShadow=true; head.add(hc);
   const hb=new THREE.Mesh(new THREE.SphereGeometry(.325,28,18,Math.PI/2+.8,Math.PI*2-1.6,0,Math.PI*.62),hairM); hb.position.set(0,.02,-.02); hb.castShadow=true; head.add(hb);
-  if(o.faceTex){ const F=o.faceTex, cvf=document.createElement('canvas'); cvf.width=128; cvf.height=148; const gf=cvf.getContext('2d'), tex=new THREE.CanvasTexture(cvf);
-    const im=new Image(); im.onload=()=>{ gf.clearRect(0,0,128,148); gf.drawImage(im,F[0],F[1],F[2],F[3],0,0,128,148); gf.globalCompositeOperation='destination-in'; const rg=gf.createRadialGradient(64,74,34,64,74,68); rg.addColorStop(0,'rgba(0,0,0,1)'); rg.addColorStop(.72,'rgba(0,0,0,1)'); rg.addColorStop(1,'rgba(0,0,0,0)'); gf.fillStyle=rg; gf.fillRect(0,0,128,148); tex.needsUpdate=true; }; im.src='bartenders.jpg';
+  if(o.faceTex||o.faceImg){ const F=o.faceTex||[0,0,0,0], cvf=document.createElement('canvas'); cvf.width=128; cvf.height=148; const gf=cvf.getContext('2d'), tex=new THREE.CanvasTexture(cvf);
+    const im=new Image(); im.onload=()=>{ gf.clearRect(0,0,128,148); if(o.faceImg) gf.drawImage(im,0,0,128,148); else gf.drawImage(im,F[0],F[1],F[2],F[3],0,0,128,148); gf.globalCompositeOperation='destination-in'; const rg=gf.createRadialGradient(64,74,28,64,74,62); rg.addColorStop(0,'rgba(0,0,0,1)'); rg.addColorStop(.7,'rgba(0,0,0,1)'); rg.addColorStop(1,'rgba(0,0,0,0)'); gf.fillStyle=rg; gf.fillRect(0,0,128,148); tex.needsUpdate=true; }; im.src=o.faceImg||'bartenders.jpg';
     const fm=new THREE.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.4,transparent:true,roughness:.85});
     const dc=new THREE.Mesh(new THREE.CylinderGeometry(.312,.312,.62,24,1,true,-.9,1.8),fm); dc.position.set(0,-.02,0); dc.scale.set(.94,1,1); head.add(dc); }
   const hs=o.hairStyle||(fem?'long':'wavy');
@@ -831,11 +834,11 @@ function syncChar(){ const o=outfit(); const key=JSON.stringify({...o,hat:o.hat&
   if(key!==curKey){ if(pChar) scene.remove(pChar.group); pChar=makeChar(o); if(myName()){ const ns=nameSprite(myName(),'#46d27a'); ns.position.set(0,3.7,0); pChar.group.add(ns); } scene.add(pChar.group); curKey=key; } }
 /* 바텐더 3명 — 이름·말투는 마음대로 고쳐 쓰세요 (name, hello, fav) */
 const BT=[
-  {id:'bartA',name:'Jinsu',z:7.5,style:{gender:'m',body:'#d3c3a6',bottom:'#221d1a',apron:'#2b2521',splat:true,rings:true,boots:true,cuff:true,towel:true,wide:1.3,hair:'#16110f',hairStyle:'wavy',skin:'#e8bf98',sleeve:'rolled',open:true,bracelet:true,faceTex:[185,95,135,155],model:'jinsu'},
+  {id:'bartA',name:'Jinsu',z:7.5,style:{gender:'m',body:'#d3c3a6',bottom:'#221d1a',apron:'#2b2521',splat:true,rings:true,boots:true,cuff:true,wide:1.3,faceImg:'tex/face_jinsu.png',aprImg:'tex/apron_jinsu.png',hair:'#16110f',hairStyle:'wavy',skin:'#e8bf98',sleeve:'rolled',open:true,bracelet:true,faceTex:[185,95,135,155],model:'jinsu'},
    hello:'어서 오세요. 노위스키예요. 오늘은 어떤 분위기로 쉬다 가실래요?',fav:'한라봉 하이볼'},
-  {id:'bartB',name:'Dana',z:9.5,style:{gender:'f',body:'#f6f2ea',bottom:'#1b1b1f',apron:'#26211f',skirt:true,tights:'#2b2226',boots:true,belt:true,hair:'#17110f',hairStyle:'long',skin:'#f1d2b8',sleeve:'short',faceTex:[378,145,130,155],model:'dana'},
+  {id:'bartB',name:'Dana',z:9.5,style:{gender:'f',body:'#f6f2ea',bottom:'#1b1b1f',apron:'#26211f',skirt:true,tights:'#2b2226',boots:true,faceImg:'tex/face_dana.png',skirtImg:'tex/skirt_dana.png',hair:'#17110f',hairStyle:'long',skin:'#f1d2b8',sleeve:'short',faceTex:[378,145,130,155],model:'dana'},
    hello:'안녕하세요, 오늘 트리 앞 사진은 찍으셨어요? 따뜻한 한 잔부터 드릴까요?',fav:'유채꿀 핫 토디'},
-  {id:'bartC',name:'Rebecca',z:11.5,style:{gender:'f',body:'#cdbda3',bottom:'#e4dac4',apron:'#9a6a2c',wide:1.4,cargo:true,bag:true,hair:'#13100e',hairStyle:'bun',camera:true,skin:'#f0cdb0',sleeve:'short',faceTex:[622,148,130,150],model:'rebecca'},
+  {id:'bartC',name:'Rebecca',z:11.5,style:{gender:'f',body:'#cdbda3',bottom:'#e4dac4',apron:'#9a6a2c',wide:1.4,cargo:true,bag:true,faceImg:'tex/face_rebecca.png',aprImg:'tex/apron_rebecca.png',hair:'#13100e',hairStyle:'bun',camera:true,skin:'#f0cdb0',sleeve:'short',faceTex:[622,148,130,150],model:'rebecca'},
    hello:'어서 오세요! 제주 재료로 만든 칵테일도 있으니 편하게 물어봐 주세요.',fav:'오메기 뮬'}
 ];
 bx(1,.6,7.4,mat(0xe6c898),12.5,.3,9.5,scene,false);   // 바 안쪽 바닥을 살짝 높여 바텐더가 잘 보이게
@@ -1225,7 +1228,7 @@ function talk(id){
   });
 }
 const _pxp={};
-function portraitCss(b){ if(PIXEL) return `background-image:url(${pxPortrait(b)})`; const pp=PP[BT.indexOf(b)]; return `background:#2c2c44 url(bartenders.jpg) ${pp[0]}px ${pp[1]}px/367px auto no-repeat`; }
+function portraitCss(b){ if(PIXEL) return `background-image:url(${pxPortrait(b)})`; if(b.style.faceImg) return `background:#2c2c44 url(${b.style.faceImg}) center/cover no-repeat`; const pp=PP[BT.indexOf(b)]; return `background:#2c2c44 url(bartenders.jpg) ${pp[0]}px ${pp[1]}px/367px auto no-repeat`; }
 function pxPortrait(b){ if(_pxp[b.id]) return _pxp[b.id]; const src=pxChar(b.style,'stand'), c=document.createElement('canvas'); c.width=24; c.height=22; const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(src,4,0,24,22,0,0,24,22); return _pxp[b.id]=c.toDataURL(); }
 
 /* =========================================================
