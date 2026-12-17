@@ -49,6 +49,21 @@ button.b.alt{background:var(--s2);color:var(--ink);border:2px solid var(--line);
 .vinyl:after{content:"";position:absolute;inset:40px;border-radius:50%;background:var(--p);border:3px solid #fff6df}
 @keyframes spin{to{transform:rotate(360deg)}}
 .opts{display:grid;gap:8px;margin-top:10px}
+/* RPG풍 대화창 */
+#modal.rpg{align-items:flex-end;background:transparent;padding:0 8px 8px}
+#modal.rpg .card{max-width:640px;background:#1c1c2a;border:4px solid #e9e2d2;border-radius:6px;box-shadow:0 0 0 3px #0c0c14,0 0 0 6px #6b6b8a;color:#f4f0e4;padding:12px;font-family:"DotGothic16","Noto Sans KR",monospace;image-rendering:pixelated}
+.rpgw{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.rpgp{flex:none;width:84px;height:84px;border:3px solid #e9e2d2;border-radius:4px;background:#2c2c44 center/cover no-repeat;image-rendering:pixelated}
+.rpgt{flex:1;min-height:84px;position:relative}
+.rpgn{display:inline-block;background:#e9e2d2;color:#1c1c2a;font-weight:700;font-size:12px;padding:1px 10px;border-radius:3px;margin-bottom:6px}
+.rpgm{font-size:15px;line-height:1.65;min-height:50px;letter-spacing:.3px}
+.rpgd{position:absolute;right:2px;bottom:0;animation:rpgb .7s steps(2) infinite}
+@keyframes rpgb{50%{transform:translateY(3px)}}
+.rpgs{margin-top:8px;border-top:2px solid #6b6b8a;padding-top:6px;display:grid;gap:2px;max-height:34vh;overflow:auto}
+.rpgo{background:transparent;border:0;color:#f4f0e4;text-align:left;font-family:inherit;font-size:14px;padding:6px 8px;cursor:pointer;line-height:1.4;border-radius:3px}
+.rpgo .cur{display:inline-block;width:18px;visibility:hidden;color:#ffd24a}
+.rpgo:hover,.rpgo:active{background:#34345a}.rpgo:hover .cur,.rpgo:active .cur{visibility:visible}
+.rpgx{background:transparent;border:0;color:#9a9ab5;font-size:12px;cursor:pointer;float:right;margin-top:4px;font-family:inherit}
 .glassbox{display:flex;justify-content:center;margin:6px 0}
 .glass{width:90px;height:130px;border:4px solid #bfe0ee;border-top-width:3px;border-radius:6px 6px 22px 22px;background:rgba(255,255,255,.7);display:flex;flex-direction:column-reverse;overflow:hidden}
 .glass div{transition:height .15s}
@@ -605,7 +620,88 @@ function makeCharChibi(o){
 }
 /* ── 사실적인 사람 (REALISTIC=false 로 바꾸면 예전 둥근 캐릭터로 돌아가요) ── */
 const REALISTIC=true;
-function makeChar(o){ return REALISTIC?makeCharReal(o):makeCharChibi(o); }
+/* ── 픽셀 RPG풍 캐릭터 (PIXEL=false 로 바꾸면 3D 사람으로 돌아가요) ── */
+const PIXEL=true;
+function pxShade(hex,f){ const n=parseInt(hex.replace('#',''),16), r=Math.min(255,Math.round((n>>16&255)*f)), g=Math.min(255,Math.round((n>>8&255)*f)), b=Math.min(255,Math.round((n&255)*f)); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
+const pxCol=c=>typeof c==='number'?'#'+c.toString(16).padStart(6,'0'):c;
+function pxChar(o,pose){
+  const W=32,H=44, cv=document.createElement('canvas'); cv.width=W+2; cv.height=H+2; const g=cv.getContext('2d');
+  const R=(x,y,w,h,col)=>{ g.fillStyle=col; g.fillRect(x+1,y+1,w,h); };
+  const fem=o.gender==='f', skin=pxCol(o.skin||'#f0c8a0'), hair=pxCol(o.hair||'#2a1a14'), top=pxCol(o.body||'#8a2a3a'), bot=pxCol(o.bottom||'#22222e');
+  const hairD=pxShade(hair,.7), hairL=pxShade(hair,1.7), skinD=pxShade(skin,.85), topD=pxShade(top,.8), botD=pxShade(bot,.8);
+  const walk=pose==='w1'||pose==='w2', sit=pose==='sit', cheer=pose==='cheer', by=walk?-1:0, hs=o.hairStyle||(fem?'long':'short');
+  // 긴 머리 뒤쪽
+  if(hs==='long') R(8,6,16,25,hairD); else if(hs==='bob') R(8,6,16,13,hairD); else if(hs==='wavy') R(7,6,18,12,hairD);
+  // 다리
+  const lcol=o.tights?pxCol(o.tights):(o.skirt?skin:bot), shoe=pxCol(o.shoe||'#2a2220');
+  const legs=(x,top0,end,sh0)=>{ R(x,top0,4,end-top0,lcol); R(x-.0,sh0,5,3,shoe); };
+  if(sit){ R(11,33,4,5,lcol); R(17,33,4,5,lcol); R(10,38,5,3,shoe); R(17,38,5,3,shoe); }
+  else if(pose==='w1'){ R(12,33,4,5,lcol); R(11,38,5,3,shoe); R(17,33,4,7,lcol); R(17,40,5,3,shoe); }
+  else if(pose==='w2'){ R(12,33,4,7,lcol); R(11,40,5,3,shoe); R(17,33,4,5,lcol); R(17,38,5,3,shoe); }
+  else { R(12,33,4,8,lcol); R(11,41,5,3,shoe); R(17,33,4,8,lcol); R(17,41,5,3,shoe); }
+  // 치마
+  if(o.skirt){ R(10,31,12,3,bot); R(9,34,14,3,bot); R(10,33,12,1,botD); }
+  // 몸통
+  R(11,21+by,10,11,top); R(11,30+by,10,1,topD);
+  if(!o.skirt){ R(12,31+by,8,3,bot); R(15,31+by,2,1,botD); }
+  if(o.vest){ R(11,22+by,3,10,'#1e1a1c'); R(18,22+by,3,10,'#1e1a1c'); }
+  if(o.open){ R(14,21+by,4,3,skin); R(13,21+by,1,2,topD); R(18,21+by,1,2,topD); }
+  // 앞치마
+  if(o.apron){ const a=pxCol(o.apron), aD=pxShade(a,.78); R(12,24+by,8,11,a); R(13,22+by,1,3,a); R(18,22+by,1,3,a); R(14,31+by,4,3,aD); R(12,34+by,8,1,aD);
+    if(o.rings){ R(13,24+by,1,1,'#d4a853'); R(18,24+by,1,1,'#d4a853'); }
+    if(o.splat){ [[13,26],[16,28],[18,25],[14,30],[19,32],[12,29],[17,33],[15,24]].forEach(([x,y])=>R(x,y+by,1,1,'#d8d0c0')); } }
+  // 목도리
+  if(o.neck){ const n=pxCol(o.neck); R(10,19,12,3,n); R(14,22,3,5,n); }
+  // 팔
+  const sl=o.sleeve==='short'?4:o.sleeve==='rolled'?5:8, aL=(walk?(pose==='w1'?-1:1):0), aR=-aL;
+  const arm=(x,dy)=>{ if(cheer){ R(x===8?6:22,13,3,7,top); R(x===8?6:22,10,3,3,skin); return; } R(x,22+by+dy,3,sl,top); R(x,22+by+dy+sl,3,Math.max(2,10-sl),skin); R(x,22+by+dy+9,3,2,skinD); };
+  arm(8,aL); arm(21,aR);
+  if(o.bracelet) R(8,28+by,3,1,'#cfd2d8');
+  if(o.camera){ R(21,27,7,5,'#9aa0a6'); R(21,27,7,1,'#d8dcdf'); R(23,28,3,3,'#15171a'); R(24,29,1,1,'#6a8aff'); }
+  // 머리
+  const hrow=[[11,10],[10,12],[9,14],[9,14],[9,14],[9,14],[9,14],[9,14],[9,14],[9,14],[10,12],[11,10]];
+  hrow.forEach(([x,w],i)=>R(x,6+i,w,1,skin)); R(9,14,14,1,skin);
+  R(10,15,2,1,'#f09a8c'); R(20,15,2,1,'#f09a8c');
+  const ex=pxCol(o.eye||'#2a1a14'); [12,18].forEach(x=>{ R(x,11,2,3,ex); R(x,11,1,1,'#fff'); });
+  R(12,10,2,1,hairD); R(18,10,2,1,hairD);
+  R(15,16,2,1,'#b4574f'); R(14,15,1,1,'#b4574f'); R(17,15,1,1,'#b4574f');
+  if(o.glass){ const gc=pxCol(o.glass.c); [11,17].forEach(x=>{ if(o.glass.dark) R(x,10,4,4,gc); else { R(x,10,4,1,gc); R(x,13,4,1,gc); R(x,10,1,4,gc); R(x+3,10,1,4,gc); } }); R(15,11,2,1,gc); }
+  // 머리카락 앞쪽
+  const top0=()=>{ R(9,3,14,6,hair); R(10,2,12,1,hair); R(11,4,4,1,hairL); };
+  if(hs==='wavy'){ R(8,3,16,6,hair); R(10,1,5,2,hair); R(16,1,6,2,hair); R(7,7,3,9,hair); R(22,7,3,9,hair); R(10,9,4,2,hair); R(17,9,5,1,hair); R(18,10,2,1,hair); R(11,4,4,1,hairL); R(9,12,1,2,hairD); }
+  else if(hs==='long'){ top0(); R(9,9,6,2,hair); R(17,9,6,2,hair); R(8,8,2,23,hair); R(22,8,2,23,hair); R(9,28,2,3,hairD); R(21,28,2,3,hairD); }
+  else if(hs==='bob'){ top0(); R(9,9,12,1,hair); R(18,10,3,1,hair); R(8,8,2,11,hair); R(22,8,2,11,hair); }
+  else if(hs==='bun'){ top0(); R(9,9,5,1,hair); R(17,9,5,1,hair); R(8,8,2,7,hair); R(22,8,2,7,hair); R(19,0,6,5,hair); R(20,1,3,1,hairL); R(23,4,1,6,hair); }
+  else { top0(); R(9,9,4,1,hair); R(15,9,7,1,hair); R(8,8,2,5,hair); R(22,8,2,5,hair); }
+  // 모자
+  const h=o.hat;
+  if(h){ const hc=pxCol(h.c), hD=pxShade(hc,.75);
+    if(h.style==='beanie'){ R(8,1,16,6,hc); R(8,7,16,2,'#e8e8e8'); R(9,2,5,1,pxShade(hc,1.3)); }
+    else if(h.style==='santa'){ R(8,1,16,6,hc); R(7,7,18,2,'#fff'); R(21,0,5,3,hc); R(25,0,3,3,'#fff'); }
+    else if(h.style==='beret'){ R(6,2,18,5,hc); R(8,1,14,1,hc); R(11,0,3,1,hD); }
+    else if(h.style==='fedora'){ R(3,6,26,2,hc); R(9,0,14,7,hc); R(9,5,14,1,'#8a2a3a'); } }
+  // 외곽선
+  const id=g.getImageData(0,0,cv.width,cv.height), d=id.data, w=cv.width, hh=cv.height, ol=[];
+  for(let y=0;y<hh;y++) for(let x=0;x<w;x++){ if(d[(y*w+x)*4+3]>0) continue; const nb=[[1,0],[-1,0],[0,1],[0,-1]]; for(const [dx,dy] of nb){ const nx=x+dx, ny=y+dy; if(nx>=0&&ny>=0&&nx<w&&ny<hh&&d[(ny*w+nx)*4+3]>0){ ol.push([x,y]); break; } } }
+  g.fillStyle='#1b1411'; ol.forEach(([x,y])=>g.fillRect(x,y,1,1));
+  return cv;
+}
+function makeCharPixel(o){
+  const root=new THREE.Group(), frames={};
+  ['stand','w1','w2','sit','cheer'].forEach(k=>{ const t=new THREE.CanvasTexture(pxChar(o,k)); t.magFilter=THREE.NearestFilter; t.minFilter=THREE.NearestFilter; t.generateMipmaps=false; frames[k]=t; });
+  const mat=new THREE.SpriteMaterial({map:frames.stand,transparent:true,alphaTest:.3}); const sp=new THREE.Sprite(mat); sp.center.set(.5,0); sp.scale.set(2.5,3.4,1); root.add(sp);
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(.75,18),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.3,depthWrite:false})); sh.rotation.x=-Math.PI/2; sh.position.y=.03; root.add(sh);
+  const dm=()=>({rotation:{x:0,y:0,z:0,set(){}}}); const parts={legL:dm(),legR:dm(),shinL:dm(),shinR:dm(),armL:dm(),armR:dm(),head:dm(),glass:{visible:false}};
+  return {group:root,parts,hip:.75,px:{sp,mat,frames,flip:1,cur:'stand'}};
+}
+function pixAnim(ch,t,s){ const x=ch.px; let k='stand';
+  if(s.seated) k='sit'; else if(s.pose==='cheer'||s.pose==='peace') k='cheer'; else if(s.moving) k=(Math.floor(t*8)%2)?'w1':'w2';
+  if(k!==x.cur){ x.cur=k; x.mat.map=x.frames[k]; }
+  x.sp.position.y=s.moving&&!s.seated?.05*Math.abs(Math.sin(t*10)):0;
+  if(s.moving){ const ry=ch.group.rotation.y, d=Math.sin(ry)*Math.cos(cam.yaw)-Math.cos(ry)*Math.sin(cam.yaw); if(Math.abs(d)>.35) x.flip=d>0?1:-1; }
+  x.sp.scale.x=2.5*x.flip; const nk=(typeof nightK==='number'?nightK:0); x.mat.color.setScalar(1-.35*nk); }
+
+function makeChar(o){ return PIXEL?makeCharPixel(o):(REALISTIC?makeCharReal(o):makeCharChibi(o)); }
 function makeCharReal(o){
   const root=new THREE.Group(), G=new THREE.Group(), P={}; root.add(G); const fem=o.gender==='f', HP=1.45;
   G.scale.setScalar(fem?.94:1);
@@ -676,7 +772,7 @@ function makeCharReal(o){
   G.traverse(m=>{ if(m.isMesh) m.castShadow=true; });
   return {group:root,parts:P,hip:HP*(fem?.94:1)};
 }
-function animChar(ch,t,s){ const P=ch.parts, sw=s.moving?Math.sin(t*10)*.7:0;
+function animChar(ch,t,s){ if(ch.px) return pixAnim(ch,t,s); const P=ch.parts, sw=s.moving?Math.sin(t*10)*.7:0;
   P.legL.rotation.x=s.seated?-Math.PI/2:sw; P.legR.rotation.x=s.seated?-Math.PI/2:-sw;
   P.shinL.rotation.x=s.seated?Math.PI/2:(s.moving?Math.max(0,-sw)*.9:0); P.shinR.rotation.x=s.seated?Math.PI/2:(s.moving?Math.max(0,sw)*.9:0);
   let al=s.moving?-sw*.8:(s.seated?-.5:0), ar=s.moving?sw*.8:(s.seated?-.5:0), azl=0, azr=0;
@@ -937,7 +1033,7 @@ const STORY=[
 ];
 const needDone=n=>n.split('|').some(a=>SAVE.ach[a]);
 function storyCheck(){ const c=STORY[SAVE.story.done]; if(c&&c.need.every(needDone)&&!SAVE.story.pend){ SAVE.story.pend=1; save(); } }
-function storyPortrait(i){ const pp=PP[i]; return `<div style="flex:none;width:88px;height:88px;border-radius:50%;border:3px solid var(--g);background:url(bartenders.jpg) ${pp[0]}px ${pp[1]}px/367px auto no-repeat"></div>`; }
+function storyPortrait(i){ return `<div class="rpgp" style="background-image:url(${pxPortrait(BT[i])})"></div>`; }
 function storyShow(){
   const c=STORY[SAVE.story.done]; if(!c){ SAVE.story.pend=0; return; }
   SAVE.story.pend=0; SAVE.story.done++; SAVE.coins+=c.coin; save(); hud(); chord([392,494,587],.9);
@@ -983,8 +1079,8 @@ function storyTick(){ if(started&&!modalOn&&SAVE.story.pend) storyShow(); }
    UI 공통
 ========================================================= */
 let cleanup=null;
-function openModal(html){ $('#card').innerHTML=html; $('#modal').classList.add('on'); modalOn=true; }
-function closeModal(){ if(cleanup){cleanup();cleanup=null} $('#modal').classList.remove('on'); modalOn=false; p.pose='stand'; hud(); }
+function openModal(html){ if(cleanup){cleanup();cleanup=null} $('#modal').classList.remove('rpg'); $('#card').innerHTML=html; $('#modal').classList.add('on'); modalOn=true; }
+function closeModal(){ if(cleanup){cleanup();cleanup=null} $('#modal').classList.remove('on','rpg'); modalOn=false; p.pose='stand'; hud(); }
 function xbtn(){ return '<button class="x" id="cx">×</button>'; }
 function bindX(){ const x=$('#cx'); if(x) x.onclick=closeModal; }
 function menu(title,sub,btns,extra=''){
@@ -1042,14 +1138,20 @@ function rec(list){ recName=list[Math.floor(Math.random()*list.length)]; }
 function talkTo(i){ curB=BT[i]; talk('root'); }
 function talk(id){
   ach('talk'); const n=NODES[id]();
-  const pp={bartA:[-56,-10],bartB:[-142,-52],bartC:[-230,-44]}[curB.id]||[0,0];
-  openModal(`${xbtn()}<h2>🍸 ${curB.name}</h2><div class="say" style="display:flex;gap:12px;align-items:center"><div style="flex:none;width:88px;height:88px;border-radius:50%;border:3px solid var(--g);background:url(bartenders.jpg) ${pp[0]}px ${pp[1]}px/367px auto no-repeat"></div><div><small>${curB.name}</small>${n.t}</div></div><div class="opts">${n.o.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join('')}</div>`);
-  bindX(); document.querySelectorAll('#card .opt').forEach(el=>el.onclick=()=>{
+  const txt=n.t, mk=(o,i)=>`<button class="rpgo" data-i="${i}"><span class="cur">▶</span>${o[0]}</button>`;
+  openModal(`<div class="rpgw"><div class="rpgp" style="background-image:url(${pxPortrait(curB)})"></div><div class="rpgt"><div class="rpgn">${curB.name}</div><div class="rpgm" id="rpgm"></div><div class="rpgd" id="rpgd">▼</div></div></div><div class="rpgs" id="rpgs" style="display:none">${n.o.map(mk).join('')}</div><button class="rpgx" id="cx">× 나가기</button>`);
+  $('#modal').classList.add('rpg'); bindX();
+  const mEl=$('#rpgm'); let i=0, tm=null; const showOpts=()=>{ clearInterval(tm); mEl.textContent=txt; $('#rpgd').style.display='none'; $('#rpgs').style.display='grid'; };
+  tm=setInterval(()=>{ i++; mEl.textContent=txt.slice(0,i); if(i%3===0) tone(660+(i%2)*90,.04,'square',.025); if(i>=txt.length) showOpts(); },28);
+  cleanup=()=>clearInterval(tm); $('.rpgw').onclick=showOpts;
+  document.querySelectorAll('#card .rpgo').forEach(el=>el.onclick=()=>{
     const o=n.o[+el.dataset.i]; let to=o[1];
     if(typeof to==='function') to=to();
     if(to==='x') return; if(!to){ closeModal(); return; } talk(to);
   });
 }
+const _pxp={};
+function pxPortrait(b){ if(_pxp[b.id]) return _pxp[b.id]; const src=pxChar(b.style,'stand'), c=document.createElement('canvas'); c.width=24; c.height=22; const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(src,4,0,24,22,0,0,24,22); return _pxp[b.id]=c.toDataURL(); }
 
 /* =========================================================
    LP 선반 / 턴테이블
