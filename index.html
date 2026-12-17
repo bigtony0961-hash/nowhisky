@@ -121,7 +121,7 @@ canvas.g{display:block;margin:6px auto;width:100%;max-width:320px;background:#3b
 </head>
 <body>
 <div id="app">
-  <header><b>🥃 노위스키</b><button class="wb" id="wb">👕 옷장</button><button class="wb" id="pt" title="재료 창고">🧺</button><button class="wb" id="tm" title="낮/밤 바꾸기">🌙 밤으로</button><button class="wb" id="fs" title="전체화면 · 가로 모드">⛶</button><div id="hud"></div></header>
+  <header><b>🥃 노위스키</b><button class="wb" id="wb">👕 옷장</button><button class="wb" id="pt" title="재료 창고">🧺</button><button class="wb" id="mp" title="제주 지도">🗺️</button><button class="wb" id="tm" title="낮/밤 바꾸기">🌙 밤으로</button><button class="wb" id="fs" title="전체화면 · 가로 모드">⛶</button><div id="hud"></div></header>
   <div id="stage"><canvas id="world"></canvas><div id="toast"></div></div>
   <div id="tip">조이스틱/WASD: 이동 · 드래그: 카메라 · E: 가까운 것과 상호작용 · 노란 마커: 임무 목표</div>
   <div id="modal"><div class="card" id="card"></div></div>
@@ -1504,10 +1504,11 @@ function runGame(id,title,fn){
   const finish=(f,msg)=>{
     if(closedGame) return; if(cleanup){cleanup();cleanup=null}
     const stars=f>=.9?3:f>=.6?2:1; SAVE.stars[id]=Math.max(SAVE.stars[id]||0,stars);
-    const gain=stars*10; SAVE.coins+=gain; save(); hud();
-    $('#body').innerHTML=`<div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p class="center">${msg}<br>💰 +${gain} 코인</p>
+    const sale=(id.startsWith('ck_')||id.startsWith('br_'))?stars*12+(id.startsWith('ck_')?6:0):0;
+    const gain=stars*10+sale; SAVE.coins+=gain; save(); hud();
+    $('#body').innerHTML=`<div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p class="center">${msg}<br>${sale?`🧾 손님에게 판매 💰 +${sale} · `:''}💰 +${stars*10} 코인</p>
       <div class="row"><button class="b alt" id="again">다시 하기</button><button class="b" id="back">돌아가기</button></div>`;
-    $('#again').onclick=()=>runGame(id,title,fn); $('#back').onclick=()=>{closedGame=true;closeModal()};
+    $('#again').onclick=()=>runGame(id,title,fn); $('#back').onclick=()=>{closedGame=true; if(id.startsWith('gt_')) worldMap(); else closeModal();};
     chord([262,330,392,523],1.2);
     if(id==='piano') ach('piano'); if(id==='drums') ach('drums');
   };
@@ -1587,20 +1588,54 @@ const SPOTS=[
   {id:'orchard',name:'한라봉 과수원',emoji:'🍊',loc:'서귀포 남원',items:['hallabong','gam','cheonggyul'],bad:'🐝',sub:'익은 과일을 따 보세요. 벌은 피하세요!'},
   {id:'beach',name:'해안 백년초 밭',emoji:'🌵',loc:'제주 서쪽 해안',items:['cactus'],bad:'🦀',sub:'가시 조심! 빨갛게 익은 열매만 모아요.'},
   {id:'rape',name:'유채꽃 밭',emoji:'🌼',loc:'성산 · 가시리',items:['honey'],bad:'🐝',sub:'꽃 사이에서 꿀을 모아요. 벌은 건드리지 마세요.'},
-  {id:'tea',name:'녹차밭',emoji:'🍵',loc:'한경 · 서광',items:['tea'],bad:'🐛',sub:'어린 찻잎을 한 잎씩 따 보세요.'}
+  {id:'tea',name:'녹차밭',emoji:'🍵',loc:'한경 · 서광',items:['tea'],bad:'🐛',sub:'어린 찻잎을 한 잎씩 따 보세요.'},
+  {id:'carrot',name:'구좌 당근밭',emoji:'🥕',loc:'제주 동북 · 구좌',items:['carrot','cabbage'],bad:'🐗',sub:'당근과 양배추를 뽑아요. 멧돼지는 쫓아내야 해요!'},
+  {id:'udo',name:'우도 땅콩밭',emoji:'🥜',loc:'우도 (배 타고 들어가요)',items:['peanut'],bad:'🦀',sub:'고소한 우도 땅콩을 캐요. 게는 피하세요.'},
+  {id:'ranch',name:'흑돼지·목장 마을',emoji:'🐖',loc:'한림 · 애월',items:['milk','egg','pork','butter','ricotta'],bad:'🐕',sub:'우유, 달걀, 흑돼지 베이컨, 버터, 리코타를 모아요. 강아지가 훼방 놓아요!'}
 ];
-const SHOP=[['whisky',8],['omegi',7],['gingerbeer',4],['bitters',5],['soda',2],['hallabong',5],['gam',4],['cheonggyul',4],['cactus',5],['honey',5],['tea',4]];
+const itm=k=>ING[k]||BI[k];
+const MAPPOS={beach:[92,252],tea:[150,322],ranch:[206,226],orchard:[338,346],carrot:[506,222],rape:[572,296],udo:[652,196]};
+const SHOP=[['whisky',8],['omegi',7],['gingerbeer',4],['bitters',5],['soda',2],['hallabong',5],['gam',4],['cheonggyul',4],['cactus',5],['honey',5],['tea',4],['bread',3],['bun',3],['egg',3],['butter',4],['milk',3],['coffee',4],['kong',3],['ricotta',5]];
+if(SAVE.pantry.bread===undefined) Object.assign(SAVE.pantry,{bread:3,egg:2,butter:2,milk:2,bun:2,coffee:2,kong:1,ricotta:1});
+const stockKeys=()=>Object.keys(ING).filter(k=>!INF[k]).concat(Object.keys(BI).filter(k=>!ING[k]));
 function pantry(){
-  const stock=Object.keys(ING).filter(k=>!INF[k]);
-  openModal(`${xbtn()}<h2>🧺 재료 창고</h2><p class="sub">직접 구하거나 사 온 재료는 여기에 저장돼요. 칵테일을 만들 때 쓰여요.</p>
-    <div class="chips">${stock.map(k=>`<span class="tag">${ING[k][1]} ${ING[k][0]} <b>${stockOf(k)}</b></span>`).join('')}<span class="tag">🧊 얼음 ∞</span><span class="tag">♨️ 뜨거운 물 ∞</span></div>
-    <button class="b" id="go">🚗 제주 곳곳에서 재료 구하러 가기</button><button class="b alt" id="sh">🛒 오일장에서 사기 (💰${SAVE.coins})</button><button class="b alt" id="mk">🍸 칵테일 만들러 가기</button>`);
-  bindX(); $('#go').onclick=spotList; $('#sh').onclick=market; $('#mk').onclick=cocktailMenu;
+  openModal(`${xbtn()}<h2>🧺 재료 창고</h2><p class="sub">직접 구하거나 사 온 재료는 여기에 저장돼요. 칵테일과 브런치를 만들 때 쓰여요.</p>
+    <div class="chips">${stockKeys().map(k=>`<span class="tag">${itm(k)[1]} ${itm(k)[0]} <b>${stockOf(k)}</b></span>`).join('')}<span class="tag">🧊 얼음 ∞</span><span class="tag">♨️ 뜨거운 물 ∞</span></div>
+    <button class="b" id="go">🗺️ 제주 지도 · 재료 구하러 가기</button><button class="b alt" id="sh">🛒 오일장에서 사기 (💰${SAVE.coins})</button><button class="b alt" id="mk">🍸 칵테일 만들러 가기</button><button class="b alt" id="mb">🍳 브런치 만들러 가기</button>`);
+  bindX(); $('#go').onclick=()=>worldMap(); $('#sh').onclick=market; $('#mk').onclick=cocktailMenu; $('#mb').onclick=brunchMenu;
 }
-function spotList(){
-  openModal(`${xbtn()}<h2>🚗 재료 구하러 가기</h2><p class="sub">장소마다 구할 수 있는 재료가 달라요. 수확하면 창고에 저장돼요. (게임용 창작 코스)</p>
-    <div class="opts">${SPOTS.map((s,i)=>`<button class="opt" data-i="${i}">${s.emoji} <b>${s.name}</b> <small>${s.items.map(k=>ING[k][1]).join('')} · ${s.loc}</small> ${'★'.repeat(SAVE.stars['gt_'+s.id]||0)}${'☆'.repeat(3-(SAVE.stars['gt_'+s.id]||0))}</button>`).join('')}</div><button class="b alt" id="bk">창고로 돌아가기</button>`);
-  bindX(); $('#bk').onclick=pantry; document.querySelectorAll('#card .opt').forEach(el=>el.onclick=()=>{ const s=SPOTS[+el.dataset.i]; runGame('gt_'+s.id,`${s.emoji} ${s.name}`,(box,finish,setClean)=>gatherGame(s,box,finish,setClean)); });
+const spotList=()=>worldMap();
+/* ── 제주 지도: 지역을 골라 재료를 구하고, 베이스캠프 노위스키로 돌아와요 ── */
+function worldMap(){
+  const first=!!worldMap.onEnter;   // 처음 입장 때는 지도에서 출발해요
+  const st=i=>SAVE.stars['gt_'+SPOTS[i].id]||0;
+  const pins=SPOTS.map((s,i)=>{ const [x,y]=MAPPOS[s.id]; return `<g class="pin" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="19" fill="#fffaf0" stroke="#e8772e" stroke-width="3.5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="21">${s.emoji}</text><text x="${x}" y="${y+36}" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2018" stroke="#fffaf0" stroke-width="4" paint-order="stroke">${s.name}</text></g>`; }).join('');
+  const waves=[[40,70],[120,420],[300,445],[560,425],[690,330],[40,360],[690,120],[470,70]].map(([x,y])=>`<path d="M${x} ${y} q8 -8 16 0 t16 0 t16 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>`).join('');
+  openModal(`${first?'':xbtn()}<h2>🗺️ 제주 지도</h2><p class="sub">${first?`${(SAVE.char&&SAVE.char.name)||'손님'}님, 제주에 오신 걸 환영해요! 칵테일과 브런치 재료는 섬 곳곳에서 구할 수 있어요. 지역을 눌러 재료를 모은 뒤, 베이스캠프 <b>노위스키</b>로 돌아와 만들고 팔아 보세요.`:'가고 싶은 지역을 눌러요. 재료를 모으면 창고에 저장돼요.'}</p>
+    <svg viewBox="0 0 740 470" style="width:100%;display:block;border-radius:18px;border:3px solid var(--line);background:#6bb7e6">
+      <rect width="740" height="470" fill="#6bb7e6"/>${waves}
+      <path d="M62 272C72 214 150 186 230 192C300 158 402 164 472 186C540 190 604 224 630 258C646 292 592 332 520 342C452 362 380 374 300 370C220 374 130 352 94 324C74 308 60 292 62 272Z" fill="#8cc860" stroke="#4d8a3a" stroke-width="4"/>
+      <ellipse cx="652" cy="198" rx="26" ry="16" fill="#8cc860" stroke="#4d8a3a" stroke-width="3.5"/>
+      <path d="M258 304Q338 196 418 304Z" fill="#3f8f46" stroke="#2c6a34" stroke-width="3"/><path d="M319 238L338 214L357 238L347 244L338 234L328 244Z" fill="#fff"/>
+      <path d="M200 296q18 -26 36 0z M420 300q16 -22 32 0z M140 262q14 -20 28 0z" fill="#6aa84c" stroke="#4d8a3a" stroke-width="2"/>
+      <g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M468 214v-26M468 188l-9 -9M468 188l10 -7M468 188l0 14"/><path d="M492 218v-22M492 196l-8 -8M492 196l9 -6"/></g>
+      <g class="base" style="cursor:pointer"><rect x="283" y="156" width="110" height="34" rx="17" fill="#c0282a" stroke="#fff" stroke-width="3"/><text x="338" y="179" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">🏠 노위스키</text><text x="338" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="#2a2018" stroke="#fff" stroke-width="3" paint-order="stroke">제주시 · 베이스캠프</text></g>
+      <text x="22" y="40" font-size="26" font-weight="700" fill="#fff" stroke="#2a6a9a" stroke-width="5" paint-order="stroke" font-family="Jua,sans-serif">JEJU Island</text>
+      ${pins}
+    </svg>
+    <div class="chips" style="margin-top:8px">${SPOTS.map((s,i)=>`<span class="tag">${s.emoji} ${'★'.repeat(st(i))}${'☆'.repeat(3-st(i))}</span>`).join('')}</div>
+    <button class="b" id="mbase">🏠 ${first?'노위스키로 입장하기':'베이스캠프 노위스키로 돌아가기'}</button><button class="b alt" id="mpan">🧺 내 재료 창고 보기</button>`);
+  if(!first) bindX();
+  document.querySelectorAll('#card .pin').forEach(el=>el.onclick=()=>regionInfo(+el.dataset.i));
+  const go=()=>{ if(worldMap.onEnter){ const f=worldMap.onEnter; worldMap.onEnter=null; f(); } else { closeModal(); toast('🏠 노위스키에 돌아왔어요. 칵테일·브런치를 만들어 팔아 보세요!'); } };
+  $('#mbase').onclick=go; document.querySelector('#card .base').onclick=go; $('#mpan').onclick=pantry;
+}
+function regionInfo(i,first){
+  const s=SPOTS[i], got=SAVE.stars['gt_'+s.id]||0;
+  openModal(`<h2>${s.emoji} ${s.name}</h2><p class="sub">📍 ${s.loc}<br>${s.sub}</p><div class="chips">${s.items.map(k=>`<span class="tag">${itm(k)[1]} ${itm(k)[0]} (보유 ${stockOf(k)})</span>`).join('')}</div>
+    <p class="sub">${'★'.repeat(got)}${'☆'.repeat(3-got)} · 14초 동안 나타나는 재료를 눌러 수확해요.</p>
+    <button class="b" id="gg">${s.emoji} 재료 구하기 시작</button><button class="b alt" id="bkm">지도로 돌아가기</button>`);
+  $('#bkm').onclick=()=>worldMap(); $('#gg').onclick=()=>{ runGame('gt_'+s.id,`${s.emoji} ${s.name}`,(box,finish,setClean)=>gatherGame(s,box,finish,setClean)); };
 }
 function gatherGame(s,box,finish,setClean){
   const N=12, T=14000; let left=T, got={}, tmr=0, spawn=0, over=false; const cells=Array(N).fill(null);
@@ -1610,21 +1645,21 @@ function gatherGame(s,box,finish,setClean){
   const lbl=()=>{ const g=$('#gt'); if(g) g.textContent=`⏱ ${Math.max(0,Math.ceil(left/1000))}초 · 수확 ${total()}`; };
   el.forEach((b,i)=>b.onclick=()=>{ const c=cells[i]; if(!c||over) return; cells[i]=null;
     if(c===s.bad){ const ks=Object.keys(got); if(ks.length){ const k=ks[Math.floor(Math.random()*ks.length)]; got[k]--; if(!got[k]) delete got[k]; } tone(150,.2,'triangle',.1); toast('앗! '+s.bad+' 때문에 하나 놓쳤어요'); }
-    else { const k=Object.keys(ING).find(x=>ING[x][1]===c&&s.items.includes(x)); got[k]=(got[k]||0)+1; tone(700+Math.random()*300,.08,'sine',.08); }
+    else { const k=s.items.find(x=>itm(x)[1]===c); got[k]=(got[k]||0)+1; tone(700+Math.random()*300,.08,'sine',.08); }
     show(); lbl(); });
   const end=()=>{ over=true; clearInterval(tmr);
     Object.entries(got).forEach(([k,n])=>addStock(k,n)); const n=total(); ach('gather');
-    finish(Math.min(1,n/11),`${s.emoji} 수확 끝! 창고에 저장했어요<br>${Object.entries(got).map(([k,n])=>`${ING[k][1]}${ING[k][0]} +${n}`).join(' · ')||'(수확 없음)'}`); };
+    finish(Math.min(1,n/11),`${s.emoji} 수확 끝! 창고에 저장했어요<br>${Object.entries(got).map(([k,n])=>`${itm(k)[1]}${itm(k)[0]} +${n}`).join(' · ')||'(수확 없음)'}<br><small>🏠 지도에서 노위스키로 돌아가 칵테일·브런치를 만들어 팔아요</small>`); };
   tmr=setInterval(()=>{ left-=250; spawn+=250;
-    if(spawn>=500){ spawn=0; const free=cells.map((c,i)=>c?-1:i).filter(i=>i>=0); if(free.length){ const i=free[Math.floor(Math.random()*free.length)]; cells[i]=Math.random()<.22?s.bad:ING[s.items[Math.floor(Math.random()*s.items.length)]][1]; show(); setTimeout(()=>{ if(cells[i]){ cells[i]=null; show(); } },1700); } }
+    if(spawn>=500){ spawn=0; const free=cells.map((c,i)=>c?-1:i).filter(i=>i>=0); if(free.length){ const i=free[Math.floor(Math.random()*free.length)]; cells[i]=Math.random()<.22?s.bad:itm(s.items[Math.floor(Math.random()*s.items.length)])[1]; show(); setTimeout(()=>{ if(cells[i]){ cells[i]=null; show(); } },1700); } }
     lbl(); if(left<=0) end(); },250);
   setClean(()=>clearInterval(tmr));
 }
 function market(){
   openModal(`${xbtn()}<h2>🛒 오일장 재료 가게</h2><p class="sub">💰${SAVE.coins} · 한 번에 3개씩 살 수 있어요.</p>
-    <div class="opts">${SHOP.map(([k,pr],i)=>`<button class="opt" data-i="${i}" ${SAVE.coins<pr*3?'disabled style="opacity:.45"':''}>${ING[k][1]} <b>${ING[k][0]}</b> ×3 · 💰${pr*3} <small>(보유 ${stockOf(k)})</small></button>`).join('')}</div><button class="b alt" id="bk">창고로 돌아가기</button>`);
+    <div class="opts">${SHOP.map(([k,pr],i)=>`<button class="opt" data-i="${i}" ${SAVE.coins<pr*3?'disabled style="opacity:.45"':''}>${itm(k)[1]} <b>${itm(k)[0]}</b> ×3 · 💰${pr*3} <small>(보유 ${stockOf(k)})</small></button>`).join('')}</div><button class="b alt" id="bk">창고로 돌아가기</button>`);
   bindX(); $('#bk').onclick=pantry;
-  document.querySelectorAll('#card .opt').forEach(el=>el.onclick=()=>{ const [k,pr]=SHOP[+el.dataset.i]; if(SAVE.coins<pr*3) return; SAVE.coins-=pr*3; addStock(k,3); hud(); tone(880,.1,'sine',.1); toast(`${ING[k][1]} ${ING[k][0]} +3 · 창고에 저장`); market(); });
+  document.querySelectorAll('#card .opt').forEach(el=>el.onclick=()=>{ const [k,pr]=SHOP[+el.dataset.i]; if(SAVE.coins<pr*3) return; SAVE.coins-=pr*3; addStock(k,3); hud(); tone(880,.1,'sine',.1); toast(`${itm(k)[1]} ${itm(k)[0]} +3 · 창고에 저장`); market(); });
 }
 
 /* =========================================================
@@ -1642,16 +1677,21 @@ const JB=[
 function brunchList(mode){
   const make=mode==='make';
   openModal(`${xbtn()}<h2>${make?'🍳 제주 브런치 만들기':'🥐 제주 브런치 메뉴'}</h2><p class="sub">${make?'레시피 순서대로 재료를 쌓고, 알맞게 구워 보세요. 정확할수록 별이 많아져요.':'낮에만 내는 제주 재료 브런치예요. (게임용 창작 메뉴)'}</p>
-    <div class="opts">${JB.map((r,i)=>`<button class="opt" data-i="${i}">${r.emoji} <b>${r.name}</b> ${'★'.repeat(SAVE.stars['br_'+r.id]||0)}${'☆'.repeat(3-(SAVE.stars['br_'+r.id]||0))}</button>`).join('')}</div>`);
+    <div class="opts">${JB.map((r,i)=>`<button class="opt" data-i="${i}">${r.emoji} <b>${r.name}</b> ${make?(canBrunch(r)?'✅':'🧺 재료 부족'):''} ${'★'.repeat(SAVE.stars['br_'+r.id]||0)}${'☆'.repeat(3-(SAVE.stars['br_'+r.id]||0))}</button>`).join('')}</div>`);
   bindX(); document.querySelectorAll('#card .opt').forEach(el=>el.onclick=()=>{ const r=JB[+el.dataset.i]; make?startBrunch(r):brunchDetail(r); });
 }
 const brunchBook=()=>brunchList('book'), brunchMenu=()=>brunchList('make');
 function brunchDetail(r){
   openModal(`${xbtn()}<h2>${r.emoji} ${r.name}</h2><p class="sub">${r.story}</p><div class="chips">${r.steps.map((k,i)=>`<span class="tag">${i+1}. ${BI[k][1]} ${BI[k][0]}</span>`).join('')}</div><p class="sub">💡 ${r.tip}</p>
-    <button class="b" id="mk">만들어보기 🍳</button><button class="b alt" id="bk">다른 메뉴 보기</button>`);
+    <p class="sub">내 창고: ${Object.entries(brunchNeed(r)).map(([k,n])=>`${itm(k)[1]}${stockOf(k)>=n?'✔':'✘'}${stockOf(k)}/${n}`).join(' · ')}</p><button class="b" id="mk">만들어보기 🍳</button><button class="b alt" id="bk">다른 메뉴 보기</button>`);
   bindX(); $('#bk').onclick=brunchBook; $('#mk').onclick=()=>startBrunch(r);
 }
-function startBrunch(r){ runGame('br_'+r.id,`${r.emoji} ${r.name}`,(box,finish,setClean)=>brunchGame(r,box,finish,setClean)); }
+const brunchNeed=r=>{ const n={}; r.steps.forEach(k=>n[k]=(n[k]||0)+1); return n; };
+const canBrunch=r=>Object.entries(brunchNeed(r)).every(([k,n])=>stockOf(k)>=n);
+function startBrunch(r){
+  if(!canBrunch(r)){ const miss=Object.entries(brunchNeed(r)).filter(([k,n])=>stockOf(k)<n).map(([k])=>itm(k)[1]+itm(k)[0]).join(', ');
+    openModal(`${xbtn()}<h2>🧺 재료가 부족해요</h2><p class="sub">${r.emoji} ${r.name}에 필요한 재료: <b>${miss}</b><br>제주 지도에서 구해 오거나 오일장에서 사 오세요.</p><button class="b" id="m1">🗺️ 제주 지도 보기</button><button class="b alt" id="m2">🛒 오일장에서 사기</button>`); bindX(); $('#m1').onclick=()=>worldMap(); $('#m2').onclick=market; return; }
+  runGame('br_'+r.id,`${r.emoji} ${r.name}`,(box,finish,setClean)=>brunchGame(r,box,(f,m)=>{ Object.entries(brunchNeed(r)).forEach(([k,n])=>{ SAVE.pantry[k]=Math.max(0,stockOf(k)-n); }); save(); finish(f,m); },setClean)); }
 function brunchGame(r,box,finish,setClean){
   const n=r.steps.length; let idx=0, mist=0, raf=0; const stack=[];
   const tiles=shuffle([...new Set(r.steps),...shuffle(Object.keys(BI).filter(k=>!r.steps.includes(k))).slice(0,9-new Set(r.steps).size)]);
@@ -1805,10 +1845,11 @@ openModal(`<h2>노위스키에 오신 걸 환영해요</h2>
   <small>※ 화면을 눌러 이동해요. 앨범·메뉴는 게임용 가상의 내용이에요.</small></p>
   <button class="b" id="enter">계단 위에 서기</button>`);
 $('#enter').onclick=()=>{ ac(); tone(392,.2);
-  const begin=()=>{ started=true; closeModal(); restorePos(); storyIntro(); };
+  const begin=()=>{ worldMap.onEnter=()=>{ started=true; closeModal(); restorePos(); storyIntro(); }; worldMap(); };
   if(SAVE.char&&SAVE.char.name) begin(); else creator(begin,true); };
 $('#wb').onclick=()=>{ if(started&&!modalOn) wardrobe(); };
 $('#pt').onclick=()=>{ if(started&&!modalOn) pantry(); };
+$('#mp').onclick=()=>{ if(started&&!modalOn) worldMap(); };
 
 /* =========================================================
    캐릭터 · 옷 · 상점  (옷 목록은 ITEMS 배열만 늘리면 새 상품이 생겨요)
