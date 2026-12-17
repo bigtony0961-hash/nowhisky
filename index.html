@@ -621,7 +621,7 @@ function makeCharChibi(o){
 /* ── 사실적인 사람 (REALISTIC=false 로 바꾸면 예전 둥근 캐릭터로 돌아가요) ── */
 const REALISTIC=true;
 /* ── 픽셀 RPG풍 캐릭터 (PIXEL=false 로 바꾸면 3D 사람으로 돌아가요) ── */
-const PIXEL=true;
+const PIXEL=false;
 function pxShade(hex,f){ const n=parseInt(hex.replace('#',''),16), r=Math.min(255,Math.round((n>>16&255)*f)), g=Math.min(255,Math.round((n>>8&255)*f)), b=Math.min(255,Math.round((n&255)*f)); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
 const pxCol=c=>typeof c==='number'?'#'+c.toString(16).padStart(6,'0'):c;
 function pxChar(o,pose){
@@ -1033,7 +1033,7 @@ const STORY=[
 ];
 const needDone=n=>n.split('|').some(a=>SAVE.ach[a]);
 function storyCheck(){ const c=STORY[SAVE.story.done]; if(c&&c.need.every(needDone)&&!SAVE.story.pend){ SAVE.story.pend=1; save(); } }
-function storyPortrait(i){ return `<div class="rpgp" style="background-image:url(${pxPortrait(BT[i])})"></div>`; }
+function storyPortrait(i){ return `<div class="rpgp" style="${portraitCss(BT[i])}"></div>`; }
 function storyShow(){
   const c=STORY[SAVE.story.done]; if(!c){ SAVE.story.pend=0; return; }
   SAVE.story.pend=0; SAVE.story.done++; SAVE.coins+=c.coin; save(); hud(); chord([392,494,587],.9);
@@ -1174,7 +1174,7 @@ function talkTo(i){ curB=BT[i]; talk('root'); }
 function talk(id){
   ach('talk'); const n=NODES[id](); const vf=VOICE[curB.id]&&VOICE[curB.id][id]; if(vf) n.t=vf();
   const txt=n.t, mk=(o,i)=>`<button class="rpgo" data-i="${i}"><span class="cur">▶</span>${o[0]}</button>`;
-  openModal(`<div class="rpgw"><div class="rpgp" style="background-image:url(${pxPortrait(curB)})"></div><div class="rpgt"><div class="rpgn">${curB.name}</div><div class="rpgm" id="rpgm"></div><div class="rpgd" id="rpgd">▼</div></div></div><div class="rpgs" id="rpgs" style="display:none">${n.o.map(mk).join('')}</div><button class="rpgx" id="cx">× 나가기</button>`);
+  openModal(`<div class="rpgw"><div class="rpgp" style="${portraitCss(curB)}"></div><div class="rpgt"><div class="rpgn">${curB.name}</div><div class="rpgm" id="rpgm"></div><div class="rpgd" id="rpgd">▼</div></div></div><div class="rpgs" id="rpgs" style="display:none">${n.o.map(mk).join('')}</div><button class="rpgx" id="cx">× 나가기</button>`);
   $('#modal').classList.add('rpg'); bindX();
   const mEl=$('#rpgm'); let i=0, tm=null; const showOpts=()=>{ clearInterval(tm); mEl.textContent=txt; $('#rpgd').style.display='none'; $('#rpgs').style.display='grid'; };
   tm=setInterval(()=>{ i++; mEl.textContent=txt.slice(0,i); if(i%3===0) tone(660+(i%2)*90,.04,'square',.025); if(i>=txt.length) showOpts(); },28);
@@ -1186,6 +1186,7 @@ function talk(id){
   });
 }
 const _pxp={};
+function portraitCss(b){ if(PIXEL) return `background-image:url(${pxPortrait(b)})`; const pp=PP[BT.indexOf(b)]; return `background:#2c2c44 url(bartenders.jpg) ${pp[0]}px ${pp[1]}px/367px auto no-repeat`; }
 function pxPortrait(b){ if(_pxp[b.id]) return _pxp[b.id]; const src=pxChar(b.style,'stand'), c=document.createElement('canvas'); c.width=24; c.height=22; const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(src,4,0,24,22,0,0,24,22); return _pxp[b.id]=c.toDataURL(); }
 
 /* =========================================================
