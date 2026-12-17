@@ -1022,14 +1022,14 @@ function drawRadar(px,pz,t){
 if(!SAVE.story) SAVE.story={done:0,pro:0};
 const PP=[[-56,-10],[-142,-52],[-230,-44]];
 const STORY=[
- {t:'1장 · 문을 열면',need:['door'],who:0,say:'어서 오세요, {n}님. 계단이 가파르죠? 안쪽에서 편히 쉬다 가세요. 오늘 밤은 길 거예요.',recap:'계단을 올라 노위스키의 문을 열었다.',coin:50},
- {t:'2장 · 바 앞의 이야기',need:['sit','talk'],who:1,say:'바 의자에 앉으니까 이제 손님 같네요, {n}님. 저는 Dana예요. 궁금한 건 뭐든 물어보세요.',recap:'바에 앉아 바텐더들과 인사를 나눴다.',coin:50},
- {t:'3장 · 첫 잔',need:['drink'],who:2,say:'첫 잔은 오래 기억에 남아요. 천천히 드세요, {n}님. 잔이 비면 다음 이야기를 해 드릴게요.',recap:'첫 잔을 받았다.',coin:50},
- {t:'4장 · 음악과 위스키',need:['lp','whisky'],who:0,say:'LP 소리 좋죠? 위스키는 정답이 없어요. {n}님 입에 맞는 걸 찾는 게 전부예요.',recap:'LP를 틀고 위스키 도감을 펼쳤다.',coin:60},
- {t:'5장 · 제주의 맛',need:['cocktail|brunch'],who:1,say:'직접 만든 한 잔, 한 접시는 맛이 달라요. 제주 재료라 더 그렇고요. 솜씨 좋은데요, {n}님?',recap:'제주 재료로 직접 만들어 냈다.',coin:60},
- {t:'6장 · 재료를 찾아서',need:['gather'],who:2,say:'재료를 직접 구해 오다니, 이제 거의 식구예요. 저희 재료 창고도 마음껏 쓰세요, {n}님.',recap:'재료를 직접 구해 창고에 채웠다.',coin:60},
- {t:'7장 · 트리 앞에서',need:['photo','piano|drums'],who:0,say:'사진도 남기고 연주도 하고, {n}님 덕분에 오늘 가게가 살아났어요. 이 밤은 오래 남을 거예요.',recap:'트리 앞 사진과 무대 연주를 남겼다.',coin:70},
- {t:'마지막 장 · 단골',need:['tasting'],who:1,say:'{n}님만의 테이스팅 노트까지 생겼네요. 오늘부터 노위스키의 단골이에요. 언제든 다시 오세요.',recap:'나만의 테이스팅 노트를 남기고 단골이 되었다.',coin:100,end:true}
+ {t:'1장 · 문을 열면',need:['door'],who:0,say:'왔군요, {n}님. 계단 가파르죠. 들어와서 앉아요. 오늘 밤은 길 거예요.',recap:'계단을 올라 노위스키의 문을 열었다.',coin:50},
+ {t:'2장 · 바 앞의 이야기',need:['sit','talk'],who:1,say:'와~! {n}님 이제 진짜 손님 같아요! 저는 Dana예요, 궁금한 건 뭐든 물어봐요! 하하!',recap:'바에 앉아 바텐더들과 인사를 나눴다.',coin:50},
+ {t:'3장 · 첫 잔',need:['drink'],who:2,say:'첫 잔은 기억에 남죠. 천천히 드세요, {n}님. 잔이 비면, 다음 이야기를 해 드릴게요. 비는 건 잔이지 대화가 아니에요.',recap:'첫 잔을 받았다.',coin:50},
+ {t:'4장 · 음악과 위스키',need:['lp','whisky'],who:0,say:'LP 소리, 괜찮죠. 위스키는 정답 없어요. {n}님 입에 맞는 걸 찾는 게 전부예요.',recap:'LP를 틀고 위스키 도감을 펼쳤다.',coin:60},
+ {t:'5장 · 제주의 맛',need:['cocktail|brunch'],who:1,say:'우와~! 직접 만든 거 진짜 맛있어 보여요! {n}님 솜씨 좋은데요?! 저 한 입만요, 하하!',recap:'제주 재료로 직접 만들어 냈다.',coin:60},
+ {t:'6장 · 재료를 찾아서',need:['gather'],who:2,say:'재료를 직접 구해 오시다니, 이제 거의 식구예요, {n}님. 창고는 마음껏 쓰세요. 가끔 선인장이 저보다 일을 잘해서 문제지만요.',recap:'재료를 직접 구해 창고에 채웠다.',coin:60},
+ {t:'7장 · 트리 앞에서',need:['photo','piano|drums'],who:0,say:'사진 찍고 연주도 했네요. {n}님 덕에 가게가 좀 산 것 같아요. ...고마워요.',recap:'트리 앞 사진과 무대 연주를 남겼다.',coin:70},
+ {t:'마지막 장 · 단골',need:['tasting'],who:1,say:'{n}님만의 테이스팅 노트까지 생기다니~! 오늘부터 완전 단골이에요! 언제든 또 와요, 꼭이요! 😆',recap:'나만의 테이스팅 노트를 남기고 단골이 되었다.',coin:100,end:true}
 ];
 const needDone=n=>n.split('|').some(a=>SAVE.ach[a]);
 function storyCheck(){ const c=STORY[SAVE.story.done]; if(c&&c.need.every(needDone)&&!SAVE.story.pend){ SAVE.story.pend=1; save(); } }
@@ -1120,6 +1120,41 @@ function candleGaze(){
 const DRINKS=[['하이볼','위스키에 탄산을 더한 시원하고 가벼운 한 잔'],['올드 패션드','위스키·설탕·비터스로 만드는 묵직하고 향긋한 클래식'],['위스키 사워','레몬의 새콤함과 위스키의 단맛이 어우러진 칵테일'],['핫 토디','따뜻한 물, 꿀, 레몬을 더한 겨울용 위스키'],['진저 무알콜','생강 시럽과 탄산으로 만든 무알콜 음료']];
 const DRINKS_DAY=[['한라봉 에이드','제주 한라봉으로 만든 상큼한 에이드'],['우도 땅콩 라떼','고소한 땅콩 크림을 올린 부드러운 라떼'],['제주 녹차 라떼','진하게 우린 녹차와 우유의 라떼'],['감귤 주스','착즙한 감귤의 산뜻한 한 잔']];
 function serve(name){ drink=name; sips=0; hud(); ach('drink'); chord([392,494],.6); }
+/* ── 바텐더별 말투 ── Jinsu: 차갑고 섬세한 무뚝뚝함 / Dana: 쾌활·웃음 / Rebecca: 차분한데 웃기려는 */
+const NM=()=>myName()||'손님';
+const VOICE={
+ bartA:{
+  hello:'...왔어요? 문 앞에 서 있지 말고 들어와요.', helloDay:'일찍 왔네요. 한라봉은 오늘 상태 괜찮아요.', tail:'필요한 거 있으면 말해요.',
+  root:()=>`${NM()}님. ${isDay?BT[0].helloDay:BT[0].hello} 필요한 거 있으면 말해요.`,
+  order:()=>'있는 건 이거예요. 가상 메뉴고, 고민은 짧게 해요. 얼음 녹으니까.',
+  served:()=>`${drink}. 천천히 마셔요. 서두를 이유 없어요.`,
+  music:()=>nowLP?`"${nowLP.title}", ${nowLP.artist}. ${nowLP.desc} ...조용히 들어요.`:'아직 아무것도 안 걸었어요. 왼쪽 선반에서 골라요. 바늘은 살살.',
+  about:()=>'LP 틀고 위스키 내는 곳이에요. 트리는 연말이라 켠 거고, 사진은 알아서 찍어요. 크게 떠들진 말고.',
+  play:()=>'앉으면 칠 수 있어요. 틀려도 뭐라 안 해요. 박수는 옆 손님이 쳐줄 거고.',
+  mood:()=>'오늘은 어떤 날이에요. 대충 말해도 알아듣고, 정확히 말하면 더 잘 맞춰요.',
+  rec:()=>`"${recName}". ${WH.find(w=>w.n===recName).sum} ...마셔볼래요?`},
+ bartB:{
+  hello:'어서 오세요~! 와, 오늘도 와주셨네요! 하하!', helloDay:'좋은 아침이에요~! 빵 냄새 맡았죠? 저 아침부터 기분 최고예요!',
+  root:()=>`${NM()}님~! ${isDay?BT[1].helloDay:BT[1].hello} 자, 뭐 도와드릴까요? 😆`,
+  order:()=>'짜잔~! 오늘의 메뉴예요! 전부 맛있어요, 진짜로요! (가상 메뉴예요 ㅎㅎ)',
+  served:()=>`${drink} 나왔어요~! 맛있게 드세요! 마시다가 웃음 나오면 성공이에요, 하하!`,
+  music:()=>nowLP?`지금은 "${nowLP.title}"예요! ${nowLP.artist}! ${nowLP.desc} 저 이 노래 나오면 어깨 들썩여요 ㅋㅋ`:'어머, 아직 조용하네요! 왼쪽 LP 선반에서 골라봐요~! 뭘 골라도 분위기 좋아질걸요?',
+  about:()=>'LP랑 위스키의 아지트예요~! 무대에선 가끔 라이브도 하고요, 지금은 트리도 반짝반짝! 사진 꼭 찍어가요, 꼭이요! ㅎㅎ',
+  play:()=>'당연히 되죠~! 피아노도 드럼도 마음껏! 못 쳐도 괜찮아요, 박수는 제가 제일 크게 칠게요! 짝짝짝!',
+  mood:()=>'우와, 추천이요? 좋아요 좋아요! 오늘은 어떤 기분이에요~?',
+  rec:()=>`그럼 "${recName}" 어때요~? ${WH.find(w=>w.n===recName).sum} 한 잔 드릴까요? 하하!`},
+ bartC:{
+  hello:'어서 오세요. 오늘도 평화롭네요. 제 표정만 빼고요.', helloDay:'안녕하세요. 브런치 시간이에요. 저는 평온하고, 에그는 반숙이에요.',
+  root:()=>`${NM()}님, ${isDay?BT[2].helloDay:BT[2].hello} 무엇을 도와드릴까요. 아, 농담 아니고 진심이에요.`,
+  order:()=>'메뉴예요. 가상이라 칼로리도 가상이에요. 마음 편히 고르세요.',
+  served:()=>`${drink}, 나왔습니다. 천천히 드세요. 얼음이 녹으면... 그건 물이 되는 거예요.`,
+  music:()=>nowLP?`지금은 "${nowLP.title}", ${nowLP.artist}예요. ${nowLP.desc} 저는 이 곡 들으면 한 3초는 철학자가 돼요.`:'아직 아무것도 안 걸었어요. 침묵도 음악이라지만, 손님은 LP 쪽이 더 낫지 않을까요.',
+  about:()=>'LP와 위스키가 있는 곳이에요. 연말이라 트리가 켜져 있고요. 사진 찍기 좋아요. 저는 찍히는 쪽보다 찍는 쪽이에요. 카메라가 저를 무서워해서요.',
+  play:()=>'네, 쳐도 돼요. 소리가 이상해도 괜찮아요. 현대음악이라고 하면 되거든요.',
+  mood:()=>'위스키 고르는 건 신중하게요. 저는 신중하게 고르고, 보통 다른 걸 마셔요. 오늘은 어떤 기분이세요?',
+  rec:()=>`"${recName}" 어떠세요. ${WH.find(w=>w.n===recName).sum} 한 잔, 드릴까요. 아니면 저랑 같이 고민하셔도 돼요. 오래 걸릴 수 있어요.`}
+};
+BT.forEach(b=>{ b.hello=VOICE[b.id].hello; if(VOICE[b.id].helloDay) b.helloDay=VOICE[b.id].helloDay; });
 const NODES={
   root:()=>({t:(myName()?myName()+'님, ':'')+(isDay?curB.helloDay:curB.hello)+' 뭘 도와드릴까요?',o:isDay?[
     ['☕ 음료 한 잔 주문할게요','order'],['🥐 제주 브런치 메뉴 보기',()=>{closeModal();brunchBook();return 'x'}],['🍳 제주 브런치 직접 만들어볼래요',()=>{closeModal();brunchMenu();return 'x'}],['지금 흐르는 음악은 뭐예요?','music'],['여긴 어떤 곳이에요?','about'],['피아노나 드럼도 쳐봐도 돼요?','play'],['안녕히 계세요',null]]:[
@@ -1137,7 +1172,7 @@ let recName='';
 function rec(list){ recName=list[Math.floor(Math.random()*list.length)]; }
 function talkTo(i){ curB=BT[i]; talk('root'); }
 function talk(id){
-  ach('talk'); const n=NODES[id]();
+  ach('talk'); const n=NODES[id](); const vf=VOICE[curB.id]&&VOICE[curB.id][id]; if(vf) n.t=vf();
   const txt=n.t, mk=(o,i)=>`<button class="rpgo" data-i="${i}"><span class="cur">▶</span>${o[0]}</button>`;
   openModal(`<div class="rpgw"><div class="rpgp" style="background-image:url(${pxPortrait(curB)})"></div><div class="rpgt"><div class="rpgn">${curB.name}</div><div class="rpgm" id="rpgm"></div><div class="rpgd" id="rpgd">▼</div></div></div><div class="rpgs" id="rpgs" style="display:none">${n.o.map(mk).join('')}</div><button class="rpgx" id="cx">× 나가기</button>`);
   $('#modal').classList.add('rpg'); bindX();
