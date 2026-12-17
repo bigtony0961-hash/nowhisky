@@ -129,6 +129,7 @@ canvas.g{display:block;margin:6px auto;width:100%;max-width:320px;background:#3b
 </div>
 
 <script src="lib/three.min.js"></script>
+<script src="lib/GLTFLoader.js"></script>
 <script>
 /* =========================================================
    기본 유틸 / 저장
@@ -701,7 +702,37 @@ function pixAnim(ch,t,s){ const x=ch.px; let k='stand';
   if(s.moving){ const ry=ch.group.rotation.y, d=Math.sin(ry)*Math.cos(cam.yaw)-Math.cos(ry)*Math.sin(cam.yaw); if(Math.abs(d)>.35) x.flip=d>0?1:-1; }
   x.sp.scale.x=2.5*x.flip; const nk=(typeof nightK==='number'?nightK:0); x.mat.color.setScalar(1-.35*nk); }
 
-function makeChar(o){ return PIXEL?makeCharPixel(o):(REALISTIC?makeCharReal(o):makeCharChibi(o)); }
+/* ── 셀셰이딩 외곽선 + 3D 모델 파일(.glb) 불러오기 ──
+   models/ 폴더에 jinsu.glb · dana.glb · rebecca.glb (바텐더), guest_m.glb · guest_f.glb (손님)을 넣고 models/list.json 의 files 목록에 이름(확장자 없이)을 적으면
+   그 모델로 바뀌고, 파일이 없으면 기본 3D 캐릭터가 그대로 나와요. */
+const CEL=true, GLB_H=3.3;
+const OUTLINE_MAT=new THREE.ShaderMaterial({side:THREE.BackSide,vertexShader:'void main(){ vec3 p=position+normal*0.014; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0); }',fragmentShader:'void main(){ gl_FragColor=vec4(0.105,0.078,0.067,1.0); }'});
+function addOutline(g){ const list=[]; g.traverse(m=>{ if(m.isMesh&&!m.userData.noOutline&&m.material&&!m.material.transparent&&m.geometry&&m.geometry.attributes.normal) list.push(m); });
+  list.forEach(m=>{ const o=new THREE.Mesh(m.geometry,OUTLINE_MAT); o.userData.noOutline=true; o.renderOrder=-1; m.add(o); }); }
+const _glbOK={};
+let _glbList=null;
+function glbExists(name){ if(!_glbList) _glbList=fetch('models/list.json').then(r=>r.ok?r.json():{files:[]},()=>({files:[]})).catch(()=>({files:[]})); return _glbList.then(l=>(l.files||[]).includes(name)); }
+function loadGlbInto(ch,name){
+  if(typeof THREE.GLTFLoader==='undefined'||location.protocol==='file:') return;
+  glbExists(name).then(ok=>{ if(!ok) return; new THREE.GLTFLoader().load('models/'+name+'.glb',gl=>{
+    const mdl=gl.scene; const box=new THREE.Box3().setFromObject(mdl), sz=box.getSize(new THREE.Vector3()), ctr=box.getCenter(new THREE.Vector3());
+    const k=GLB_H/(sz.y||1); const wrap=new THREE.Group(); mdl.scale.setScalar(k); mdl.position.set(-ctr.x*k,-box.min.y*k,-ctr.z*k); wrap.add(mdl);
+    mdl.traverse(m=>{ if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; if(m.material){ m.material.envMapIntensity=.6; } } });
+    ch.proc.group.visible=false; ch.group.add(wrap);
+    const mixer=gl.animations.length?new THREE.AnimationMixer(mdl):null, acts={};
+    if(mixer) gl.animations.forEach(c=>{ const key=/walk|run|걷/i.test(c.name)?'walk':/sit|앉/i.test(c.name)?'sit':/idle|stand|breath|대기/i.test(c.name)?'idle':null; if(key&&!acts[key]) acts[key]=mixer.clipAction(c); });
+    if(mixer&&!acts.idle&&!acts.walk) acts.idle=mixer.clipAction(gl.animations[0]);
+    ch.glb={wrap,mixer,acts,cur:null,last:null};
+  },undefined,()=>{}); }); }
+function glbAnim(ch,t,s){ const G=ch.glb; const dt=G.last==null?0:Math.min(.1,t-G.last); G.last=t;
+  const want=s.seated&&G.acts.sit?'sit':(s.moving&&G.acts.walk?'walk':(G.acts.idle?'idle':null));
+  if(G.mixer){ if(want&&want!==G.cur){ const n=G.acts[want], o=G.cur&&G.acts[G.cur]; n.reset().play(); if(o) n.crossFadeFrom(o,.25,false); G.cur=want; } G.mixer.update(dt); }
+  else G.wrap.position.y=s.moving?Math.abs(Math.sin(t*10))*.06:0;
+  G.wrap.position.y+=0; }
+function makeChar(o){ if(PIXEL) return makeCharPixel(o);
+  const proc=REALISTIC?makeCharReal(o):makeCharChibi(o); if(CEL) addOutline(proc.group);
+  const root=new THREE.Group(); root.add(proc.group); const ch={group:root,parts:proc.parts,hip:proc.hip,proc};
+  const name=o.model||('guest_'+(o.gender||'f')); loadGlbInto(ch,name); return ch; }
 function makeCharReal(o){
   const root=new THREE.Group(), G=new THREE.Group(), P={}; root.add(G); const fem=o.gender==='f', HP=1.45;
   G.scale.setScalar(fem?.94:1);
@@ -772,7 +803,7 @@ function makeCharReal(o){
   G.traverse(m=>{ if(m.isMesh) m.castShadow=true; });
   return {group:root,parts:P,hip:HP*(fem?.94:1)};
 }
-function animChar(ch,t,s){ if(ch.px) return pixAnim(ch,t,s); const P=ch.parts, sw=s.moving?Math.sin(t*10)*.7:0;
+function animChar(ch,t,s){ if(ch.px) return pixAnim(ch,t,s); if(ch.glb){ glbAnim(ch,t,s); } const P=ch.parts, sw=s.moving?Math.sin(t*10)*.7:0;
   P.legL.rotation.x=s.seated?-Math.PI/2:sw; P.legR.rotation.x=s.seated?-Math.PI/2:-sw;
   P.shinL.rotation.x=s.seated?Math.PI/2:(s.moving?Math.max(0,-sw)*.9:0); P.shinR.rotation.x=s.seated?Math.PI/2:(s.moving?Math.max(0,sw)*.9:0);
   let al=s.moving?-sw*.8:(s.seated?-.5:0), ar=s.moving?sw*.8:(s.seated?-.5:0), azl=0, azr=0;
@@ -792,11 +823,11 @@ function syncChar(){ const o=outfit(); const key=JSON.stringify({...o,hat:o.hat&
   if(key!==curKey){ if(pChar) scene.remove(pChar.group); pChar=makeChar(o); if(myName()){ const ns=nameSprite(myName(),'#46d27a'); ns.position.set(0,3.7,0); pChar.group.add(ns); } scene.add(pChar.group); curKey=key; } }
 /* 바텐더 3명 — 이름·말투는 마음대로 고쳐 쓰세요 (name, hello, fav) */
 const BT=[
-  {id:'bartA',name:'Jinsu',z:7.5,style:{gender:'m',body:'#d9c7a8',bottom:'#1a1714',apron:'#2a2420',splat:true,rings:true,hair:'#16110f',hairStyle:'wavy',skin:'#e8bf98',sleeve:'rolled',open:true,bracelet:true,faceTex:[185,95,135,155]},
+  {id:'bartA',name:'Jinsu',z:7.5,style:{gender:'m',body:'#d9c7a8',bottom:'#1a1714',apron:'#2a2420',splat:true,rings:true,hair:'#16110f',hairStyle:'wavy',skin:'#e8bf98',sleeve:'rolled',open:true,bracelet:true,faceTex:[185,95,135,155],model:'jinsu'},
    hello:'어서 오세요. 노위스키예요. 오늘은 어떤 분위기로 쉬다 가실래요?',fav:'한라봉 하이볼'},
-  {id:'bartB',name:'Dana',z:9.5,style:{gender:'f',body:'#f6f2ea',bottom:'#1b1b1f',apron:'#26211f',hair:'#17110f',hairStyle:'long',skin:'#f1d2b8',sleeve:'short',faceTex:[378,145,130,155]},
+  {id:'bartB',name:'Dana',z:9.5,style:{gender:'f',body:'#f6f2ea',bottom:'#1b1b1f',apron:'#26211f',hair:'#17110f',hairStyle:'long',skin:'#f1d2b8',sleeve:'short',faceTex:[378,145,130,155],model:'dana'},
    hello:'안녕하세요, 오늘 트리 앞 사진은 찍으셨어요? 따뜻한 한 잔부터 드릴까요?',fav:'유채꿀 핫 토디'},
-  {id:'bartC',name:'Rebecca',z:11.5,style:{gender:'f',body:'#c4b49c',bottom:'#2a2a2e',apron:'#7a4a28',hair:'#13100e',hairStyle:'bun',camera:true,skin:'#f0cdb0',sleeve:'short',faceTex:[622,148,130,150]},
+  {id:'bartC',name:'Rebecca',z:11.5,style:{gender:'f',body:'#c4b49c',bottom:'#2a2a2e',apron:'#7a4a28',hair:'#13100e',hairStyle:'bun',camera:true,skin:'#f0cdb0',sleeve:'short',faceTex:[622,148,130,150],model:'rebecca'},
    hello:'어서 오세요! 제주 재료로 만든 칵테일도 있으니 편하게 물어봐 주세요.',fav:'오메기 뮬'}
 ];
 bx(1,.6,7.4,mat(0xe6c898),12.5,.3,9.5,scene,false);   // 바 안쪽 바닥을 살짝 높여 바텐더가 잘 보이게
