@@ -40,6 +40,7 @@ function exportGLB(root){ root.updateMatrixWorld(true);
     const attrs={POSITION:accessors.length}; accessors.push({bufferView:addView(P,34962),componentType:5126,count:n,type:'VEC3',min:mn,max:mx});
     attrs.NORMAL=accessors.length; accessors.push({bufferView:addView(N,34962),componentType:5126,count:n,type:'VEC3'});
     if(uv){ const U=new Float32Array(n*2); for(let i=0;i<n;i++){ U[i*2]=uv.getX(i); U[i*2+1]=uv.getY(i); } attrs.TEXCOORD_0=accessors.length; accessors.push({bufferView:addView(U,34962),componentType:5126,count:n,type:'VEC2'}); }
+    const cl=g.attributes.color; if(cl){ const C=new Float32Array(n*4), cc=new THREE.Color(); for(let i=0;i<n;i++){ cc.setRGB(cl.getX(i),cl.getY(i),cl.getZ(i)).convertSRGBToLinear(); C.set([cc.r,cc.g,cc.b,1],i*4); } attrs.COLOR_0=accessors.length; accessors.push({bufferView:addView(C,34962),componentType:5126,count:n,type:'VEC4'}); }
     const ii=accessors.length; accessors.push({bufferView:addView(I,34963),componentType:5125,count:I.length,type:'SCALAR'});
     meshes.push({primitives:[{attributes:attrs,indices:ii,material:matOf(o.material,!!uv)}]}); nodes.push({mesh:meshes.length-1,name:(o.name||'part')+'_'+meshes.length}); });
   const json={asset:{version:'2.0',generator:'nowhisky charsheet'},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,materials,accessors,bufferViews,buffers:[{byteLength:byteLen+((4-(byteLen%4))%4)}],extensionsUsed:['KHR_materials_unlit']};
