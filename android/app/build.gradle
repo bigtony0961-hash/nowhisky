@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.nowhisky.game'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.nowhisky.game'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    // 서명 정보는 코드에 없고, 환경변수(GitHub Secrets 또는 내 컴퓨터)로만 받습니다.
+    def ksPath = System.getenv('KEYSTORE_PATH')
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // 키가 없으면 임시(디버그) 키로 서명 → 테스트 설치용
+            signingConfig ksPath ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
