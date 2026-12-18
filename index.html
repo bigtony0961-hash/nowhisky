@@ -1899,7 +1899,7 @@ function ico(k,px){ px=px||36; if(ICO_UI[k]) return ui(ICO_UI[k],px); const i=IC
 @media (orientation:landscape) and (max-height:480px){ .invl{width:128px;padding:5px} .invl .pv{width:76px;height:86px} .eq{font-size:11px} .igrid{max-height:34vh;grid-template-columns:repeat(7,1fr)} .idet{min-height:50px;padding:4px 8px} }`;
   document.head.appendChild(st); }
 const CIC={all:'star',drink:'whisky',fruit:'orange',food:'bread',gear:'store'};
-const CATS=[['all','전체'],['drink','술·음료'],['fruit','과일·꿀'],['food','식재료'],['gear','옷·장비']];
+const CATS=[['all','전체'],['drink','술·음료'],['fruit','과일·꿀'],['food','식재료']];
 const KCAT={whisky:'drink',omegi:'drink',gingerbeer:'drink',soda:'drink',bitters:'drink',tea:'drink',coffee:'drink',hot:'drink',ice:'drink',hallabong:'fruit',gam:'fruit',cheonggyul:'fruit',cactus:'fruit',honey:'fruit'};
 const IDESC={herb:'한라산에서 딴 로즈마리예요. 향이 좋아요.',mushroom:'한라산 중턱에서 딴 버섯이에요.',kelp:'해녀가 건진 다시마예요.',potato:'포슬한 제주 감자예요.',whisky:'칵테일의 바탕이 되는 위스키예요.',omegi:'제주 좁쌀로 빚은 전통 술이에요.',hallabong:'한라봉을 짜낸 상큼달콤한 즙이에요.',gam:'감귤을 졸인 시럽이에요. 껍질 향이 좋아요.',cheonggyul:'덜 익은 청귤의 산뜻한 신맛이에요.',honey:'봄 유채꽃에서 모은 달콤한 꿀이에요.',cactus:'해안 백년초 열매로 만든 분홍빛 시럽이에요.',soda:'기포가 톡 쏘는 탄산수예요.',gingerbeer:'알싸한 생강맥주예요.',bitters:'한두 방울이면 향이 깊어지는 비터스예요.',tea:'제주 녹차밭에서 딴 찻잎이에요.',hot:'언제든 쓸 수 있는 뜨거운 물이에요.',ice:'언제든 쓸 수 있는 얼음이에요.',bread:'브런치의 기본 식빵이에요.',bun:'샌드위치용 부드러운 번이에요.',ricotta:'부드러운 리코타 치즈예요.',egg:'목장에서 막 가져온 달걀이에요.',butter:'고소한 버터예요.',milk:'신선한 우유예요.',pork:'제주 흑돼지로 만든 베이컨이에요.',cabbage:'아삭한 제주 양배추예요.',carrot:'구좌에서 자란 달큰한 당근이에요.',peanut:'우도 땅콩이에요. 고소해요.',coffee:'향 좋은 커피 원두예요.',kong:'떡에 묻히는 고소한 콩고물이에요.'};
 const SLOT_ICON={top:'👕',bottom:'👖',hat:'🎩',face:'👓',neck:'🧣'};
@@ -1908,9 +1908,8 @@ function usesOf(k){ const a=[]; JR.forEach(r=>{ if(r.ing[k]) a.push('🍸'+r.nam
 function inventory(){
   const T=INV.tab, g=$('#igr'); if(g) INV.scroll=g.scrollTop;
   const keys=stockKeys().concat(['ice','hot']); let rows=[];
-  if(T!=='gear') keys.filter(k=>T==='all'||(KCAT[k]||'food')===T).forEach(k=>rows.push({id:'i:'+k,k,n:INF[k]?-1:stockOf(k)}));
+  keys.filter(k=>T==='all'||(KCAT[k]||'food')===T).forEach(k=>rows.push({id:'i:'+k,k,n:INF[k]?-1:stockOf(k)}));
   if(INV.sort) rows.sort((a,b)=>(b.n<0?1e9:b.n)-(a.n<0?1e9:a.n));
-  if(T==='all'||T==='gear') ITEMS.filter(i=>SAVE.owned.includes(i.id)).forEach(i=>rows.push({id:'g:'+i.id,it:i}));
   while(rows.length<24||rows.length%6) rows.push({emp:1});
   if(!INV.sel||!rows.some(r=>r.id===INV.sel)) INV.sel=(rows.find(r=>r.id&&((r.k&&r.n!==0)||r.it))||rows.find(r=>r.id)||{}).id||null;
   const slot=r=>{ if(r.emp) return '<div class="islot emp"></div>';
@@ -1924,11 +1923,11 @@ function inventory(){
     <div class="eqs">${Object.keys(SLOT_NAME).map(s=>{ const it=itemById(SAVE.worn[s]); return `<button class="eq" data-s="${s}" title="${SLOT_NAME[s]}" style="${it?'background:'+it.c:''}">${it?slotIco(it,30):'<span style="opacity:.5">'+SLOT_ICON[s]+'</span>'}</button>`; }).join('')}</div></div>
     <div class="invr"><div class="itabs">${CATS.map(([k,l])=>`<button data-t="${k}" class="${T===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="igrid" id="igr">${rows.map(slot).join('')}</div><div class="idet">${det}</div>
-    <div class="ibtm"><button id="ish">${ui('bag',18)} 오일장</button><button id="imp">${ui('map',18)} 한라산맵</button><button id="ick">${ui('cocktail',18)} 칵테일</button><button id="ibr">${ui('brunch',18)} 브런치</button><button id="isr">${ui('menu',18)} 정리</button><button id="iwd">👕 옷장</button></div></div></div>`);
+    <div class="ibtm"><button id="ish">${ui('bag',18)} 오일장</button><button id="imp">${ui('map',18)} 한라산맵</button><button id="ick">${ui('cocktail',18)} 칵테일</button><button id="ibr">${ui('brunch',18)} 브런치</button><button id="isr">${ui('menu',18)} 정리</button><button id="iwd">👕 옷장 열기</button></div></div></div>`);
   $('#modal').classList.add('inv'); bindX(); previewChar($('#pv')); const gr=$('#igr'); if(gr) gr.scrollTop=INV.scroll;
   document.querySelectorAll('.itabs button').forEach(b=>b.onclick=()=>{ INV.tab=b.dataset.t; INV.scroll=0; inventory(); });
   document.querySelectorAll('.islot[data-id]').forEach(b=>b.onclick=()=>{ INV.sel=b.dataset.id; inventory(); });
-  document.querySelectorAll('.eq').forEach(b=>b.onclick=()=>{ INV.tab='gear'; INV.sel=null; inventory(); });
+  document.querySelectorAll('.eq').forEach(b=>b.onclick=()=>{ WD.slot=b.dataset.s; wardrobe(); });
   const on=(id,fn)=>{ const e=$('#'+id); if(e) e.onclick=fn; };
   on('ish',market); on('imp',()=>worldMap()); on('ick',cocktailMenu); on('ibr',brunchMenu); on('iwd',wardrobe); on('isr',()=>{ INV.sort=!INV.sort; inventory(); });
   on('dgo',()=>worldMap()); on('dsh',market); on('deq',()=>{ const i=sr.it; SAVE.worn[i.slot]=SAVE.worn[i.slot]===i.id?null:i.id; save(); syncChar(); inventory(); });
@@ -2431,15 +2430,29 @@ function creator(done,first){
   };
   draw();
 }
+const WD={slot:'top',sel:null};
+{ const st=document.createElement('style'); st.textContent=`#wdw{display:flex;gap:10px;align-items:stretch}#wdw .wl{flex:0 0 150px;text-align:center}#wdw .wr{flex:1;min-width:0}
+.wtabs{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}.wtabs button{flex:1;min-width:52px;border:2px solid #7a5a30;background:#3a2815;color:#f1dcb4;border-radius:10px;padding:5px 2px;font:700 12px inherit;cursor:pointer}.wtabs button.on{background:#d4a853;color:#2a1c10;border-color:#fff3b0}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;max-height:34vh;overflow:auto;padding:2px}.wt{position:relative;border:2px solid #6a4a28;border-radius:12px;padding:4px 2px 3px;color:#fff;font:600 11px inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;background:#3a2815}.wt.on{border-color:#ffd23a;box-shadow:0 0 8px #ffd23a88}.wt i{position:absolute;top:-4px;right:-3px;background:#5DCAA5;color:#06281d;font:700 9px inherit;border-radius:8px;padding:1px 5px}.wt.emp{opacity:.35;cursor:default}
+.wdet{margin-top:6px;background:#00000040;border-radius:10px;padding:6px 8px;font-size:12px;display:flex;gap:8px;align-items:center}.wdet .bt button{background:#d4a853;border:0;border-radius:8px;padding:6px 12px;font:700 13px inherit;cursor:pointer}`; document.head.appendChild(st); }
 function wardrobe(){
-  openModal(`${xbtn()}<h2>👕 옷장</h2><p class="sub">💰 ${SAVE.coins} 코인 · 가진 옷을 눌러 입어보세요.</p>${PV}
-    ${Object.keys(SLOT_NAME).map(s=>`<h3>${SLOT_NAME[s]}</h3><div class="chips">${(s==='top'||s==='bottom')?'':`<button class="chip${!SAVE.worn[s]?' on':''}" data-s="${s}" data-id="">없음</button>`}${ITEMS.filter(i=>i.slot===s&&SAVE.owned.includes(i.id)).map(i=>`<button class="chip${SAVE.worn[s]===i.id?' on':''}" data-s="${s}" data-id="${i.id}">${slotIco(i,20)} ${i.name}</button>`).join('')}</div>`).join('')}
-    <button class="b alt" id="ap">외모 바꾸기 (성별·머리·피부)</button><button class="b alt" id="wsl">🧺 옷가게에서 팔기 · 더 사기</button>`);
+  const S=WD.slot, list=ITEMS.filter(i=>i.slot===S&&SAVE.owned.includes(i.id)), cur=SAVE.worn[S];
+  if(!WD.sel||!list.some(i=>i.id===WD.sel)) WD.sel=cur&&list.some(i=>i.id===cur)?cur:(list[0]||{}).id||null;
+  const tile=i=>`<button class="wt${WD.sel===i.id?' on':''}" data-id="${i.id}" style="background:${i.c}55">${slotIco(i,46)}<span>${i.name}</span>${cur===i.id?'<i>착용</i>':''}</button>`;
+  const tiles=(S==='top'||S==='bottom'?'':`<button class="wt${!cur?' on':''}" data-id="" ><span style="font-size:26px">∅</span><span>없음</span></button>`)+list.map(tile).join('')+(list.length?'':'<div class="wt emp" style="grid-column:1/-1">이 칸에 가진 옷이 없어요</div>');
+  const it=itemById(WD.sel), w=it&&cur===it.id;
+  const det=it?`<span class="ico" style="width:40px;height:40px;background:${it.c};display:flex;align-items:center;justify-content:center;border-radius:8px">${slotIco(it,34)}</span><div class="tx" style="flex:1"><b>${it.name}</b> <span style="color:${RARC[rarOf(it)]};font-size:11px">[${rarOf(it)}]</span><br>${descOf(it)}</div><div class="bt"><button id="wq">${w?(S==='top'||S==='bottom'?'착용 중':'벗기'):'입기'}</button></div>`:'<div class="tx">위 아이콘을 눌러 보세요.</div>';
+  openModal(`${xbtn()}<h2>${ui('store',26)} 옷장</h2><p class="sub">💰 ${SAVE.coins} 코인 · 칸을 고르고 아이콘을 눌러 입어 보세요.</p>
+    <div id="wdw"><div class="wl">${PV}<button class="b alt" id="ap" style="font-size:12px">외모 바꾸기</button></div>
+    <div class="wr"><div class="wtabs">${Object.keys(SLOT_NAME).map(s=>`<button data-s="${s}" class="${S===s?'on':''}">${SLOT_ICON[s]} ${SLOT_NAME[s]} ${ITEMS.filter(i=>i.slot===s&&SAVE.owned.includes(i.id)).length}</button>`).join('')}</div>
+    <div class="wgrid">${tiles}</div><div class="wdet">${det}</div></div></div>
+    <button class="b alt" id="wsl">🧺 옷가게에서 팔기 · 더 사기</button>`);
   bindX(); previewChar($('#pv'));
-  document.querySelectorAll('#card .chip').forEach(e=>e.onclick=()=>{ SAVE.worn[e.dataset.s]=e.dataset.id||null; save(); syncChar(); wardrobe(); });
+  document.querySelectorAll('.wtabs button').forEach(b=>b.onclick=()=>{ WD.slot=b.dataset.s; WD.sel=null; wardrobe(); });
+  document.querySelectorAll('.wgrid .wt[data-id]').forEach(b=>b.onclick=()=>{ const id=b.dataset.id; WD.sel=id||null; SAVE.worn[S]=id||null; save(); syncChar(); wardrobe(); });
+  const q=$('#wq'); if(q) q.onclick=()=>{ if(!it) return; if(S==='top'||S==='bottom'){ SAVE.worn[S]=it.id; } else SAVE.worn[S]=w?null:it.id; save(); syncChar(); wardrobe(); };
   $('#ap').onclick=()=>creator(wardrobe,false); $('#wsl').onclick=()=>openShop('wardrobe');
-}
-/* ── 옷가게 방: 구매 → 내 옷장에 보관, 옷장에서 되팔기 ── */
+}/* ── 옷가게 방: 구매 → 내 옷장에 보관, 옷장에서 되팔기 ── */
 const SH={tab:'buy',slot:'all',sel:null,del:false};
 { const st=document.createElement('style'); st.textContent=`
 #shoproom{position:fixed;inset:0;z-index:9999;background:#2a1c10 url(img/shop.jpg) center/cover no-repeat;font-family:inherit;color:#fff;display:flex;flex-direction:column;user-select:none}
