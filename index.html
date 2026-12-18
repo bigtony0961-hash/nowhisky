@@ -1201,10 +1201,13 @@ function free(x,y){ for(const [dx,dy] of [[-7,-4],[7,-4],[-7,8],[7,8]]){ const t
 
 let last=performance.now();
 function frame(now){
+  requestAnimationFrame(frame); /* 먼저 예약 — 한 프레임에서 오류가 나도 게임이 멈추지 않게 */
   const dt=Math.min(.05,(now-last)/1000); last=now;
-  if(modalOn&&!document.querySelector('#modal.on')&&!document.querySelector('#shoproom')) modalOn=false; /* 창이 없는데 잠금만 남은 경우 자동 해제 */
-  if(started&&!modalOn) update(dt);
-  gtaTick(dt); render3D(now,dt); requestAnimationFrame(frame);
+  try{
+    if(modalOn&&!document.querySelector('#modal.on')&&!document.querySelector('#shoproom')) modalOn=false; /* 창이 없는데 잠금만 남은 경우 자동 해제 */
+    if(started&&!modalOn) update(dt);
+    gtaTick(dt); render3D(now,dt);
+  }catch(err){ console.error('frame error',err); }
 }
 function update(dt){
   const kx0=(keys['arrowright']||keys['d']?1:0)-(keys['arrowleft']||keys['a']?1:0)+JOY.x, ky0=(keys['arrowdown']||keys['s']?1:0)-(keys['arrowup']||keys['w']?1:0)+JOY.y; const km=Math.hypot(kx0,ky0), kk=km>1?1/km:1, kx=kx0*kk, ky=ky0*kk;
@@ -1443,6 +1446,7 @@ const NODES={
   root:()=>({t:(myName()?myName()+'님, ':'')+(isDay?curB.helloDay:curB.hello)+' 뭘 도와드릴까요?',o:[['🍹 주문 · 메뉴','menu'],['💬 이야기하기','chat'],['안녕히 계세요',null]]}),
   menu:()=>({t:isDay?'어떤 걸 해드릴까요?':'어떤 걸 도와드릴까요?',o:isDay?[['☕ 음료 한 잔 주문','order'],['🥐 제주 브런치 메뉴 보기',()=>{closeModal();brunchBook();return 'x'}],['🍳 브런치 직접 만들기',()=>{closeModal();brunchMenu();return 'x'}],['🧺 재료 창고',()=>{closeModal();pantry();return 'x'}],['뒤로','root']]:[['🥃 한 잔 주문','order'],['🥂 위스키 추천받기','mood'],['🍊 제주 칵테일 레시피 보기',()=>{closeModal();jejuBook();return 'x'}],['🍸 칵테일 · 하이볼 만들기',()=>{closeModal();cocktailMenu();return 'x'}],['🧺 재료 창고',()=>{closeModal();pantry();return 'x'}],['뒤로','root']]}),
   chat:()=>({t:'무슨 이야기를 해 볼까요?',o:[['😊 오늘 하루 이야기','daily'],['✍️ 고민 말하기','vent'],['🎵 지금 흐르는 음악','music'],['📍 여긴 어떤 곳이에요?','about'],['🎹 피아노·드럼 쳐도 돼요?','play'],['뒤로','menu']]}),
+  order:()=>({t:'오늘은 이런 것들이 있어요. (※ 게임용 가상 메뉴예요)',o:[...(isDay?DRINKS_DAY:DRINKS).map(d=>[`${d[0]} — ${d[1]}`,()=>{serve(d[0]);return 'served'}]),['뒤로','menu']]}),
   served:()=>({t:`여기 있어요, ${drink}. 손에 들고 의자에 앉아 천천히 드세요.`,o:[['고마워요',null],['더 얘기할래요','root']]}),
   music:()=>nowLP?{t:`지금은 "${nowLP.title}" (${nowLP.artist})가 돌고 있어요. ${nowLP.desc}`,o:[['다른 LP로 바꿔볼래요',()=>{closeModal();lpBrowser();return 'x'}],['뒤로','chat']]}
                  :{t:'아직 아무것도 안 걸었어요. 왼쪽 LP 선반에서 골라서 틀어보실래요?',o:[['LP 선반 열어볼게요',()=>{closeModal();lpBrowser();return 'x'}],['뒤로','chat']]},
@@ -1861,7 +1865,7 @@ function runGame(id,title,fn){
   openModal(`${xbtn()}<h2>${title}</h2><div id="body"></div>`); bindX();
   const prevX=$('#cx'); prevX.onclick=()=>{ closedGame=true; closeModal(); };
   const finish=(f,msg,extra)=>{
-    if(closedGame) return; if(cleanup){cleanup();cleanup=null}
+    if(closedGame||!$('#body')) return; if(cleanup){cleanup();cleanup=null}
     const stars=f>=.9?3:f>=.6?2:1; SAVE.stars[id]=Math.max(SAVE.stars[id]||0,stars);
     const sale=(id.startsWith('ck_')||id.startsWith('br_'))?stars*12+(id.startsWith('ck_')?6:0):0;
     const gain=stars*10+sale+(extra||0); SAVE.coins+=gain; save(); hud();
