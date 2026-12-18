@@ -171,8 +171,15 @@ function ach(id){
 let drink=null, sips=0, nowLP=null;
 /* ── UI 아이콘 스프라이트 (img/icons.jpg) ── */
 const UI_ICO={cocktail:[258,70,100],whisky:[358,70,100],coffee:[458,70,100],lp:[558,70,100],brunch:[660,70,100],store:[760,70,100],jeju:[858,70,110],home:[58,193,86,1],map:[150,193,86,1],cal:[250,193,86,1],menu:[352,193,86,1],bag:[450,193,86,1],event:[553,193,86,1],star:[658,193,86,1],gear:[763,193,86,1],close:[865,193,86,1],orange:[48,290,80],carrot:[135,290,80],mush:[238,290,80],kelp:[315,290,80],potato:[398,290,80],herb:[472,290,80],honey:[553,290,80],cheese:[637,290,80],bread:[722,290,80],meat:[800,290,80],milk:[865,290,80],level:[52,388,66,1],achv:[140,388,66,1],heart:[228,388,66,1],luck:[308,388,66,1],coin:[396,388,66,1],ticket:[475,388,66,1],energy:[560,388,66,1],stam:[645,388,66,1],time:[727,388,66,1],boost:[812,388,66,1]};
-function ui(name,px){ const d=UI_ICO[name]; px=px||28; if(!d) return ''; const s=px/d[2];
-  return `<span class="ico2" style="width:${px}px;height:${px}px;background-size:${(922*s).toFixed(1)}px ${(614*s).toFixed(1)}px;background-position:-${((d[0]-d[2]/2)*s).toFixed(1)}px -${((d[1]-d[2]/2)*s).toFixed(1)}px;${d[3]?'border-radius:50%':'border-radius:8px'}"></span>`; }
+const UI2={tee:[60,90,90],sweater:[153,90,90],jacket:[247,90,90],beanie:[341,90,90],cap:[433,90,90],jeans:[60,180,90],skirt:[153,180,90],boots:[247,180,90],sneakers:[341,180,90],scarf:[433,180,90],
+ hallabong:[540,92,76],gam:[605,95,76],cheong:[682,92,76],cactusf:[783,92,80],omegicake:[875,95,76],omegi:[530,185,84],beans:[617,185,84],kong:[710,185,84],beer:[795,185,84],water:[878,185,84],
+ r_hall:[68,330,108],r_fall:[172,330,108],r_coast:[272,330,108],r_rape:[372,345,108],r_tea:[476,345,108],
+ o_lp:[590,340,90],o_cup:[675,340,90],o_cock:[740,340,90],o_frame:[808,340,90],o_cam:[880,340,90],
+ a_door:[68,520,100],a_chair:[168,520,100],a_bar:[272,520,100],a_lp:[398,515,100],a_photo:[512,520,100],
+ u_chat:[625,485,60],u_warn:[697,485,56],u_q:[760,485,56],u_heart:[823,485,56],u_star:[883,485,56],u_coin:[620,550,60],u_gift:[690,550,60],u_gear:[752,550,56],u_cart:[815,550,56],u_back:[883,550,60]};
+function ui(name,px){ let d=UI_ICO[name], sh='icons.jpg'; if(!d){ d=UI2[name]; sh='icons2.png'; } px=px||28; if(!d) return ''; const s=px/d[2];
+  return `<span class="ico2" style="width:${px}px;height:${px}px;background-image:url(img/${sh});background-size:${(922*s).toFixed(1)}px ${(614*s).toFixed(1)}px;background-position:-${((d[0]-d[2]/2)*s).toFixed(1)}px -${((d[1]-d[2]/2)*s).toFixed(1)}px;${d[3]?'border-radius:50%':'border-radius:8px'}"></span>`; }
+const IMG_ICO=(name,cx,cy,w)=>{ const d=UI_ICO[name]||UI2[name], f=UI_ICO[name]?'icons.jpg':'icons2.png'; return `<svg x="${cx-w/2}" y="${cy-w/2}" width="${w}" height="${w}" viewBox="${d[0]-d[2]/2} ${d[1]-d[2]/2} ${d[2]} ${d[2]}"><image href="img/${f}" width="922" height="614"/></svg>`; };
 { const st=document.createElement('style'); st.textContent='.ico2{display:inline-block;vertical-align:middle;background-image:url(img/icons.jpg);background-repeat:no-repeat;flex:none}'; document.head.appendChild(st); }function hud(){
   const n=Object.keys(SAVE.ach).length;
   $('#hud').innerHTML = `${ui('coin',18)} ${SAVE.coins} · 체험 ${n}/${Object.keys(ACH).length}${drink?'<br>'+(isDay?'🍽 ':'🥃 ')+drink+(sips?` (${sips}모금)`:''):''}`;
@@ -1046,7 +1053,7 @@ function sendChat(text){ text=String(text||'').trim().slice(0,40); if(!text) ret
 #chbar .row2{display:flex;gap:6px} #chbar input{flex:1;min-width:0;border:0;border-radius:12px;padding:9px 11px;font-size:15px;font-family:inherit} #chbar .snd{border:0;border-radius:12px;background:#e89a2e;color:#2a1608;font-weight:700;padding:0 14px;cursor:pointer;font-family:inherit}`;
   document.head.appendChild(css);
   const lg=document.createElement('div'); lg.id='chlog'; st.appendChild(lg);
-  const b=document.createElement('button'); b.id='chb'; b.textContent='💬'; b.title='채팅'; st.appendChild(b);
+  const b=document.createElement('button'); b.id='chb'; b.innerHTML=ui('u_chat',30); b.title='채팅'; st.appendChild(b);
   const bar=document.createElement('div'); bar.id='chbar'; bar.innerHTML=`<div class="em">${['👋','😂','❤️','👍','🥂','🎵'].map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div><div class="row2"><input id="chin" maxlength="40" autocomplete="off" placeholder="메시지 (40자)"><button class="snd" id="chsend">보내기</button></div>`; st.appendChild(bar);
   const open=v=>{ bar.style.display=v?'block':'none'; if(v) setTimeout(()=>$('#chin').focus(),30); else $('#chin').blur(); };
   b.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(started&&!modalOn) open(bar.style.display!=='block'); });
@@ -1244,7 +1251,7 @@ function gtaTick(dt){
   const mt=$('#mt'); if(mt){ const d=curM.tg?Math.round(Math.hypot(curM.tg.x-px,curM.tg.z-pz)):null; const h=curM.text+(d!=null?` <span>· ${d}m</span>`:''); if(mt._h!==h){ mt._h=h; mt.innerHTML=h; } }
   if(curM.tg&&!modalOn){ missionMk.visible=true; missionMk.position.set(curM.tg.x,3.9+.15*Math.sin(t*3),curM.tg.z); } else missionMk.visible=false;
   const o=modalOn?null:nearestThing(), eb=$('#eb');
-  if(eb){ if(o!==near.o){ near.o=o; eb.style.display=o?'block':'none'; if(o) $('#el').textContent=(o.id&&String(o.id).startsWith('bart')?'대화 · ':p.seat&&o===p.seat?'메뉴 · ':'')+(o.name||''); } }
+  if(eb){ if(o!==near.o){ near.o=o; eb.style.display=o?'block':'none'; if(o){ const nm=String(o.name||''), ic=(o.id&&String(o.id).startsWith('bart'))?'a_bar':(p.seat&&o===p.seat)||/의자|소파|스툴|좌석|자리/.test(nm)?'a_chair':/문/.test(nm)?'a_door':/LP|턴테이블|레코드|음악/.test(nm)?'a_lp':/사진|액자|거울/.test(nm)?'a_photo':''; const b=document.querySelector('#eb b'); if(b) b.innerHTML=ic?ui(ic,40):'E'; } if(o) $('#el').textContent=(o.id&&String(o.id).startsWith('bart')?'대화 · ':p.seat&&o===p.seat?'메뉴 · ':'')+(o.name||''); } }
   drawRadar(px,pz,t);
 }
 function drawRadar(px,pz,t){
@@ -1702,21 +1709,26 @@ const stockOf=k=>SAVE.pantry[k]||0;
 const addStock=(k,n)=>{ SAVE.pantry[k]=stockOf(k)+n; save(); };
 const SPOTS=[
   {id:'orchard',name:'한라봉 과수원',emoji:'🍊',loc:'서귀포 남원',items:['hallabong','gam','cheonggyul'],bad:'🐝',sub:'익은 과일을 따 보세요. 벌은 피하세요!'},
-  {id:'beach',name:'해안 백년초 밭',emoji:'🌵',loc:'제주 서쪽 해안',items:['cactus','kelp'],bad:'🦀',sub:'가시 조심! 빨갛게 익은 열매만 모아요.'},
+  {id:'beach',name:'해안 백년초 밭',emoji:'🌵',loc:'제주 서쪽 해안',items:['cactus'],bad:'🦀',sub:'가시 조심! 빨갛게 익은 열매만 모아요.'},
   {id:'rape',name:'유채꽃 밭',emoji:'🌼',loc:'성산 · 가시리',items:['honey'],bad:'🐝',sub:'꽃 사이에서 꿀을 모아요. 벌은 건드리지 마세요.'},
   {id:'tea',name:'녹차밭',emoji:'🍵',loc:'한경 · 서광',items:['tea'],bad:'🐛',sub:'어린 찻잎을 한 잎씩 따 보세요.'},
   {id:'carrot',name:'구좌 당근밭',emoji:'🥕',loc:'제주 동북 · 구좌',items:['carrot','cabbage','potato'],bad:'🐗',sub:'당근과 양배추를 뽑아요. 멧돼지는 쫓아내야 해요!'},
   {id:'udo',name:'우도 땅콩밭',emoji:'🥜',loc:'우도 (배 타고 들어가요)',items:['peanut'],bad:'🦀',sub:'고소한 우도 땅콩을 캐요. 게는 피하세요.'},
+  {id:'sea',name:'해녀의 바다',emoji:'🤿',loc:'제주 서쪽 · 한림 바다',items:['kelp'],bad:'🦀',sub:'숨을 참고 잠수해 다시마를 건져요.'},
   {id:'forest',name:'한라산 숲길',emoji:'🍄',loc:'한라산 중턱',items:['mushroom','herb'],bad:'🐍',sub:'버섯과 로즈마리를 찾아요. 뱀은 조심하세요!'},
   {id:'ranch',name:'흑돼지·목장 마을',emoji:'🐖',loc:'한림 · 애월',items:['milk','egg','pork','butter','ricotta'],bad:'🐕',sub:'우유, 달걀, 흑돼지 베이컨, 버터, 리코타를 모아요. 강아지가 훼방 놓아요!'}
 ];
 const itm=k=>ING[k]||BI[k];
-const MAPPOS={forest:[392,288],beach:[92,252],tea:[150,322],ranch:[206,226],orchard:[338,346],carrot:[506,222],rape:[572,296],udo:[652,196]};
+const MAPPOS={sea:[76,352],forest:[392,288],beach:[92,252],tea:[150,322],ranch:[206,226],orchard:[338,346],carrot:[506,222],rape:[572,296],udo:[652,196]};
 const SHOP=[['whisky',8],['omegi',7],['gingerbeer',4],['bitters',5],['soda',2],['hallabong',5],['gam',4],['cheonggyul',4],['cactus',5],['honey',5],['tea',4],['bread',3],['bun',3],['egg',3],['butter',4],['milk',3],['coffee',4],['kong',3],['ricotta',5]];
 if(SAVE.pantry.bread===undefined) Object.assign(SAVE.pantry,{bread:3,egg:2,butter:2,milk:2,bun:2,coffee:2,kong:1,ricotta:1});
 const stockKeys=()=>Object.keys(ING).filter(k=>!INF[k]).concat(Object.keys(BI).filter(k=>!ING[k]));
 /* ── 아이콘(스프라이트) · 내 가방 ── */
-const ICO_UI={mushroom:'mush',kelp:'kelp',potato:'potato',herb:'herb'};
+const ICO_UI={mushroom:'mush',kelp:'kelp',potato:'potato',herb:'herb',hallabong:'hallabong',gam:'gam',cheonggyul:'cheong',cactus:'cactusf',omegi:'omegi',coffee:'beans',kong:'kong',gingerbeer:'beer',soda:'water'};
+const ITEM_ICO={t0:'jacket',t1:'tee',t2:'sweater',t3:'sweater',t4:'tee',t5:'jacket',b0:'jeans',b1:'jeans',b2:'jeans',b3:'jeans',b4:'skirt',b5:'skirt',h1:'beanie',h2:'beanie',h3:'cap',h4:'cap',n1:'scarf',n2:'scarf'};
+const SPOT_ICO={sea:'kelp',orchard:'hallabong',beach:'r_coast',rape:'r_rape',tea:'r_tea',carrot:'carrot',forest:'r_hall'};
+const slotIco=(it,px)=>ITEM_ICO[it.id]?ui(ITEM_ICO[it.id],px):`<span style="font-size:${Math.round(px*.8)}px">${SLOT_ICON[it.slot]}</span>`;
+const spotIco=(s,px)=>SPOT_ICO[s.id]?ui(SPOT_ICO[s.id],px):s.emoji;
 const ICO_IDX={whisky:0,milk:1,gam:2,hallabong:3,cheonggyul:4,honey:5,cactus:6,soda:7,gingerbeer:8,bitters:9,tea:10,bread:11,ricotta:12,bun:13,cabbage:14,pork:15,egg:16,butter:17,carrot:18,peanut:19,ice:23,hot:24};
 function ico(k,px){ px=px||36; if(ICO_UI[k]) return ui(ICO_UI[k],px); const i=ICO_IDX[k]; if(i===undefined) return `<span class="ico" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.7)}px;line-height:${px}px;text-align:center;background:#201a14">${itm(k)[1]}</span>`;
   const s=px/144, x=18+196.5*(i%5)+20, y=15+194*Math.floor(i/5)+5; return `<span class="ico" style="width:${px}px;height:${px}px;background-size:${(1003*s).toFixed(1)}px;background-position:-${(x*s).toFixed(1)}px -${(y*s).toFixed(1)}px"></span>`; }
@@ -1753,14 +1765,14 @@ function inventory(){
   while(rows.length<24||rows.length%6) rows.push({emp:1});
   if(!INV.sel||!rows.some(r=>r.id===INV.sel)) INV.sel=(rows.find(r=>r.id&&((r.k&&r.n!==0)||r.it))||rows.find(r=>r.id)||{}).id||null;
   const slot=r=>{ if(r.emp) return '<div class="islot emp"></div>';
-    if(r.it){ const w=SAVE.worn[r.it.slot]===r.it.id; return `<button class="islot${INV.sel===r.id?' on':''}" data-id="${r.id}" style="background:${r.it.c}"><span style="font-size:24px">${SLOT_ICON[r.it.slot]}</span>${w?'<i>착용</i>':''}</button>`; }
+    if(r.it){ const w=SAVE.worn[r.it.slot]===r.it.id; return `<button class="islot${INV.sel===r.id?' on':''}" data-id="${r.id}" style="background:${r.it.c}">${slotIco(r.it,38)}${w?'<i>착용</i>':''}</button>`; }
     return `<button class="islot${INV.sel===r.id?' on':''}${r.n===0?' dim':''}" data-id="${r.id}">${ico(r.k,44)}<b>${r.n<0?'∞':r.n}</b></button>`; };
   const sr=rows.find(r=>r.id===INV.sel); let det='<div class="tx">가방에서 아이템을 눌러 보세요.</div>';
   if(sr&&sr.k){ const k=sr.k, u=usesOf(k); det=`${ico(k,48)}<div class="tx"><b>${itm(k)[0]}</b> · 보유 ${sr.n<0?'무제한':sr.n}<br>${IDESC[k]||''}<br><span style="opacity:.8">${u.length?'쓰임: '+u.slice(0,3).join(', ')+(u.length>3?' 외 '+(u.length-3)+'개':''):''}</span></div><div class="bt"><button id="dgo">🗺️ 구하러 가기</button>${SHOP.some(s=>s[0]===k)?'<button id="dsh">🛒 사기</button>':''}</div>`; }
-  else if(sr&&sr.it){ const i=sr.it, w=SAVE.worn[i.slot]===i.id; det=`<span class="ico" style="width:48px;height:48px;background:${i.c};text-align:center;line-height:48px;font-size:26px">${SLOT_ICON[i.slot]}</span><div class="tx"><b>${i.name}</b> · ${SLOT_NAME[i.slot]}<br>${w?'지금 입고 있어요.':'눌러서 입어 볼 수 있어요.'}</div><div class="bt"><button id="deq">${w?'벗기':'입기'}</button></div>`; }
+  else if(sr&&sr.it){ const i=sr.it, w=SAVE.worn[i.slot]===i.id; det=`<span class="ico" style="width:48px;height:48px;background:${i.c};display:flex;align-items:center;justify-content:center">${slotIco(i,40)}</span><div class="tx"><b>${i.name}</b> · ${SLOT_NAME[i.slot]}<br>${w?'지금 입고 있어요.':'눌러서 입어 볼 수 있어요.'}</div><div class="bt"><button id="deq">${w?'벗기':'입기'}</button></div>`; }
   const c=SAVE.char||{}, dn=SAVE.story?SAVE.story.done:0;
   openModal(`${xbtn()}<h2>${ui('bag',30)} 내 가방</h2><div class="invw"><div class="invl"><canvas class="pv" id="pv" width="160" height="180"></canvas><div class="nmr">Lv${dn+1} ${(c.name||'손님').replace(/[<>&]/g,'')}</div><div class="gold">💰 ${SAVE.coins}</div>
-    <div class="eqs">${Object.keys(SLOT_NAME).map(s=>{ const it=itemById(SAVE.worn[s]); return `<button class="eq" data-s="${s}" title="${SLOT_NAME[s]}" style="${it?'background:'+it.c:''}">${it?SLOT_ICON[s]:'<span style="opacity:.5">'+SLOT_ICON[s]+'</span>'}</button>`; }).join('')}</div></div>
+    <div class="eqs">${Object.keys(SLOT_NAME).map(s=>{ const it=itemById(SAVE.worn[s]); return `<button class="eq" data-s="${s}" title="${SLOT_NAME[s]}" style="${it?'background:'+it.c:''}">${it?slotIco(it,30):'<span style="opacity:.5">'+SLOT_ICON[s]+'</span>'}</button>`; }).join('')}</div></div>
     <div class="invr"><div class="itabs">${CATS.map(([k,l])=>`<button data-t="${k}" class="${T===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="igrid" id="igr">${rows.map(slot).join('')}</div><div class="idet">${det}</div>
     <div class="ibtm"><button id="ish">${ui('bag',18)} 오일장</button><button id="imp">${ui('map',18)} 한라산맵</button><button id="ick">${ui('cocktail',18)} 칵테일</button><button id="ibr">${ui('brunch',18)} 브런치</button><button id="isr">${ui('menu',18)} 정리</button><button id="iwd">👕 옷장</button></div></div></div>`);
@@ -1778,7 +1790,7 @@ const spotList=()=>worldMap();
 function worldMap(){
   const first=!!worldMap.onEnter;   // 처음 입장 때는 지도에서 출발해요
   const st=i=>SAVE.stars['gt_'+SPOTS[i].id]||0;
-  const pins=SPOTS.map((s,i)=>{ const [x,y]=MAPPOS[s.id]; return `<g class="pin" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="19" fill="#fffaf0" stroke="#e8772e" stroke-width="3.5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="21">${s.emoji}</text><text x="${x}" y="${y+36}" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2018" stroke="#fffaf0" stroke-width="4" paint-order="stroke">${s.name}</text></g>`; }).join('');
+  const pins=SPOTS.map((s,i)=>{ const [x,y]=MAPPOS[s.id]; return `<g class="pin" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="19" fill="#fffaf0" stroke="#e8772e" stroke-width="3.5"/>${SPOT_ICO[s.id]?IMG_ICO(SPOT_ICO[s.id],x,y,(s.id==='carrot'||s.id==='orchard')?30:34):`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="21">${s.emoji}</text>`}<text x="${x}" y="${y+36}" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2018" stroke="#fffaf0" stroke-width="4" paint-order="stroke">${s.name}</text></g>`; }).join('');
   const waves=[[44,380],[120,392],[300,392],[560,388],[660,340],[44,330],[640,150],[470,150],[560,156]].map(([x,y])=>`<path d="M${x} ${y} q8 -8 16 0 t16 0 t16 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>`).join('');
   openModal(`${first?'':xbtn()}<h2>${ui('jeju',36)} 제주 지도</h2><p class="sub">${first?`${(SAVE.char&&SAVE.char.name)||'손님'}님, 제주에 오신 걸 환영해요! 칵테일과 브런치 재료는 섬 곳곳에서 구할 수 있어요. 지역을 눌러 재료를 모은 뒤, 베이스캠프 <b>노위스키</b>로 돌아와 만들고 팔아 보세요.`:'가고 싶은 지역을 눌러요. 재료를 모으면 창고에 저장돼요.'}</p>
     <svg viewBox="30 138 660 262" style="width:100%;display:block;border-radius:18px;border:3px solid var(--line);background:#6bb7e6">
@@ -1793,7 +1805,7 @@ function worldMap(){
       ${pins}
       <g class="shoppin" style="cursor:pointer"><circle cx="262" cy="216" r="19" fill="#fffaf0" stroke="#d94a7a" stroke-width="3.5"/><svg x="244" y="198" width="36" height="36" viewBox="407 150 86 86"><image href="img/icons.jpg" width="922" height="614"/></svg><text x="262" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2018" stroke="#fffaf0" stroke-width="4" paint-order="stroke">옷가게</text></g>
     </svg>
-    <div class="chips" style="margin-top:8px">${SPOTS.map((s,i)=>`<span class="tag">${s.emoji} ${'★'.repeat(st(i))}${'☆'.repeat(3-st(i))}</span>`).join('')}</div>
+    <div class="chips" style="margin-top:8px">${SPOTS.map((s,i)=>`<span class="tag">${spotIco(s,18)} ${'★'.repeat(st(i))}${'☆'.repeat(3-st(i))}</span>`).join('')}</div>
     <button class="b" id="mbase">${ui('home',22)} ${first?'노위스키로 입장하기':'베이스캠프 노위스키로 돌아가기'}</button><button class="b alt" id="mpan">🧺 내 재료 창고 보기</button>`);
   if(!first) bindX();
   document.querySelector('#card .shoppin').onclick=regionShop;
@@ -1803,11 +1815,154 @@ function worldMap(){
 }
 function regionShop(){ openModal(`<h2>${ui('bag',30)} 제주 옷가게</h2><p class="sub">📍 제주시 · 노위스키 근처<br>새 옷을 사서 입어 보세요. 코인은 미니게임과 음식 판매로 모아요. (💰${SAVE.coins})</p><button class="b" id="gs">👗 옷가게 들어가기</button><button class="b alt" id="bkm">지도로 돌아가기</button>`); $('#bkm').onclick=()=>worldMap(); $('#gs').onclick=()=>openShop('map'); }function regionInfo(i,first){
   const s=SPOTS[i], got=SAVE.stars['gt_'+s.id]||0;
-  openModal(`<h2>${s.emoji} ${s.name}</h2><p class="sub">📍 ${s.loc}<br>${s.sub}</p><div class="chips">${s.items.map(k=>`<span class="tag">${itm(k)[1]} ${itm(k)[0]} (보유 ${stockOf(k)})</span>`).join('')}</div>
-    <p class="sub">${'★'.repeat(got)}${'☆'.repeat(3-got)} · 14초 동안 나타나는 재료를 눌러 수확해요.</p>
-    <button class="b" id="gg">${s.emoji} 재료 구하기 시작</button><button class="b alt" id="bkm">지도로 돌아가기</button>`);
-  $('#bkm').onclick=()=>worldMap(); $('#gg').onclick=()=>{ runGame('gt_'+s.id,`${s.emoji} ${s.name}`,(box,finish,setClean)=>gatherGame(s,box,finish,setClean)); };
+  openModal(`<h2>${spotIco(s,34)} ${s.name}</h2><p class="sub">📍 ${s.loc}<br>${s.sub}</p><div class="chips">${s.items.map(k=>`<span class="tag">${ico(k,22)} ${itm(k)[0]} (보유 ${stockOf(k)})</span>`).join('')}</div>
+    <p class="sub">${'★'.repeat(got)}${'☆'.repeat(3-got)} · ${MINI_HOW[s.id]||'14초 동안 나타나는 재료를 눌러 수확해요.'}</p>
+    <button class="b" id="gg">${spotIco(s,22)} 재료 구하기 시작</button><button class="b alt" id="bkm">지도로 돌아가기</button>`);
+  $('#bkm').onclick=()=>worldMap(); $('#gg').onclick=()=>{ runGame('gt_'+s.id,`${spotIco(s,30)} ${s.name}`,(box,finish,setClean)=>(MINI[s.id]||gatherGame)(s,box,finish,setClean)); };
 }
+/* =========================================================
+   한라산맵 재료 구하기 — 지역별 미니게임 9종
+========================================================= */
+function gcanvas(box,sub,bg){
+  box.innerHTML=`<p class="sub">${sub}</p><div class="msg" id="gt"></div><canvas id="gc" width="320" height="200" style="display:block;margin:4px auto;width:min(100%,calc(46vh*1.6));aspect-ratio:8/5;border-radius:12px;touch-action:none;background:${bg}"></canvas>`;
+  const c=$('#gc'); return {c,g:c.getContext('2d'),pos:e=>{ const r=c.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*320,(e.clientY-r.top)/r.height*200]; }}; }
+function gLoop(setClean,fn){ let raf=0,last=performance.now(); const tick=t=>{ const dt=Math.min(.05,(t-last)/1000); last=t; raf=requestAnimationFrame(tick); fn(dt); }; raf=requestAnimationFrame(tick); const stop=()=>cancelAnimationFrame(raf); setClean(stop); return stop; }
+const gt=txt=>{ const e=$('#gt'); if(e) e.textContent=txt; };
+function gEnd(s,got,max,finish,stop){ if(stop) stop(); const ent=Object.entries(got).map(([k,n])=>[k,Math.max(0,Math.round(n))]).filter(([k,n])=>n>0);
+  ent.forEach(([k,n])=>addStock(k,n)); const n=ent.reduce((a,[k,v])=>a+v,0); ach('gather');
+  finish(Math.min(1,n/max),`${s.emoji} 수확 끝! 창고에 저장했어요<br>${ent.map(([k,v])=>`${itm(k)[1]}${itm(k)[0]} +${v}`).join(' · ')||'(수확 없음)'}<br><small>🏠 지도에서 노위스키로 돌아가 칵테일·브런치를 만들어 팔아요</small>`); }
+const gSum=o=>Object.values(o).reduce((a,b)=>a+Math.max(0,b),0);
+
+/* 1. 한라봉 과수원 — 과일 받기 */
+function gameCatch(s,box,finish,setClean){
+  const {c,g,pos}=gcanvas(box,'좌우로 밀어 바구니로 과일을 받아요. 🐝 벌은 피하고, ⭐ 황금 과일은 3개 쳐줘요!','#BFE3F2');
+  let T=20,bx=160,items=[],sp=0,got={},flash=0; const mv=e=>{ bx=Math.max(32,Math.min(288,pos(e)[0])); }; c.addEventListener('pointerdown',mv); c.addEventListener('pointermove',mv);
+  const stop=gLoop(setClean,dt=>{ T-=dt; sp-=dt;
+    if(sp<=0){ sp=.5; const r=Math.random(); items.push({x:20+Math.random()*280,y:-10,v:70+Math.random()*55,t:r<.18?'bee':r<.27?'gold':'f',k:s.items[Math.floor(Math.random()*s.items.length)]}); }
+    items.forEach(i=>i.y+=i.v*dt);
+    items=items.filter(i=>{ if(i.y>166&&i.y<192&&Math.abs(i.x-bx)<34){
+        if(i.t==='bee'){ const ks=Object.keys(got).filter(k=>got[k]>0); if(ks.length) got[ks[Math.floor(Math.random()*ks.length)]]--; flash=.4; tone(150,.2,'triangle',.1); }
+        else { got[i.k]=(got[i.k]||0)+(i.t==='gold'?3:1); tone(700+Math.random()*300,.06,'sine',.08); } return false; } return i.y<210; });
+    flash=Math.max(0,flash-dt); g.clearRect(0,0,320,200); g.fillStyle='#8CC860'; g.fillRect(0,178,320,22); g.fillStyle='#4F9A3C'; g.beginPath(); g.ellipse(160,-4,210,26,0,0,7); g.fill();
+    g.font='22px sans-serif'; g.textAlign='center'; items.forEach(i=>g.fillText(i.t==='bee'?'🐝':i.t==='gold'?'⭐':itm(i.k)[1],i.x,i.y));
+    g.fillStyle=flash>0?'#E24B4A':'#9A6A3A'; g.beginPath(); g.moveTo(bx-34,168); g.lineTo(bx+34,168); g.lineTo(bx+25,194); g.lineTo(bx-25,194); g.fill();
+    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 수확 ${gSum(got)}`); if(T<=0) gEnd(s,got,14,finish,stop); }); }
+
+/* 2. 해안 백년초 밭 — 가시 조심 따기 */
+function gameThorn(s,box,finish,setClean){
+  box.innerHTML=`<p class="sub">열매를 길게 눌러 게이지를 채워요. 🔴 가시가 올라올 땐 손을 떼야 해요!</p><div class="msg" id="gt"></div><div id="dg" style="height:26px;border-radius:13px;text-align:center;line-height:26px;font-weight:700;color:#fff;background:#5FA05A;margin:6px 0">안전해요</div><div id="tg" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>`;
+  const tg=$('#tg'), N=6; const cell=Array.from({length:N},()=>({hold:0,cool:0})); let T=22,t0=0,got={cactus:0},hs=-1,flash=0;
+  tg.innerHTML=cell.map((_,i)=>`<button class="ing" data-i="${i}" style="height:76px;position:relative;touch-action:none;font-size:34px;padding:0">🌵<i style="position:absolute;left:8%;right:8%;bottom:6px;height:7px;border-radius:4px;background:rgba(0,0,0,.2);display:block"><u style="display:block;height:100%;width:0;background:#D94A7A;border-radius:4px"></u></i></button>`).join('');
+  const bs=[...tg.children]; let holdI=-1;
+  bs.forEach((b,i)=>{ b.addEventListener('pointerdown',e=>{ e.preventDefault(); if(cell[i].cool>0) return; holdI=i; hs=0; }); });
+  const rel=()=>{ holdI=-1; hs=-1; }; addEventListener('pointerup',rel); addEventListener('pointercancel',rel); setClean(()=>{ removeEventListener('pointerup',rel); removeEventListener('pointercancel',rel); });
+  const stop=gLoop(setClean2(setClean,()=>{ removeEventListener('pointerup',rel); removeEventListener('pointercancel',rel); }),dt=>{
+    T-=dt; t0+=dt; const danger=(t0%1.9)>1.35; flash=Math.max(0,flash-dt);
+    const dg=$('#dg'); if(dg){ dg.style.background=danger?'#E24B4A':'#5FA05A'; dg.textContent=danger?'가시 올라옴! 손 떼요':'안전해요'; }
+    cell.forEach((c,i)=>{ if(c.cool>0){ c.cool-=dt; bs[i].style.opacity=.3; } else bs[i].style.opacity=1; });
+    if(holdI>=0){ const c=cell[holdI]; if(danger){ got.cactus=Math.max(0,got.cactus-1); c.cool=1.2; c.hold=0; holdI=-1; hs=-1; tone(150,.2,'triangle',.1); toast('앗, 따가워요! 🌵'); }
+      else { c.hold+=dt/.9; if(c.hold>=1){ got.cactus++; c.hold=0; c.cool=1; holdI=-1; hs=-1; tone(800,.08,'sine',.1); } } }
+    cell.forEach((c,i)=>{ if(i!==holdI) c.hold=Math.max(0,c.hold-dt*2); bs[i].querySelector('u').style.width=Math.min(100,c.hold*100)+'%'; });
+    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 수확 ${got.cactus}`); if(T<=0) gEnd(s,got,8,finish,stop); }); }
+const setClean2=(setClean,extra)=>fn=>setClean(()=>{ fn(); extra(); });
+
+/* 3. 성산 유채꿀 밭 — 꿀벌 길 안내 */
+function gameBee(s,box,finish,setClean){
+  const {c,g,pos}=gcanvas(box,'🐝에서 출발해 꽃을 모두 지나 벌통까지 손가락으로 이어 그려요. 꽃이 많을수록 꿀이 늘어요.','#E4F0B8');
+  let T=26,round=0,total=0,fl=[],path=[],cur=[0,0],drawing=false,hive=[284,100],msg='';
+  const setup=()=>{ fl=[]; for(let i=0;i<5;i++){ let p,t=0; do{ p=[30+Math.random()*196,26+Math.random()*148]; t++; }while(t<40&&fl.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<44)); fl.push(p); } path=[]; drawing=false; };
+  setup();
+  c.addEventListener('pointerdown',e=>{ const p=pos(e); cur=p; if(Math.hypot(p[0]-fl[0][0],p[1]-fl[0][1])<30){ drawing=true; path=[0]; } });
+  c.addEventListener('pointermove',e=>{ const p=pos(e); cur=p; if(!drawing) return; fl.forEach((f,i)=>{ if(!path.includes(i)&&Math.hypot(p[0]-f[0],p[1]-f[1])<24){ path.push(i); tone(500+path.length*80,.07,'sine',.08); } });
+    if(Math.hypot(p[0]-hive[0],p[1]-hive[1])<26&&path.length>=2){ const gain=path.length-1+(path.length===5?1:0); total+=gain; round++; tone(880,.15,'sine',.1); if(round>=3){ T=0; } else setup(); } });
+  const up=()=>{ drawing=false; if(path.length) path=[]; }; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
+  const stop=gLoop(setClean,dt=>{ T-=dt; g.clearRect(0,0,320,200);
+    g.strokeStyle='#fff'; g.lineWidth=5; g.lineCap='round'; g.setLineDash([]); if(path.length){ g.beginPath(); path.forEach((i,k)=>k?g.lineTo(fl[i][0],fl[i][1]):g.moveTo(fl[i][0],fl[i][1])); if(drawing) g.lineTo(cur[0],cur[1]); g.stroke(); }
+    fl.forEach((f,i)=>{ g.fillStyle=path.includes(i)?'#F2B635':'#F7D23A'; g.beginPath(); g.arc(f[0],f[1],12,0,7); g.fill(); g.fillStyle='#E8A010'; g.beginPath(); g.arc(f[0],f[1],4.5,0,7); g.fill(); });
+    g.font='22px sans-serif'; g.textAlign='center'; g.fillText('🐝',fl[0][0],fl[0][1]-16); g.font='34px sans-serif'; g.fillText('🍯',hive[0],hive[1]+10);
+    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 길 ${round}/3 · 꿀 ${total}`); if(T<=0) gEnd(s,{honey:total},10,finish,stop); }); }
+
+/* 4. 한경 녹차밭 — 찻잎 리듬 */
+function gameTea(s,box,finish,setClean){
+  const {c,g,pos}=gcanvas(box,'내려오는 연한 찻잎 🍃을 아래 선에서 박자에 맞춰 탭해요. 누런 잎 🍂은 건드리지 마요.','#3F6A3A');
+  let T=22,sp=0,lv=[],tea=0,fx=[];
+  c.addEventListener('pointerdown',e=>{ const x=pos(e)[0], ln=Math.max(0,Math.min(3,Math.floor(x/80))); let best=null,bd=1e9; lv.forEach(l=>{ if(l.ln===ln&&!l.d){ const d=Math.abs(l.y-168); if(d<bd){ bd=d; best=l; } } });
+    if(best&&bd<36){ best.d=1; if(best.old){ tea=Math.max(0,tea-1); tone(150,.15,'triangle',.1); fx.push([ln,'-1',0]); } else { tea++; tone(560+ln*110,.08,'sine',.09); fx.push([ln,'+1',0]); } } else tone(110,.05,'triangle',.05); });
+  const stop=gLoop(setClean,dt=>{ T-=dt; sp-=dt; if(sp<=0){ sp=.48; lv.push({ln:Math.floor(Math.random()*4),y:-10,old:Math.random()<.25,d:0}); }
+    lv.forEach(l=>l.y+=105*dt); lv=lv.filter(l=>l.y<215&&!l.d); fx.forEach(f=>f[2]+=dt); fx=fx.filter(f=>f[2]<.6);
+    g.clearRect(0,0,320,200); g.strokeStyle='#2C4A28'; g.lineWidth=2; [80,160,240].forEach(x=>{ g.beginPath(); g.moveTo(x,0); g.lineTo(x,200); g.stroke(); });
+    g.fillStyle='#FFE9A0'; g.fillRect(0,166,320,4); g.font='24px sans-serif'; g.textAlign='center'; lv.forEach(l=>g.fillText(l.old?'🍂':'🍃',l.ln*80+40,l.y));
+    g.fillStyle='rgba(233,226,210,.9)'; for(let i=0;i<4;i++){ g.beginPath(); if(g.roundRect) g.roundRect(i*80+6,176,68,20,6); else g.rect(i*80+6,176,68,20); g.fill(); }
+    g.font='bold 16px sans-serif'; fx.forEach(f=>{ g.fillStyle=f[1]==='+1'?'#B8E070':'#FF9A8A'; g.fillText(f[1],f[0]*80+40,150-f[2]*40); });
+    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 찻잎 ${tea}`); if(T<=0) gEnd(s,{tea},11,finish,stop); }); }
+
+/* 5. 구좌 당근밭 — 당근 뽑기 */
+function gamePull(s,box,finish,setClean){
+  box.innerHTML=`<p class="sub">게이지가 초록 구간에 올 때 '쑥!'을 눌러 뽑아요. 큰 당근은 구간이 좁아요. 🐗 멧돼지는 눌러서 쫓아요!</p><div class="msg" id="gt"></div>
+    <div style="position:relative;height:92px;background:#8A5A34;border-radius:12px;overflow:hidden;margin:6px 0"><div id="cr" style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:46px;transition:transform .15s">🥕</div><div id="bo" style="position:absolute;top:34px;left:-50px;font-size:36px;cursor:pointer;display:none">🐗</div></div>
+    <div style="position:relative;height:22px;background:#fff;border-radius:11px;overflow:hidden"><div id="zn" style="position:absolute;top:0;bottom:0;background:#8CC860"></div><div id="mk" style="position:absolute;top:0;bottom:0;width:5px;background:#222"></div></div><button class="b" id="pl" style="margin-top:8px">쑥! 뽑기 💪</button>`;
+  let T=24,t0=0,got={},big=false,zone=0,w=.24,pos=0,boar=null,nb=5; const keys=s.items;
+  const newR=()=>{ big=Math.random()<.4; w=big?.13:.25; zone=.08+Math.random()*(.84-w); $('#zn').style.left=zone*100+'%'; $('#zn').style.width=w*100+'%'; $('#cr').style.fontSize=big?'62px':'44px'; $('#cr').textContent=Math.random()<.5?'🥕':(Math.random()<.5?'🥔':'🥬'); }; newR();
+  $('#pl').onclick=()=>{ if(pos>=zone&&pos<=zone+w){ const k=keys[Math.floor(Math.random()*keys.length)]; got[k]=(got[k]||0)+(big?2:1); tone(700,.1,'sine',.1); $('#cr').style.transform='translateX(-50%) translateY(-18px)'; setTimeout(()=>{ const e=$('#cr'); if(e) e.style.transform='translateX(-50%)'; newR(); },180); } else { tone(150,.15,'triangle',.1); toast('아쉬워요! 다시 한 번'); } };
+  $('#bo').onclick=()=>{ if(boar){ boar=null; $('#bo').style.display='none'; tone(500,.1,'square',.06); } };
+  const stop=gLoop(setClean,dt=>{ T-=dt; t0+=dt; pos=(1+Math.sin(t0*2.6))/2; $('#mk').style.left=`calc(${pos*100}% - 2px)`;
+    nb-=dt; if(nb<=0&&!boar){ boar={x:-50}; nb=6+Math.random()*3; $('#bo').style.display='block'; }
+    if(boar){ boar.x+=dt*230; const bo=$('#bo'); bo.style.left=boar.x+'px'; if(boar.x>$('#bo').parentElement.clientWidth){ boar=null; bo.style.display='none'; const ks=Object.keys(got); if(ks.length){ const k=ks[Math.floor(Math.random()*ks.length)]; got[k]=Math.max(0,got[k]-2); } tone(130,.25,'triangle',.1); toast('멧돼지가 당근을 물고 갔어요! 🐗'); } }
+    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 수확 ${gSum(got)}`); if(T<=0) gEnd(s,got,12,finish,stop); }); }
+
+/* 6. 우도 땅콩밭 — 땅속 땅콩 찾기 */
+function gameDig(s,box,finish,setClean){
+  const C=6,R=4,N=C*R; const pe=new Set(); while(pe.size<5) pe.add(Math.floor(Math.random()*N)); let digs=11,found=0; const op=Array(N).fill(false), hint=Array(N).fill('');
+  box.innerHTML=`<p class="sub">칸을 눌러 땅을 파요. 숫자는 '주변 8칸에 있는 땅콩 수'예요. 삽질은 11번뿐!</p><div class="msg" id="gt"></div><div id="dgrid" style="display:grid;grid-template-columns:repeat(${C},1fr);gap:6px"></div>`;
+  const cnt=i=>{ let n=0; const x=i%C,y=Math.floor(i/C); for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ if(!dx&&!dy) continue; const xx=x+dx,yy=y+dy; if(xx<0||yy<0||xx>=C||yy>=R) continue; if(pe.has(yy*C+xx)) n++; } return n; };
+  const draw=()=>{ if(!$('#dgrid')) return; $('#dgrid').innerHTML=Array.from({length:N},(_,i)=>`<button class="ing" data-i="${i}" style="height:52px;padding:0;font-size:22px;${op[i]?(pe.has(i)?'background:#F2E2B0':'background:#E8D8B8'):'background:#A67A4A'}">${op[i]?(pe.has(i)?'🥜':(hint[i]||'·')):''}</button>`).join(''); gt(`삽질 ${digs}번 남음 · 땅콩 ${found}/5`);
+    document.querySelectorAll('#dgrid button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(op[i]||digs<=0) return; op[i]=true; digs--; if(pe.has(i)){ found++; tone(800,.1,'sine',.1); } else { hint[i]=cnt(i)||'·'; tone(300,.06,'triangle',.07); } draw(); if(digs<=0||found>=5){ document.querySelectorAll('#dgrid button').forEach(x=>x.onclick=null); setTimeout(()=>gEnd(s,{peanut:found*2},10,finish,null),600); } }); };
+  draw(); }
+
+/* 7. 한림 목장 — 목장 일손 돕기 (젖 짜기 → 달걀 찾기 → 먹이 주기) */
+function gameRanch(s,box,finish,setClean){
+  let stage=0; const got={}; const add=(k,n)=>{ got[k]=(got[k]||0)+n; };
+  const next=()=>{ if(stage>=3){ gEnd(s,got,9,finish,null); return; } [milk,egg,feed][stage++](); };
+  function milk(){ let n=0,T=7,sy=null; box.innerHTML=`<p class="sub">① 젖 짜기 — 7초 안에 소 위에서 아래로 쓸어 내리거나 계속 눌러요!</p><div class="msg" id="gt">⏱ 7초</div><div id="cow" style="touch-action:none;text-align:center;font-size:72px;background:#CFE8F5;border-radius:12px;padding:6px;cursor:pointer">🐄</div><div style="text-align:center;font-size:30px;margin-top:4px">🥛 <b id="mn">0</b></div>`;
+    const hit=()=>{ n++; $('#mn').textContent=n; tone(300+n*18,.05,'sine',.07); }; const cow=$('#cow'); cow.addEventListener('pointerdown',e=>{ sy=e.clientY; hit(); }); cow.addEventListener('pointermove',e=>{ if(sy!=null&&e.clientY-sy>18){ sy=e.clientY; hit(); } }); cow.addEventListener('pointerup',()=>sy=null);
+    const tm=setInterval(()=>{ T--; gt(`⏱ ${T}초`); if(T<=0){ clearInterval(tm); add('milk',Math.min(3,Math.floor(n/5))); if(n>=18) add('butter',1); if(n>=26) add('ricotta',1); setTimeout(next,300); } },1000); setClean(()=>clearInterval(tm)); }
+  function egg(){ let T=8,found=0; const eg=new Set(); while(eg.size<4) eg.add(Math.floor(Math.random()*12)); const op=Array(12).fill(false);
+    box.innerHTML=`<p class="sub">② 달걀 찾기 — 8초 안에 짚더미를 눌러 숨은 달걀 4개를 찾아요.</p><div class="msg" id="gt">⏱ 8초</div><div id="eg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>`;
+    const draw=()=>{ if(!$('#eg')) return; $('#eg').innerHTML=op.map((o,i)=>`<button class="ing" data-i="${i}" style="height:52px;padding:0;font-size:26px;background:${o?'#F4F0E0':'#D9B66A'}">${o?(eg.has(i)?'🥚':'·'):'🌾'}</button>`).join(''); document.querySelectorAll('#eg button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(op[i]) return; op[i]=true; if(eg.has(i)){ found++; tone(800,.1,'sine',.1); } else tone(250,.05,'triangle',.06); draw(); if(found>=4){ clearInterval(tm); add('egg',found); setTimeout(next,400); } }); }; draw();
+    const tm=setInterval(()=>{ T--; gt(`⏱ ${T}초 · 달걀 ${found}/4`); if(T<=0){ clearInterval(tm); add('egg',found); setTimeout(next,300); } },1000); setClean(()=>clearInterval(tm)); }
+  function feed(){ let T=9,fed=0,pig=-1,tl=0; box.innerHTML=`<p class="sub">③ 먹이 주기 — 나타나는 🐖를 빨리 눌러 먹이를 줘요!</p><div class="msg" id="gt">⏱ 9초</div><div id="pg" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>`;
+    const draw=()=>{ if(!$('#pg')) return; $('#pg').innerHTML=Array.from({length:6},(_,i)=>`<button class="ing" data-i="${i}" style="height:60px;padding:0;font-size:34px;background:#9ED06A">${i===pig?'🐖':''}</button>`).join(''); document.querySelectorAll('#pg button').forEach(b=>b.onclick=()=>{ if(+b.dataset.i===pig){ fed++; pig=-1; tone(700,.08,'sine',.1); draw(); } }); };
+    const sp=setInterval(()=>{ pig=Math.floor(Math.random()*6); draw(); },900); const tm=setInterval(()=>{ T--; gt(`⏱ ${T}초 · 먹임 ${fed}`); if(T<=0){ clearInterval(tm); clearInterval(sp); add('pork',Math.floor(fed/2)); if(fed>=6) add('ricotta',1); setTimeout(next,300); } },1000); draw(); setClean(()=>{ clearInterval(tm); clearInterval(sp); }); }
+  next(); }
+
+/* 8. 한라산 숲길 — 버섯 탐험 */
+function gameMush(s,box,finish,setClean){
+  box.innerHTML=`<p class="sub">버섯 🍄과 로즈마리 🌿를 눌러 따요. <b style="color:#a050e0">보라색 독버섯</b>은 누르면 감점!</p><div class="msg" id="gt"></div><div id="mg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0"></div>`;
+  const N=12, cells=Array(N).fill(null); let T=22,sp=0,got={mushroom:0,herb:0};
+  const draw=()=>{ if(!$('#mg')) return; $('#mg').innerHTML=cells.map((c,i)=>`<button class="ing" data-i="${i}" style="height:58px;padding:0;font-size:32px;background:#3F7A3C">${c?`<span style="${c.p?'filter:hue-rotate(260deg) saturate(2.4) brightness(.9)':''}">${c.e}</span>`:''}</button>`).join(''); document.querySelectorAll('#mg button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, c=cells[i]; if(!c) return; cells[i]=null; if(c.p){ got.mushroom=Math.max(0,got.mushroom-1); tone(150,.2,'triangle',.1); toast('독버섯이에요! 🍄☠️'); } else { got[c.k]++; tone(700+Math.random()*300,.08,'sine',.08); } draw(); }); };
+  const tm=setInterval(()=>{ T-=.25; sp+=.25; if(sp>=.55){ sp=0; const free=cells.map((c,i)=>c?-1:i).filter(i=>i>=0); if(free.length){ const i=free[Math.floor(Math.random()*free.length)], r=Math.random(), p=r<.28, k=Math.random()<.6?'mushroom':'herb'; cells[i]={p,k:p?'mushroom':k,e:p?'🍄':itm(k)[1]}; draw(); setTimeout(()=>{ if(cells[i]){ cells[i]=null; draw(); } },1900); } }
+    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 수확 ${gSum(got)}`); if(T<=0){ clearInterval(tm); gEnd(s,got,11,finish,null); } },250); setClean(()=>clearInterval(tm)); draw(); }
+
+/* 9. 해녀의 바다 — 숨비소리 잠수 */
+function gameDive(s,box,finish,setClean){
+  const {c,g,pos}=gcanvas(box,'누르고 있으면 잠수, 떼면 떠올라요. 숨 게이지가 바닥나기 전에 다시마 🌱를 건져 수면으로 올라와요!','#1F6FA8');
+  let T=28,y=22,x=160,hold=false,breath=1,carry=0,lock=0,kelp=0,ks=[]; const mk=()=>{ ks=[]; for(let i=0;i<5;i++) ks.push({x:30+Math.random()*260,y:70+Math.random()*110,t:1}); }; mk();
+  c.addEventListener('pointerdown',e=>{ hold=true; x=pos(e)[0]; }); c.addEventListener('pointermove',e=>{ x=pos(e)[0]; }); const up=()=>{ hold=false; }; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up); c.addEventListener('pointerleave',up);
+  const stop=gLoop(setClean,dt=>{ T-=dt; if(lock>0){ lock-=dt; hold=false; }
+    if(hold&&lock<=0&&breath>0) y=Math.min(186,y+85*dt); else y=Math.max(22,y-70*dt);
+    if(y>30) breath-=dt*(.15+y/186*.12); else breath=Math.min(1,breath+dt*.9);
+    if(breath<=0){ lock=1.4; breath=.02; if(carry>0){ toast('숨이 차서 다시마를 놓쳤어요!'); carry=0; } tone(140,.3,'triangle',.1); }
+    ks.forEach(k=>{ if(k.t&&Math.hypot(k.x-x,k.y-y)<17){ k.t=0; carry++; tone(600,.06,'sine',.08); } });
+    if(y<=24&&carry>0){ kelp+=carry; carry=0; tone(880,.12,'sine',.1); if(!ks.some(k=>k.t)) mk(); }
+    g.clearRect(0,0,320,200); g.fillStyle='#8FD0F0'; g.fillRect(0,0,320,20); g.strokeStyle='#fff'; g.lineWidth=3; g.beginPath(); for(let i=0;i<=320;i+=16) g.lineTo(i,20+Math.sin((i+performance.now()/200))*2); g.stroke();
+    g.font='22px sans-serif'; g.textAlign='center'; ks.forEach(k=>{ if(k.t) g.fillText('🌱',k.x,k.y+7); }); g.font='28px sans-serif'; g.fillText('🤿',x,y+9); if(carry){ g.font='14px sans-serif'; g.fillText('🌱'.repeat(carry),x,y-14); }
+    g.fillStyle='rgba(255,255,255,.85)'; g.fillRect(304,34,10,140); g.fillStyle=breath>.3?'#5DCAA5':'#E24B4A'; g.fillRect(306,36+136*(1-breath),6,136*breath);
+    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 다시마 ${kelp}`); if(T<=0) gEnd(s,{kelp},9,finish,stop); }); }
+
+const MINI={orchard:gameCatch,beach:gameThorn,rape:gameBee,tea:gameTea,carrot:gamePull,udo:gameDig,ranch:gameRanch,forest:gameMush,sea:gameDive};
+const MINI_HOW={orchard:'🎮 과일 받기 — 좌우로 밀어 바구니 이동',beach:'🎮 가시 조심 따기 — 길게 누르고 가시 전에 떼기',rape:'🎮 꿀벌 길 안내 — 꽃을 손가락으로 이어 그리기',tea:'🎮 찻잎 리듬 — 연한 잎만 박자에 맞춰 탭',carrot:'🎮 당근 뽑기 — 초록 구간에서 쑥! 멧돼지는 쫓기',udo:'🎮 땅속 땅콩 찾기 — 숫자 힌트로 추리',ranch:'🎮 목장 일손 돕기 — 젖 짜기 · 달걀 찾기 · 먹이 주기',forest:'🎮 버섯 탐험 — 좋은 것만 따고 독버섯 피하기',sea:'🎮 숨비소리 잠수 — 눌러 잠수, 숨 관리'};
+
+
 function gatherGame(s,box,finish,setClean){
   const N=12, T=14000; let left=T, got={}, tmr=0, spawn=0, over=false; const cells=Array(N).fill(null);
   box.innerHTML=`<p class="sub">${s.sub}</p><div class="msg" id="gt">⏱ 14초 · 수확 0</div><div id="fld" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0">${cells.map((_,i)=>`<button class="ing" data-i="${i}" style="height:64px;font-size:30px;padding:0"></button>`).join('')}</div>`;
@@ -2106,7 +2261,7 @@ function creator(done,first){
 }
 function wardrobe(){
   openModal(`${xbtn()}<h2>👕 옷장</h2><p class="sub">💰 ${SAVE.coins} 코인 · 가진 옷을 눌러 입어보세요.</p>${PV}
-    ${Object.keys(SLOT_NAME).map(s=>`<h3>${SLOT_NAME[s]}</h3><div class="chips">${(s==='top'||s==='bottom')?'':`<button class="chip${!SAVE.worn[s]?' on':''}" data-s="${s}" data-id="">없음</button>`}${ITEMS.filter(i=>i.slot===s&&SAVE.owned.includes(i.id)).map(i=>`<button class="chip${SAVE.worn[s]===i.id?' on':''}" data-s="${s}" data-id="${i.id}">${i.name}</button>`).join('')}</div>`).join('')}
+    ${Object.keys(SLOT_NAME).map(s=>`<h3>${SLOT_NAME[s]}</h3><div class="chips">${(s==='top'||s==='bottom')?'':`<button class="chip${!SAVE.worn[s]?' on':''}" data-s="${s}" data-id="">없음</button>`}${ITEMS.filter(i=>i.slot===s&&SAVE.owned.includes(i.id)).map(i=>`<button class="chip${SAVE.worn[s]===i.id?' on':''}" data-s="${s}" data-id="${i.id}">${slotIco(i,20)} ${i.name}</button>`).join('')}</div>`).join('')}
     <button class="b alt" id="ap">외모 바꾸기 (성별·머리·피부)</button>`);
   bindX(); previewChar($('#pv'));
   document.querySelectorAll('#card .chip').forEach(e=>e.onclick=()=>{ SAVE.worn[e.dataset.s]=e.dataset.id||null; save(); wardrobe(); });
@@ -2116,7 +2271,7 @@ function openShop(id,sel){
   const it=sel?itemById(sel):null, own=it&&SAVE.owned.includes(it.id);
   openModal(`${xbtn()}<h2>👕 옷가게</h2><p class="sub">💰 ${SAVE.coins} 코인 · 아이템을 눌러 입어보고 구매하세요.</p>${PV}
     ${it?`<div class="say"><small>${SLOT_NAME[it.slot]}</small><b>${it.name}</b> — ${own?'보유 중':it.price+' 코인'}</div>${own?'<button class="b alt" id="eq">입기</button>':'<button class="b" id="by">'+it.price+' 코인으로 구매</button>'}`:''}
-    ${Object.keys(SLOT_NAME).map(s=>`<h3>${SLOT_NAME[s]}</h3><div class="chips">${ITEMS.filter(i=>i.slot===s&&i.price>0).map(i=>`<button class="chip${sel===i.id?' on':''}" data-id="${i.id}">${i.name} ${SAVE.owned.includes(i.id)?'✔':i.price}</button>`).join('')}</div>`).join('')}`);
+    ${Object.keys(SLOT_NAME).map(s=>`<h3>${SLOT_NAME[s]}</h3><div class="chips">${ITEMS.filter(i=>i.slot===s&&i.price>0).map(i=>`<button class="chip${sel===i.id?' on':''}" data-id="${i.id}">${slotIco(i,20)} ${i.name} ${SAVE.owned.includes(i.id)?'✔':i.price}</button>`).join('')}</div>`).join('')}`);
   bindX(); previewChar($('#pv'),it?{[it.slot]:it.id}:null);
   document.querySelectorAll('#card .chip').forEach(e=>e.onclick=()=>openShop(id,e.dataset.id));
   const by=$('#by'); if(by) by.onclick=()=>{
