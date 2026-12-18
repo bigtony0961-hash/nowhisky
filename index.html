@@ -1440,19 +1440,18 @@ const VOICE={
 };
 BT.forEach(b=>{ b.hello=VOICE[b.id].hello; if(VOICE[b.id].helloDay) b.helloDay=VOICE[b.id].helloDay; });
 const NODES={
-  root:()=>({t:(myName()?myName()+'님, ':'')+(isDay?curB.helloDay:curB.hello)+' 뭘 도와드릴까요?',o:isDay?[
-    ['☕ 음료 한 잔 주문할게요','order'],['🥐 제주 브런치 메뉴 보기',()=>{closeModal();brunchBook();return 'x'}],['🍳 제주 브런치 직접 만들어볼래요',()=>{closeModal();brunchMenu();return 'x'}],['💬 오늘 하루 이야기할래요','daily'],['✍️ 고민을 말해 볼래요','vent'],['지금 흐르는 음악은 뭐예요?','music'],['여긴 어떤 곳이에요?','about'],['피아노나 드럼도 쳐봐도 돼요?','play'],['안녕히 계세요',null]]:[
-    ['한 잔 주문할게요','order'],['🍊 제주 칵테일 레시피 보기',()=>{closeModal();jejuBook();return 'x'}],['🍸 제주 칵테일 직접 만들어볼래요',()=>{closeModal();cocktailMenu();return 'x'}],['🧺 재료 창고 · 재료 구하러 가기',()=>{closeModal();pantry();return 'x'}],['💬 오늘 하루 이야기할래요','daily'],['✍️ 고민을 말해 볼래요','vent'],['오늘 분위기에 맞는 위스키 추천해 주세요','mood'],['지금 흐르는 음악은 뭐예요?','music'],['여긴 어떤 곳이에요?','about'],['피아노나 드럼도 쳐봐도 돼요?','play'],['안녕히 계세요',null]]}),
-  order:()=>({t:'오늘은 이런 것들이 있어요. (※ 게임용 가상 메뉴예요)',o:[...(isDay?DRINKS_DAY:DRINKS).map(d=>[`${d[0]} — ${d[1]}`,()=>{serve(d[0]);return 'served'}]),['뒤로','root']]}),
+  root:()=>({t:(myName()?myName()+'님, ':'')+(isDay?curB.helloDay:curB.hello)+' 뭘 도와드릴까요?',o:[['🍹 주문 · 메뉴','menu'],['💬 이야기하기','chat'],['안녕히 계세요',null]]}),
+  menu:()=>({t:isDay?'어떤 걸 해드릴까요?':'어떤 걸 도와드릴까요?',o:isDay?[['☕ 음료 한 잔 주문','order'],['🥐 제주 브런치 메뉴 보기',()=>{closeModal();brunchBook();return 'x'}],['🍳 브런치 직접 만들기',()=>{closeModal();brunchMenu();return 'x'}],['🧺 재료 창고',()=>{closeModal();pantry();return 'x'}],['뒤로','root']]:[['🥃 한 잔 주문','order'],['🥂 위스키 추천받기','mood'],['🍊 제주 칵테일 레시피 보기',()=>{closeModal();jejuBook();return 'x'}],['🍸 칵테일 · 하이볼 만들기',()=>{closeModal();cocktailMenu();return 'x'}],['🧺 재료 창고',()=>{closeModal();pantry();return 'x'}],['뒤로','root']]}),
+  chat:()=>({t:'무슨 이야기를 해 볼까요?',o:[['😊 오늘 하루 이야기','daily'],['✍️ 고민 말하기','vent'],['🎵 지금 흐르는 음악','music'],['📍 여긴 어떤 곳이에요?','about'],['🎹 피아노·드럼 쳐도 돼요?','play'],['뒤로','menu']]}),
   served:()=>({t:`여기 있어요, ${drink}. 손에 들고 의자에 앉아 천천히 드세요.`,o:[['고마워요',null],['더 얘기할래요','root']]}),
-  music:()=>nowLP?{t:`지금은 "${nowLP.title}" (${nowLP.artist})가 돌고 있어요. ${nowLP.desc}`,o:[['다른 LP로 바꿔볼래요',()=>{closeModal();lpBrowser();return 'x'}],['뒤로','root']]}
-                 :{t:'아직 아무것도 안 걸었어요. 왼쪽 LP 선반에서 골라서 틀어보실래요?',o:[['LP 선반 열어볼게요',()=>{closeModal();lpBrowser();return 'x'}],['뒤로','root']]},
-  daily:()=>({t:'오늘 하루는 어땠어요?',o:[['좋은 일이 있었어요 😊',()=>{chatSet('좋은 일이 있었어요','happy');return 'reply'}],['그냥 평범했어요',()=>{chatSet('그냥 그랬어요','other');return 'reply'}],['많이 지치는 하루였어요',()=>{chatSet('지쳤어요','tired');return 'reply'}],['사람 때문에 속상했어요',()=>{chatSet('속상해요','sad');return 'reply'}],['일이 잘 안 풀려요',()=>{chatSet('일이 힘들어요','work');return 'reply'}],['뒤로','root']]}),
-  vent:()=>({t:'편하게 말해 봐요. 한두 문장이면 충분해요.',input:true,o:[['뒤로','root']]}),
+  music:()=>nowLP?{t:`지금은 "${nowLP.title}" (${nowLP.artist})가 돌고 있어요. ${nowLP.desc}`,o:[['다른 LP로 바꿔볼래요',()=>{closeModal();lpBrowser();return 'x'}],['뒤로','chat']]}
+                 :{t:'아직 아무것도 안 걸었어요. 왼쪽 LP 선반에서 골라서 틀어보실래요?',o:[['LP 선반 열어볼게요',()=>{closeModal();lpBrowser();return 'x'}],['뒤로','chat']]},
+  daily:()=>({t:'오늘 하루는 어땠어요?',o:[['좋은 일이 있었어요 😊',()=>{chatSet('좋은 일이 있었어요','happy');return 'reply'}],['그냥 평범했어요',()=>{chatSet('그냥 그랬어요','other');return 'reply'}],['많이 지치는 하루였어요',()=>{chatSet('지쳤어요','tired');return 'reply'}],['사람 때문에 속상했어요',()=>{chatSet('속상해요','sad');return 'reply'}],['일이 잘 안 풀려요',()=>{chatSet('일이 힘들어요','work');return 'reply'}],['뒤로','chat']]}),
+  vent:()=>({t:'편하게 말해 봐요. 한두 문장이면 충분해요.',input:true,o:[['뒤로','chat']]}),
   reply:()=>({t:TALKR.text,o:TALKR.bad?[['다른 이야기를 할래요','root'],['안녕히 계세요',null]]:TALKR.crisis?[['고마워요',null],['조금 더 이야기할래요','vent']]:[['더 이야기할래요','vent'],['한 잔 부탁해요 ('+TALKR.drink+')',()=>{serve(TALKR.drink);return 'served'}],['고마워요, 또 올게요',null]]}),
-  about:()=>({t:'LP를 틀어두고 위스키를 한 잔씩 즐기는 곳이에요. 무대에서는 가끔 라이브 연주도 있고, 지금은 연말이라 트리도 켜뒀어요. 사진 찍기 좋은 자리예요.',o:[['뒤로','root']]}),
-  play:()=>({t:'무대의 피아노랑 드럼은 의자에 앉으면 칠 수 있어요. 대신 옆 테이블 손님께 박수는 받으셔야 해요. 😄',o:[['뒤로','root']]}),
-  mood:()=>({t:'오늘은 어떤 느낌이세요?',o:[['달콤하고 부드러운 게 좋아요',()=>{rec(['버번','셰리 캐스크']);return 'rec'}],['스모키하고 묵직하게요',()=>{rec(['아일라 싱글몰트']);return 'rec'}],['가볍고 상큼하게요',()=>{rec(['스페이사이드 싱글몰트','아이리시 위스키']);return 'rec'}],['향신료 느낌이 나는 걸로요',()=>{rec(['라이 위스키']);return 'rec'}],['뒤로','root']]}),
+  about:()=>({t:'LP를 틀어두고 위스키를 한 잔씩 즐기는 곳이에요. 무대에서는 가끔 라이브 연주도 있고, 지금은 연말이라 트리도 켜뒀어요. 사진 찍기 좋은 자리예요.',o:[['뒤로','chat']]}),
+  play:()=>({t:'무대의 피아노랑 드럼은 의자에 앉으면 칠 수 있어요. 대신 옆 테이블 손님께 박수는 받으셔야 해요. 😄',o:[['뒤로','chat']]}),
+  mood:()=>({t:'오늘은 어떤 느낌이세요?',o:[['달콤하고 부드러운 게 좋아요',()=>{rec(['버번','셰리 캐스크']);return 'rec'}],['스모키하고 묵직하게요',()=>{rec(['아일라 싱글몰트']);return 'rec'}],['가볍고 상큼하게요',()=>{rec(['스페이사이드 싱글몰트','아이리시 위스키']);return 'rec'}],['향신료 느낌이 나는 걸로요',()=>{rec(['라이 위스키']);return 'rec'}],['뒤로','menu']]}),
   rec:()=>({t:`그렇다면 "${recName}" 스타일을 권해드려요. ${WH.find(w=>w.n===recName).sum} 한 잔 드릴까요?`,o:[['네, 주세요',()=>{serve(recName);return 'served'}],['도감에서 더 볼래요',()=>{whiskyBook(recName);return 'x'}],['다음에요','root']]})
 };
 let recName='';
@@ -1468,19 +1467,19 @@ const VNIMG={bartA:['tex/vn_jinsu.png',320/430],bartB:['tex/vn_dana.png',240/310
 @keyframes vnbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.014)}}
 @keyframes vnta{from{transform:translateY(0)}to{transform:translateY(-4px)}}
 .vnb{position:relative;z-index:2;margin:0 10px 10px;padding:24px 30px 14px;min-height:92px;background:linear-gradient(160deg,rgba(255,250,238,.97),rgba(240,228,202,.97));color:#2e2318;border:1.5px solid rgba(255,236,196,.9);border-radius:26px;box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 4px rgba(36,26,20,.55),inset 0 1px 0 #fff,inset 0 -10px 24px rgba(186,150,92,.18);font-family:"Noto Serif KR","Nanum Myeongjo",serif;cursor:pointer;backdrop-filter:blur(6px)}
-.vnn{position:absolute;left:34px;top:-17px;background:linear-gradient(#3a2b20,#241a14);color:#ffe2ac;border:1.5px solid #d8b377;padding:4px 24px;border-radius:999px;font:700 15px "Noto Serif KR",serif;letter-spacing:.14em;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.vnn{position:absolute;left:34px;top:-17px;background:linear-gradient(#3a2b20,#241a14);color:#ffe2ac;border:1.5px solid #d8b377;padding:4px 24px;border-radius:999px;font:700 17px "Noto Serif KR",serif;letter-spacing:.14em;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .vnn small{font:600 10px "Noto Sans KR",sans-serif;opacity:.75;margin-left:8px;letter-spacing:.08em;padding:1px 7px;border:1px solid rgba(255,226,172,.5);border-radius:999px}
-.vnm{font-size:15.5px;line-height:1.8;min-height:54px;padding-left:min(30%,230px)}
+.vnm{font-size:19px;line-height:1.7;min-height:66px;padding-left:min(30%,230px)}
 .vnd{position:absolute;right:22px;bottom:10px;color:#b08a4a;animation:rpgb .7s steps(2) infinite}
 .vnx{position:absolute;right:20px;top:-13px;z-index:3;background:rgba(36,26,20,.92);color:#e5d3ad;border:1.5px solid #d8b377;border-radius:999px;font:600 11px "Noto Sans KR",sans-serif;padding:3px 12px;cursor:pointer}
 .vno{position:absolute;right:14px;bottom:calc(100% + 10px);z-index:3;display:grid;gap:7px;max-width:min(58%,460px);max-height:56vh;overflow:auto;padding:2px}
 .vno.two{grid-template-columns:1fr 1fr;max-width:min(76%,640px)}
-.vno button{background:linear-gradient(160deg,rgba(54,40,30,.94),rgba(28,20,15,.94));color:#f8ebcd;border:1.5px solid rgba(216,179,119,.85);border-radius:999px;padding:9px 18px;font:600 13.5px "Noto Sans KR",sans-serif;text-align:left;cursor:pointer;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.45);backdrop-filter:blur(4px);transition:transform .12s,background .12s}
+.vno button{background:linear-gradient(160deg,rgba(54,40,30,.94),rgba(28,20,15,.94));color:#f8ebcd;border:1.5px solid rgba(216,179,119,.85);border-radius:999px;padding:9px 18px;font:600 16px "Noto Sans KR",sans-serif;text-align:left;cursor:pointer;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.45);backdrop-filter:blur(4px);transition:transform .12s,background .12s}
 .vno button:hover,.vno button:active{background:linear-gradient(160deg,#8a5e30,#5a3c20);border-color:#ffe2ac;transform:translateX(-3px)}
 .vni{display:flex;gap:8px;margin-top:8px;padding-left:min(30%,230px)}
-.vni input{flex:1;min-width:0;border:1.5px solid #c8a36a;border-radius:999px;background:#fffaf0;color:#2e2318;padding:9px 16px;font:500 14px "Noto Sans KR",sans-serif;outline:none}
+.vni input{flex:1;min-width:0;border:1.5px solid #c8a36a;border-radius:999px;background:#fffaf0;color:#2e2318;padding:9px 16px;font:500 16px "Noto Sans KR",sans-serif;outline:none}
 .vni input:focus{border-color:#e89a2e;box-shadow:0 0 0 3px rgba(232,154,46,.25)}
-.vni button{border:0;background:linear-gradient(#f0a63a,#d9821c);color:#2a1608;border-radius:999px;font:700 13px "Noto Sans KR",sans-serif;padding:0 18px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.3)}@media (max-height:430px){ .vnp{height:min(60vh,250px)} .vnb{padding:20px 22px 10px;min-height:78px;border-radius:22px} .vnm{font-size:14px;line-height:1.6;min-height:44px} .vno button{padding:6px 10px;font-size:12.5px} }`; document.head.appendChild(st); }
+.vni button{border:0;background:linear-gradient(#f0a63a,#d9821c);color:#2a1608;border-radius:999px;font:700 13px "Noto Sans KR",sans-serif;padding:0 18px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.3)}@media (max-height:430px){ .vnp{height:min(60vh,250px)} .vnb{padding:20px 22px 10px;min-height:78px;border-radius:22px} .vnm{font-size:16.5px;line-height:1.55;min-height:52px} .vno button{padding:7px 14px;font-size:14.5px} }`; document.head.appendChild(st); }
 /* ── 바텐더 MBTI (바꾸려면 여기만 고치세요) ── */
 const MBTI={bartA:'ENTJ',bartB:'ENFP',bartC:'ENTP'};
 const T_PROB={bartA:.7,bartB:0,bartC:.6}; /* 답할 때 T(분석형)로 말할 확률. 나머지는 F(공감형) */
