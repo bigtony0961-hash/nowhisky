@@ -138,6 +138,7 @@ canvas.g{display:block;margin:6px auto;width:100%;max-width:320px;background:#3b
 
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
+<script src="lib/peerjs.min.js"></script>
 <script>
 /* =========================================================
    기본 유틸 / 저장
@@ -963,6 +964,64 @@ SEATS.forEach(s=>hitbox(s,s.x+.5,.9,s.y+.5,1,1.8,1));
 const SEAT_H={bar:1.15,table:.8,piano:.3+.7,drums:.3+.7};
 const FACE_ANG={d:0,u:Math.PI,r:Math.PI/2,l:-Math.PI/2};
 
+/* =========================================================
+   멀티플레이 — 같은 링크로 들어온 사람들이 한 공간에서 함께 (PeerJS · P2P)
+   먼저 들어온 사람이 방장(로비 ID 선점), 나머지는 방장에게 연결해요. 방장이 나가면 자동으로 새 방장이 정해져요.
+========================================================= */
+const NET={id:null,host:false,peer:null,conns:new Map(),hc:null,ready:false,remote:new Map(),acc:0,lastSent:'',lastT:0,started:false};
+const LOBBY='nowhisky-jeju-lobby-v1';
+const HEX=/^#[0-9a-f]{6}$/i;
+function netBadge(){ let b=$('#netb'); if(!b){ b=document.createElement('div'); b.id='netb'; b.style.cssText='position:absolute;right:64px;top:12px;z-index:4;background:rgba(0,0,0,.55);color:#fff;border-radius:14px;padding:4px 10px;font-size:12px;pointer-events:none'; $('#stage').appendChild(b); }
+  b.textContent=NET.ready||NET.host?`👥 ${NET.remote.size+1}명 접속 중${NET.host?' (방장)':''}`:'👥 연결 중…'; }
+function netStart(){
+  if(typeof Peer==='undefined'){ return; }
+  NET.started=true; NET.ready=false; NET.host=false; NET.conns=new Map(); NET.hc=null; if(NET.peer){ try{NET.peer.destroy();}catch(_){} NET.peer=null; }
+  netBadge();
+  const pr=new Peer(LOBBY); NET.peer=pr;
+  pr.on('open',id=>{ NET.id=id; NET.host=true; NET.ready=true; netBadge(); });
+  pr.on('connection',c=>{
+    c.on('open',()=>{ NET.conns.set(c.peer,c); const me=netState(); if(me){ me.id=NET.id; c.send(me); } NET.remote.forEach(r=>{ if(r.raw) c.send(r.raw); }); });
+    c.on('data',d=>hostRecv(c,d));
+    const gone=()=>{ if(NET.conns.get(c.peer)===c){ NET.conns.delete(c.peer); } netDrop(c.peer); netCast({t:'l',id:c.peer},null); };
+    c.on('close',gone); c.on('error',gone); });
+  pr.on('error',e=>{ if(e.type==='unavailable-id'){ try{pr.destroy();}catch(_){} netJoin(); } });
+}
+function netJoin(){
+  const pr=new Peer(); NET.peer=pr;
+  pr.on('open',id=>{ NET.id=id; const c=pr.connect(LOBBY,{serialization:'json'}); NET.hc=c;
+    c.on('open',()=>{ NET.ready=true; netBadge(); netSend(true); });
+    c.on('data',d=>netRecv(d));
+    const lost=()=>{ if(NET.hc!==c) return; NET.ready=false; NET.hc=null; netClear(); setTimeout(netStart,400+Math.random()*2600); };
+    c.on('close',lost); c.on('error',lost); });
+  pr.on('error',e=>{ if(e.type==='peer-unavailable'||e.type==='network'||e.type==='server-error'||e.type==='socket-error'){ try{pr.destroy();}catch(_){} setTimeout(netStart,800+Math.random()*2200); } });
+}
+function netState(){ if(!SAVE.char) return null; const sc=p.seat;
+  return {t:'s',n:myName(),c:{g:SAVE.char.gender,h:SAVE.char.hair,s:SAVE.char.skin},w:SAVE.worn,x:+(p.x/TS).toFixed(2),z:+(p.y/TS).toFixed(2),a:+faceAng.toFixed(2),sc:sc?{ty:sc.type,x:sc.x,y:sc.y,f:sc.face}:null}; }
+function netSend(force){ const s=netState(); if(!s) return; const key=JSON.stringify([s.x,s.z,s.a,s.sc,s.w,s.c,s.n]); const now=performance.now();
+  if(!force&&key===NET.lastSent&&now-NET.lastT<1500) return; NET.lastSent=key; NET.lastT=now;
+  if(NET.host){ s.id=NET.id; netCast(s,null); } else if(NET.hc&&NET.ready) { try{ NET.hc.send(s); }catch(_){} } }
+function netCast(msg,except){ NET.conns.forEach((c,k)=>{ if(k!==except&&c.open){ try{ c.send(msg); }catch(_){} } }); }
+function hostRecv(c,d){ if(!d||d.t!=='s') return; d.id=c.peer; netRecv(d); netCast(d,c.peer); }
+function netRecv(d){ if(!d||typeof d!=='object') return;
+  if(d.t==='l'){ netDrop(d.id); return; }
+  if(d.t!=='s'||typeof d.id!=='string'||d.id===NET.id) return;
+  const n=String(d.n||'손님').slice(0,10), c=d.c||{}, ch={gender:c.g==='m'?'m':'f',hair:HEX.test(c.h)?c.h:'#2a1a14',skin:HEX.test(c.s)?c.s:'#f0c8a0',name:n};
+  const w={}; ['top','bottom','hat','face','neck'].forEach(k=>{ const v=d.w&&d.w[k]; w[k]=(typeof v==='string'&&itemById(v))?v:null; });
+  let r=NET.remote.get(d.id);
+  if(!r){ r={id:d.id,x:+d.x||0,z:+d.z||0,a:+d.a||0,ch:null,key:''}; NET.remote.set(d.id,r); netBadge(); }
+  r.raw=d; r.tx=Math.max(0,Math.min(COLS,+d.x||0)); r.tz=Math.max(0,Math.min(ROWS,+d.z||0)); r.ta=+d.a||0; r.sc=d.sc&&SEAT_H[d.sc.ty]!==undefined?d.sc:null; r.seen=performance.now();
+  const key=JSON.stringify([ch,w,n]); if(key!==r.key){ r.key=key; if(r.ch) scene.remove(r.ch.group); r.ch=makeChar(outfit(w,ch)); const ns=nameSprite(n,'#f0a040'); ns.position.set(0,3.7,0); r.ch.group.add(ns); scene.add(r.ch.group); r.ch.group.position.set(r.x,0,r.z); } }
+function netDrop(id){ const r=NET.remote.get(id); if(r){ if(r.ch) scene.remove(r.ch.group); NET.remote.delete(id); netBadge(); } }
+function netClear(){ [...NET.remote.keys()].forEach(netDrop); }
+function netFrame(t,dt){ if(!NET.started) return;
+  NET.acc+=dt; if(NET.acc>.12){ NET.acc=0; netSend(false); }
+  const now=performance.now();
+  NET.remote.forEach((r,id)=>{ if(now-r.seen>9000){ netDrop(id); return; } if(!r.ch) return;
+    let tx=r.tx, tz=r.tz, ta=r.ta, gy=0;
+    if(r.sc){ tx=r.sc.x+.5; tz=r.sc.y+.5; ta=FACE_ANG[r.sc.f]||0; gy=SEAT_H[r.sc.ty]+.1-r.ch.hip; } else if(tz>=18&&tz<22&&tx>=3&&tx<10) gy=STAGE_Y;
+    const k=Math.min(1,dt*9), ox=r.x, oz=r.z; r.x+=(tx-r.x)*k; r.z+=(tz-r.z)*k; const mv=Math.hypot(r.x-ox,r.z-oz)>.004;
+    if(mv){ const a=Math.atan2(r.x-ox,r.z-oz); let d=a-r.a; d=Math.atan2(Math.sin(d),Math.cos(d)); r.a+=d*Math.min(1,dt*12); } else { let d=ta-r.a; d=Math.atan2(Math.sin(d),Math.cos(d)); r.a+=d*Math.min(1,dt*6); }
+    r.ch.group.position.set(r.x,gy,r.z); r.ch.group.rotation.y=r.a; animChar(r.ch,t,{moving:mv&&!r.sc,seated:!!r.sc,pose:'stand',glass:false}); }); }
 /* ── 카메라 ── */
 const GTA=true, JOY={x:0,y:0};
 const cam={yaw:0,pitch:1.0,dist:25,tx:p.x/TS,ty:1,tz:p.y/TS};
@@ -983,7 +1042,7 @@ function render3D(now,dt,photo){
   else { const onStage=wz>=18&&wz<22&&wx>=3&&wx<10; gy=onStage?STAGE_Y:0; const mv=Math.hypot(wx-lastX,wz-lastZ); if(mv>.004){ moving=true; const ta=Math.atan2(wx-lastX,wz-lastZ); let d=ta-faceAng; d=Math.atan2(Math.sin(d),Math.cos(d)); faceAng+=d*Math.min(1,dt*14); } lastX=wx; lastZ=wz; }
   gyNow+=(gy-gyNow)*Math.min(1,dt*12);
   pChar.group.position.set(px,p.seat?gy:gyNow,pz); pChar.group.rotation.y=photo?photo.ang:faceAng;
-  animChar(pChar,t,{moving,seated:!!p.seat,pose:p.pose,glass:!!drink&&!!p.seat});
+  animChar(pChar,t,{moving,seated:!!p.seat,pose:p.pose,glass:!!drink&&!!p.seat}); netFrame(t,dt);
   BT.forEach((b,i)=>{ if(wanderStep(b,i,dt,t)) return; const ph=t*.35+i*2.3, dz=Math.sin(ph)*.7, vz=Math.cos(ph), mv=Math.abs(vz)>.35; b.off=(b.off||0)*Math.exp(-dt*3); b.ch.group.position.z=b.z+dz+b.off; b.ch.group.position.x=12.42;
     let ta; if(mv) ta=vz>0?0:Math.PI; else { const px=p.x/TS-12.42, pz=p.y/TS-(b.z+dz); ta=Math.hypot(px,pz)<9?Math.atan2(px,pz):-Math.PI/2; ta=-Math.PI/2+Math.max(-1.1,Math.min(1.1,Math.atan2(Math.sin(ta+Math.PI/2),Math.cos(ta+Math.PI/2)))); }
     let d=ta-b.fy; d=Math.atan2(Math.sin(d),Math.cos(d)); b.fy+=d*Math.min(1,dt*5); b.ch.group.rotation.y=b.fy;
@@ -1882,7 +1941,7 @@ const enterGame=()=>{ const nm=$('#lgnm').value.trim().slice(0,10); if(!nm){ $('
   ac(); tone(392,.2); if(matchMedia('(pointer:coarse)').matches) goLandscape();
   const had=!!(SAVE.char&&SAVE.char.name); SAVE.char=Object.assign({gender:'f',hair:'#2a1a14',skin:'#f0c8a0'},SAVE.char||{},{name:nm}); save();
   $('#login').style.display='none';
-  const begin=()=>{ worldMap.onEnter=()=>{ started=true; closeModal(); restorePos(); storyIntro(); }; worldMap(); };
+  const begin=()=>{ worldMap.onEnter=()=>{ started=true; closeModal(); restorePos(); storyIntro(); netStart(); }; worldMap(); };
   if(had) begin(); else creator(begin,true); };
 $('#enter').onclick=enterGame; $('#lgnm').addEventListener('keydown',e=>{ if(e.key==='Enter') enterGame(); });
 $('#wb').onclick=()=>{ if(started&&!modalOn) wardrobe(); };
