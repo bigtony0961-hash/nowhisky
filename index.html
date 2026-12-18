@@ -1363,8 +1363,8 @@ function storyTick(){ if(started&&!modalOn&&SAVE.story.pend) storyShow(); }
    UI 공통
 ========================================================= */
 let cleanup=null;
-function openModal(html){ if(cleanup){cleanup();cleanup=null} $('#modal').classList.remove('rpg','inv'); $('#card').innerHTML=html; $('#modal').classList.add('on'); modalOn=true; }
-function closeModal(){ if(cleanup){cleanup();cleanup=null} $('#modal').classList.remove('on','rpg','inv'); modalOn=false; p.pose='stand'; hud(); }
+function openModal(html){ if(cleanup){cleanup();cleanup=null} $('#modal').classList.remove('rpg','inv','vn'); $('#card').innerHTML=html; $('#modal').classList.add('on'); modalOn=true; }
+function closeModal(){ if(cleanup){cleanup();cleanup=null} $('#modal').classList.remove('on','rpg','inv','vn'); modalOn=false; p.pose='stand'; hud(); }
 function xbtn(){ return '<button class="x" id="cx">×</button>'; }
 function bindX(){ const x=$('#cx'); if(x) x.onclick=closeModal; }
 function menu(title,sub,btns,extra=''){
@@ -1441,12 +1441,15 @@ const VOICE={
 BT.forEach(b=>{ b.hello=VOICE[b.id].hello; if(VOICE[b.id].helloDay) b.helloDay=VOICE[b.id].helloDay; });
 const NODES={
   root:()=>({t:(myName()?myName()+'님, ':'')+(isDay?curB.helloDay:curB.hello)+' 뭘 도와드릴까요?',o:isDay?[
-    ['☕ 음료 한 잔 주문할게요','order'],['🥐 제주 브런치 메뉴 보기',()=>{closeModal();brunchBook();return 'x'}],['🍳 제주 브런치 직접 만들어볼래요',()=>{closeModal();brunchMenu();return 'x'}],['지금 흐르는 음악은 뭐예요?','music'],['여긴 어떤 곳이에요?','about'],['피아노나 드럼도 쳐봐도 돼요?','play'],['안녕히 계세요',null]]:[
-    ['한 잔 주문할게요','order'],['🍊 제주 칵테일 레시피 보기',()=>{closeModal();jejuBook();return 'x'}],['🍸 제주 칵테일 직접 만들어볼래요',()=>{closeModal();cocktailMenu();return 'x'}],['🧺 재료 창고 · 재료 구하러 가기',()=>{closeModal();pantry();return 'x'}],['오늘 분위기에 맞는 위스키 추천해 주세요','mood'],['지금 흐르는 음악은 뭐예요?','music'],['여긴 어떤 곳이에요?','about'],['피아노나 드럼도 쳐봐도 돼요?','play'],['안녕히 계세요',null]]}),
+    ['☕ 음료 한 잔 주문할게요','order'],['🥐 제주 브런치 메뉴 보기',()=>{closeModal();brunchBook();return 'x'}],['🍳 제주 브런치 직접 만들어볼래요',()=>{closeModal();brunchMenu();return 'x'}],['💬 오늘 하루 이야기할래요','daily'],['✍️ 고민을 말해 볼래요','vent'],['지금 흐르는 음악은 뭐예요?','music'],['여긴 어떤 곳이에요?','about'],['피아노나 드럼도 쳐봐도 돼요?','play'],['안녕히 계세요',null]]:[
+    ['한 잔 주문할게요','order'],['🍊 제주 칵테일 레시피 보기',()=>{closeModal();jejuBook();return 'x'}],['🍸 제주 칵테일 직접 만들어볼래요',()=>{closeModal();cocktailMenu();return 'x'}],['🧺 재료 창고 · 재료 구하러 가기',()=>{closeModal();pantry();return 'x'}],['💬 오늘 하루 이야기할래요','daily'],['✍️ 고민을 말해 볼래요','vent'],['오늘 분위기에 맞는 위스키 추천해 주세요','mood'],['지금 흐르는 음악은 뭐예요?','music'],['여긴 어떤 곳이에요?','about'],['피아노나 드럼도 쳐봐도 돼요?','play'],['안녕히 계세요',null]]}),
   order:()=>({t:'오늘은 이런 것들이 있어요. (※ 게임용 가상 메뉴예요)',o:[...(isDay?DRINKS_DAY:DRINKS).map(d=>[`${d[0]} — ${d[1]}`,()=>{serve(d[0]);return 'served'}]),['뒤로','root']]}),
   served:()=>({t:`여기 있어요, ${drink}. 손에 들고 의자에 앉아 천천히 드세요.`,o:[['고마워요',null],['더 얘기할래요','root']]}),
   music:()=>nowLP?{t:`지금은 "${nowLP.title}" (${nowLP.artist})가 돌고 있어요. ${nowLP.desc}`,o:[['다른 LP로 바꿔볼래요',()=>{closeModal();lpBrowser();return 'x'}],['뒤로','root']]}
                  :{t:'아직 아무것도 안 걸었어요. 왼쪽 LP 선반에서 골라서 틀어보실래요?',o:[['LP 선반 열어볼게요',()=>{closeModal();lpBrowser();return 'x'}],['뒤로','root']]},
+  daily:()=>({t:'오늘 하루는 어땠어요?',o:[['좋은 일이 있었어요 😊',()=>{chatSet('좋은 일이 있었어요','happy');return 'reply'}],['그냥 평범했어요',()=>{chatSet('그냥 그랬어요','other');return 'reply'}],['많이 지치는 하루였어요',()=>{chatSet('지쳤어요','tired');return 'reply'}],['사람 때문에 속상했어요',()=>{chatSet('속상해요','sad');return 'reply'}],['일이 잘 안 풀려요',()=>{chatSet('일이 힘들어요','work');return 'reply'}],['뒤로','root']]}),
+  vent:()=>({t:'편하게 말해 봐요. 한두 문장이면 충분해요.',input:true,o:[['뒤로','root']]}),
+  reply:()=>({t:TALKR.text,o:TALKR.bad?[['다른 이야기를 할래요','root'],['안녕히 계세요',null]]:TALKR.crisis?[['고마워요',null],['조금 더 이야기할래요','vent']]:[['더 이야기할래요','vent'],['한 잔 부탁해요 ('+TALKR.drink+')',()=>{serve(TALKR.drink);return 'served'}],['고마워요, 또 올게요',null]]}),
   about:()=>({t:'LP를 틀어두고 위스키를 한 잔씩 즐기는 곳이에요. 무대에서는 가끔 라이브 연주도 있고, 지금은 연말이라 트리도 켜뒀어요. 사진 찍기 좋은 자리예요.',o:[['뒤로','root']]}),
   play:()=>({t:'무대의 피아노랑 드럼은 의자에 앉으면 칠 수 있어요. 대신 옆 테이블 손님께 박수는 받으셔야 해요. 😄',o:[['뒤로','root']]}),
   mood:()=>({t:'오늘은 어떤 느낌이세요?',o:[['달콤하고 부드러운 게 좋아요',()=>{rec(['버번','셰리 캐스크']);return 'rec'}],['스모키하고 묵직하게요',()=>{rec(['아일라 싱글몰트']);return 'rec'}],['가볍고 상큼하게요',()=>{rec(['스페이사이드 싱글몰트','아이리시 위스키']);return 'rec'}],['향신료 느낌이 나는 걸로요',()=>{rec(['라이 위스키']);return 'rec'}],['뒤로','root']]}),
@@ -1455,15 +1458,72 @@ const NODES={
 let recName='';
 function rec(list){ recName=list[Math.floor(Math.random()*list.length)]; }
 function talkTo(i){ curB=BT[i]; talk('root'); }
+/* ── 대화 연출: 큰 얼굴 + 양피지 대화창 + 선택지 ── */
+const VNIMG={bartA:['tex/vn_jinsu.png',320/430],bartB:['tex/vn_dana.png',240/310],bartC:['tex/vn_rebecca.png',290/370]};
+{ const st=document.createElement('style'); st.textContent=`
+#modal.vn{align-items:flex-end;justify-content:center;background:linear-gradient(rgba(8,5,3,0) 30%,rgba(8,5,3,.6));padding:0}
+#modal.vn .card{position:relative;max-width:min(98vw,900px);width:100%;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;max-height:none!important}
+.vnp{position:absolute;left:1.5%;bottom:calc(100% - 20px);height:min(64vh,380px);width:auto;pointer-events:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.7));transform-origin:50% 100%;animation:vnbr 3.4s ease-in-out infinite;z-index:1}
+.vnp.talk{animation:vnta .32s ease-in-out infinite alternate}
+@keyframes vnbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.014)}}
+@keyframes vnta{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.vnb{position:relative;z-index:2;margin:0 8px 8px;padding:22px 26px 14px;min-height:92px;background:linear-gradient(#f4ecd8,#e6d9bb);color:#2a1f14;border:3px solid #33251a;border-radius:6px;box-shadow:inset 0 0 0 3px #e6d9bb,inset 0 0 0 5px #8a6a3a,0 8px 24px rgba(0,0,0,.7);font-family:"Noto Serif KR","Nanum Myeongjo",serif;cursor:pointer}
+.vnn{position:absolute;left:28px;top:-18px;background:#241a14;color:#ffd9a0;border:2px solid #b8935a;padding:3px 30px;font:700 15px "Noto Serif KR",serif;letter-spacing:.14em;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);white-space:nowrap}
+.vnn small{font:600 10px "Noto Sans KR",sans-serif;opacity:.7;margin-left:8px;letter-spacing:.08em}
+.vnm{font-size:15.5px;line-height:1.75;min-height:54px;padding-left:min(30%,230px)}
+.vnd{position:absolute;right:16px;bottom:8px;color:#4a3a2a;animation:rpgb .7s steps(2) infinite}
+.vnx{position:absolute;right:14px;top:-12px;z-index:3;background:#241a14;color:#cbb88f;border:2px solid #b8935a;border-radius:12px;font:600 11px "Noto Sans KR",sans-serif;padding:2px 10px;cursor:pointer}
+.vno{position:absolute;right:12px;bottom:calc(100% + 8px);z-index:3;display:grid;gap:6px;max-width:min(58%,460px);max-height:56vh;overflow:auto}
+.vno.two{grid-template-columns:1fr 1fr;max-width:min(76%,640px)}
+.vno button{background:linear-gradient(#33261c,#1d1510);color:#f6e8c8;border:2px solid #b8935a;border-radius:6px;padding:8px 14px;font:600 13.5px "Noto Sans KR",sans-serif;text-align:left;cursor:pointer;line-height:1.35;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.vno button:hover,.vno button:active{background:#5a3e24;border-color:#ffd9a0}
+.vni{display:flex;gap:6px;margin-top:8px;padding-left:min(30%,230px)}
+.vni input{flex:1;min-width:0;border:2px solid #8a6a3a;border-radius:6px;background:#fffaf0;color:#2a1f14;padding:8px 10px;font:500 14px "Noto Sans KR",sans-serif}
+.vni button{border:2px solid #33251a;background:#e89a2e;color:#2a1608;border-radius:6px;font:700 13px "Noto Sans KR",sans-serif;padding:0 14px;cursor:pointer}
+@media (max-height:430px){ .vnp{height:min(60vh,250px)} .vnb{padding:20px 20px 10px;min-height:78px} .vnm{font-size:14px;line-height:1.6;min-height:44px} .vno button{padding:6px 10px;font-size:12.5px} }`; document.head.appendChild(st); }
+/* ── 바텐더 MBTI (바꾸려면 여기만 고치세요) ── */
+const MBTI={bartA:'ISTJ',bartB:'ENFP',bartC:'INTP'};
+const TALKR={text:'',drink:'',bad:false,crisis:false};
+const rpick=a=>a[Math.floor(Math.random()*a.length)];
+const BAD_RE=/시발|씨발|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|좆|존나|지랄|개새|새끼|꺼져|닥쳐|죽어라|뒤져|미친놈|미친년|느금|섹스|성관계|야동|자위|가슴 ?만|벗어|야한|섹시|꼴려|포르노/;
+const CRISIS_RE=/죽고 ?싶|자살|사라지고 ?싶|살기 ?싫|죽을래|목숨|극단적/;
+const BAD_REPLY={bartA:'그런 말은 여기서 안 받아요. 다른 얘기 해요.',bartB:'앗, 그런 말은 곤란해요~! 우리 다른 이야기 해요, 네?',bartC:'그건 메뉴에 없는 주문이에요. 다른 걸 말씀해 주시겠어요.'};
+const TOPIC_RE=[['work',/회사|직장|일이|업무|야근|상사|팀장|시험|공부|학교|과제|발표|취업|면접|알바|출근/],['love',/연애|사랑|이별|헤어|남자친구|여자친구|남친|여친|짝사랑|썸|고백|좋아하는 ?사람/],['lonely',/외로|혼자|쓸쓸|친구가 ?없|아무도/],['anxious',/불안|걱정|두려|무서|떨려|긴장|막막|미래/],['sad',/우울|슬프|슬퍼|눈물|속상|서러|상처|허무/],['angry',/화가|화나|짜증|열받|빡|억울|분하/],['happy',/기뻐|기쁘|행복|좋은 ?일|신나|합격|승진|설레|뿌듯|즐거/],['tired',/피곤|지쳐|지침|지친|힘들|졸려|번아웃|기운 ?없/]];
+const ADV={
+ tired:{FJ:'많이 지쳤죠. 오늘은 할 일 하나만 덜어내고, 잠들기 전에 따뜻한 걸 한 잔 마셔요.',FP:'몸이 먼저 쉬자고 말하는 거예요. 오늘은 아무 계획 없이 늘어져 있어도 괜찮아요.',TJ:'피로가 쌓이면 효율이 떨어져요. 우선순위 셋만 남기고 나머지는 내일로 미뤄 봐요.',TP:'배터리가 방전된 상태네요. 억지로 충전하지 말고 하고 싶은 것 하나만 해 봐요.'},
+ work:{FJ:'애쓴 만큼 마음도 쓰였겠어요. 해야 할 걸 종이에 적어 두면 머릿속이 훨씬 가벼워질 거예요.',FP:'그 자리에서 버티는 것만으로도 대단해요. 잠깐 환기하고, 끌리는 것부터 가볍게 시작해 봐요.',TJ:'문제를 쪼개 봐요. 오늘 할 일, 이번 주 할 일, 내가 통제할 수 없는 일로 나누면 답이 보여요.',TP:'가장 쉬운 부분부터 건드려 봐요. 해 보면서 방법을 바꿔도 늦지 않아요.'},
+ love:{FJ:'마음이 쓰이는 사람이 있군요. 서두르지 말고 내 마음이 원하는 게 뭔지부터 적어 봐요.',FP:'감정엔 정답이 없어요. 오늘은 흐르는 대로 두고, 마음이 정해질 때 움직여도 괜찮아요.',TJ:'감정은 잠깐 접고 사실만 적어 볼까요. 상대의 행동, 내가 원하는 것, 가능한 선택지로요.',TP:'일단 대화를 열어 봐요. 혼자 추측하는 것보다 직접 묻는 게 빨라요.'},
+ lonely:{FJ:'혼자라고 느껴지는 밤이 있죠. 오늘은 여기서 따뜻한 한 잔과 음악으로 채워 가요.',FP:'외로움도 지나가는 날씨 같은 거예요. 마음 가는 LP 한 장을 골라 같이 들어요.',TJ:'연락할 사람 한 명을 정해 볼까요. 이번 주 약속을 작게라도 하나 잡아 보는 거예요.',TP:'사람이 그리울 땐 가볍게 안부부터 던져 봐요. 답이 오든 안 오든 시도한 게 중요해요.'},
+ anxious:{FJ:'걱정이 큰 건 그만큼 소중한 일이라는 뜻이에요. 숨을 길게 내쉬고, 지금 할 수 있는 한 가지만 해 봐요.',FP:'불안은 상상이 부풀린 거예요. 지금 눈에 보이는 것 세 가지를 세어 봐요.',TJ:'걱정을 "내가 바꿀 수 있는 것"과 "없는 것"으로 나눠 보세요. 앞의 것만 계획하면 돼요.',TP:'최악과 현실적인 경우를 나란히 놓아 봐요. 대부분은 후자가 와요.'},
+ sad:{FJ:'속상했겠어요. 울고 싶으면 울어도 돼요. 여기선 아무도 재촉하지 않아요.',FP:'슬픔도 자연스러운 감정이에요. 이름 붙이지 말고 잠깐 같이 앉아 있어요.',TJ:'원인을 하나씩 짚어 볼까요. 오늘 해결할 수 있는 것과 시간이 필요한 것을 나눠 봐요.',TP:'기분이 가라앉을 땐 몸부터 움직여 봐요. 산책이나 따뜻한 샤워 같은 작은 전환이 좋아요.'},
+ angry:{FJ:'화날 만했어요. 감정부터 인정하고, 말하기 전에 물 한 잔 마시고 천천히 정리해 봐요.',FP:'열이 올랐을 땐 자리를 잠깐 떠나요. 식은 다음에 말해도 늦지 않아요.',TJ:'무엇이 선을 넘었는지 한 문장으로 정리해 보세요. 요구할 것도 하나만 정하고요.',TP:'일단 한 템포 쉬어요. 상황은 시간이 지나면 다르게 보이거든요.'},
+ happy:{FJ:'와, 정말 잘됐어요! 이런 날은 충분히 기뻐해도 돼요.',FP:'좋은 일이네요! 지금 기분 그대로 마음껏 누려요.',TJ:'좋은 결과네요. 어떻게 이뤘는지 기록해 두면 다음에도 도움이 돼요.',TP:'오, 좋은데요. 이 흐름을 타고 하고 싶던 걸 하나 질러 봐요.'},
+ other:{FJ:'이야기해 줘서 고마워요. 마음에 걸리는 걸 한 줄로 적어 보면 정리가 될 거예요.',FP:'그런 날도 있죠. 일단 한 모금 쉬어 가요.',TJ:'상황을 조금 더 알려 줄래요? 구체적일수록 정리하기 쉬워요.',TP:'음, 그렇군요. 가볍게 풀어 봐요. 어떤 부분이 제일 마음에 걸려요?'}};
+const OPEN={EF:['어머, {n}님~ ','그랬군요! '],IF:['...그랬군요. ','그렇군요. '],ET:['좋아요, 듣고 있어요. ','알겠어요. '],IT:['음. ','그렇군요. ']};
+const TOPIC_DRINK={tired:'유채꿀 핫 토디',work:'로즈마리 하이볼',love:'백년초 사워',lonely:'제주 갓파더',anxious:'녹차 허니 토닉 (무알콜)',sad:'감귤 핫 토디',angry:'청귤 진저 하이볼',happy:'한라봉 하이볼',other:'오메기 토닉'};
+const TAIL={bartA:['...얼음 녹으니까 천천히 말해요.','필요하면 더 말해요.'],bartB:['저 완전 응원해요! 짝짝짝! 😆','오늘도 와줘서 진짜 고마워요~!'],bartC:['저는 평온해요. 표정만 빼고요.','조언은 짧게, 안주는 길게가 제 철학이에요.']};
+function chatReply(b,text,forced){
+  text=(text||'').trim(); const m=MBTI[b.id]||'ISFJ', E=m[0]==='E', F=m[2]==='F', J=m[3]==='J';
+  if(BAD_RE.test(text)){ return {text:BAD_REPLY[b.id],drink:'',bad:true}; }
+  if(CRISIS_RE.test(text)){ return {text:'지금 많이 힘든 것 같아서 걱정돼요. 혼자 버티지 말고 가까운 사람이나 전문 상담에 꼭 이야기해 주세요. 자살예방상담전화 109는 24시간 받아요. 저도 여기 있을게요.',drink:'',crisis:true}; }
+  let topic=forced; if(!topic){ topic='other'; for(const [k,re] of TOPIC_RE) if(re.test(text)){ topic=k; break; } }
+  const key=(F?'F':'T')+(J?'J':'P'), open=rpick(OPEN[(E?'E':'I')+(F?'F':'T')]).replace('{n}',NM()), drink=TOPIC_DRINK[topic];
+  const close=E?`오늘은 "${drink}" 한 잔 어때요?`:`"${drink}" 한 잔 내줄게요.`;
+  return {text:[open+ADV[topic][key],close,rpick(TAIL[b.id])].join(' '),drink,topic}; }
+function chatSet(text,topic){ Object.assign(TALKR,{bad:false,crisis:false},chatReply(curB,text,topic)); }
+function talkTo(i){ curB=BT[i]; talk('root'); }
 function talk(id){
   ach('talk'); const n=NODES[id](); const vf=VOICE[curB.id]&&VOICE[curB.id][id]; if(vf) n.t=vf();
-  const txt=n.t, mk=(o,i)=>`<button class="rpgo" data-i="${i}"><span class="cur">▶</span>${o[0]}</button>`;
-  openModal(`<div class="rpgw"><div class="rpgp" style="${portraitCss(curB)}"></div><div class="rpgt"><div class="rpgn">${curB.name}</div><div class="rpgm" id="rpgm"></div><div class="rpgd" id="rpgd">▼</div></div></div><div class="rpgs" id="rpgs" style="display:none">${n.o.map(mk).join('')}</div><button class="rpgx" id="cx">× 나가기</button>`);
-  $('#modal').classList.add('rpg'); bindX();
-  const mEl=$('#rpgm'); let i=0, tm=null; const showOpts=()=>{ clearInterval(tm); mEl.textContent=txt; $('#rpgd').style.display='none'; $('#rpgs').style.display='grid'; };
-  tm=setInterval(()=>{ i++; mEl.textContent=txt.slice(0,i); if(i%3===0) tone(660+(i%2)*90,.04,'square',.025); if(i>=txt.length) showOpts(); },28);
-  cleanup=()=>clearInterval(tm); $('.rpgw').onclick=showOpts;
-  document.querySelectorAll('#card .rpgo').forEach(el=>el.onclick=()=>{
+  const txt=n.t, vi=VNIMG[curB.id]||VNIMG.bartA, mk=(o,i)=>`<button data-i="${i}">${o[0]}</button>`;
+  openModal(`<img class="vnp talk" id="vnp" src="${vi[0]}" alt="${curB.name}"><div class="vnb" id="vnb"><div class="vnn">${curB.name}<small>${MBTI[curB.id]||''}</small></div><button class="vnx" id="cx">× 나가기</button><div class="vnm" id="rpgm"></div><div class="vnd" id="rpgd">▼</div>${n.input?`<div class="vni" id="vni" style="display:none"><input id="vin" maxlength="80" placeholder="예: 요즘 회사 일이 너무 힘들어요"><button id="vsend">보내기</button></div>`:''}</div><div class="vno${n.o.length>5?' two':''}" id="rpgs" style="display:none">${n.o.map(mk).join('')}</div>`);
+  $('#modal').classList.add('vn'); bindX();
+  const mEl=$('#rpgm'); let i=0, tm=null, done=false;
+  const showOpts=()=>{ if(done) return; done=true; clearInterval(tm); mEl.textContent=txt; $('#rpgd').style.display='none'; $('#vnp').classList.remove('talk'); $('#rpgs').style.display='grid'; const vn=$('#vni'); if(vn){ vn.style.display='flex'; $('#vin').focus(); } };
+  tm=setInterval(()=>{ i++; mEl.textContent=txt.slice(0,i); if(i%3===0) tone(560+(i%2)*80,.04,'triangle',.03); if(i>=txt.length) showOpts(); },28);
+  cleanup=()=>clearInterval(tm); $('#vnb').onclick=e=>{ if(e.target.closest('input,button')) return; showOpts(); };
+  const send=()=>{ const v=($('#vin').value||'').trim(); if(!v){ toast('한두 문장만 적어 주세요'); return; } Object.assign(TALKR,{bad:false,crisis:false},chatReply(curB,v)); talk('reply'); };
+  if(n.input){ $('#vsend').onclick=send; $('#vin').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'&&!e.isComposing) send(); }); }
+  document.querySelectorAll('#card .vno button').forEach(el=>el.onclick=()=>{
     const o=n.o[+el.dataset.i]; let to=o[1];
     if(typeof to==='function') to=to();
     if(to==='x') return; if(!to){ closeModal(); return; } talk(to);
