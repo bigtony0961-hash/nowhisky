@@ -169,9 +169,13 @@ function ach(id){
   hud();
 }
 let drink=null, sips=0, nowLP=null;
-function hud(){
+/* ── UI 아이콘 스프라이트 (img/icons.jpg) ── */
+const UI_ICO={cocktail:[258,70,100],whisky:[358,70,100],coffee:[458,70,100],lp:[558,70,100],brunch:[660,70,100],store:[760,70,100],jeju:[858,70,110],home:[58,193,86,1],map:[150,193,86,1],cal:[250,193,86,1],menu:[352,193,86,1],bag:[450,193,86,1],event:[553,193,86,1],star:[658,193,86,1],gear:[763,193,86,1],close:[865,193,86,1],orange:[48,290,80],carrot:[135,290,80],mush:[238,290,80],kelp:[315,290,80],potato:[398,290,80],herb:[472,290,80],honey:[553,290,80],cheese:[637,290,80],bread:[722,290,80],meat:[800,290,80],milk:[865,290,80],level:[52,388,66,1],achv:[140,388,66,1],heart:[228,388,66,1],luck:[308,388,66,1],coin:[396,388,66,1],ticket:[475,388,66,1],energy:[560,388,66,1],stam:[645,388,66,1],time:[727,388,66,1],boost:[812,388,66,1]};
+function ui(name,px){ const d=UI_ICO[name]; px=px||28; if(!d) return ''; const s=px/d[2];
+  return `<span class="ico2" style="width:${px}px;height:${px}px;background-size:${(922*s).toFixed(1)}px ${(614*s).toFixed(1)}px;background-position:-${((d[0]-d[2]/2)*s).toFixed(1)}px -${((d[1]-d[2]/2)*s).toFixed(1)}px;${d[3]?'border-radius:50%':'border-radius:8px'}"></span>`; }
+{ const st=document.createElement('style'); st.textContent='.ico2{display:inline-block;vertical-align:middle;background-image:url(img/icons.jpg);background-repeat:no-repeat;flex:none}'; document.head.appendChild(st); }function hud(){
   const n=Object.keys(SAVE.ach).length;
-  $('#hud').innerHTML = `💰${SAVE.coins} · 체험 ${n}/${Object.keys(ACH).length}${drink?'<br>'+(isDay?'🍽 ':'🥃 ')+drink+(sips?` (${sips}모금)`:''):''}`;
+  $('#hud').innerHTML = `${ui('coin',18)} ${SAVE.coins} · 체험 ${n}/${Object.keys(ACH).length}${drink?'<br>'+(isDay?'🍽 ':'🥃 ')+drink+(sips?` (${sips}모금)`:''):''}`;
 }
 let toastT;
 function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2600); }
@@ -1534,7 +1538,7 @@ function treeMenu(){
 let shot={pose:'stand',filt:'none'};
 function photoUI(){
   openModal(`${xbtn()}<h2>📷 트리 앞 사진</h2><p class="sub">포즈와 필터를 고르고 찰칵!</p>
-    <h3>포즈</h3><div class="chips" id="po">${[['stand','가만히'],['peace','브이'],['cheer','만세']].map(([k,l])=>`<button class="chip${shot.pose===k?' on':''}" data-k="${k}">${l}</button>`).join('')}</div>
+    <h3>포즈</h3><div class="chips" id="po">${[['stand','가만히'],['peace','브이'],['cheer','만세']].map(([k,l])=>`<button class="chip${shot.pose===k?' on':''}" data-k="${k}">${ui(CIC[k],18)} ${l}</button>`).join('')}</div>
     <h3>필터</h3><div class="chips" id="fi">${[['none','기본'],['warm','따뜻하게'],['mono','흑백'],['film','필름']].map(([k,l])=>`<button class="chip${shot.filt===k?' on':''}" data-k="${k}">${l}</button>`).join('')}</div>
     <button class="b" id="sn">📸 찰칵</button>`);
   bindX();
@@ -1631,10 +1635,11 @@ function runGame(id,title,fn){
 ========================================================= */
 const ING={
   whisky:['위스키','🥃','#c9892a'], omegi:['오메기술','🍶','#e6dcc0'], hallabong:['한라봉즙','🍊','#f08a1c'], gam:['감귤 시럽','🍯','#f2a630'],
-  cheonggyul:['청귤즙','🍋','#9cc23a'], honey:['유채꿀','🍯','#e8b820'], cactus:['백년초 시럽','🌵','#c0206a'], soda:['탄산수','🫧','#cfe8f0'],
+  cheonggyul:['청귤즙','🍋','#9cc23a'], honey:['유채꿀','🍯','#e8b820'], cactus:['백년초 시럽','🌵','#c0206a'], herb:['로즈마리','🌿','#6a9a4a'], soda:['탄산수','🫧','#cfe8f0'],
   gingerbeer:['생강맥주','🫚','#d8b860'], bitters:['비터스','💧','#6a1a10'], tea:['제주 녹차','🍵','#7a9a3a'], hot:['뜨거운 물','♨️','#e8d8c0'], ice:['얼음','🧊','#e8f4ff']
 };
 const JR=[
+ {id:'herb',name:'로즈마리 하이볼',emoji:'🌿',ing:{whisky:1,herb:1,soda:3,ice:1},story:'한라산 숲길에서 딴 로즈마리 향을 얹은 상쾌한 하이볼이에요.',tip:'로즈마리는 손바닥으로 톡 쳐서 향을 깨운 뒤 올려요.'},
  {id:'hb',name:'한라봉 하이볼',emoji:'🍊',ing:{whisky:1,hallabong:2,soda:3,ice:1},story:'제주 겨울 대표 과일 한라봉의 진한 단맛과 향을 가볍게 살린 하이볼이에요.',tip:'얼음을 먼저 채우고 마지막에 탄산수를 살살 부으면 기포가 오래가요.'},
  {id:'gam',name:'감귤 올드패션드',emoji:'🍯',ing:{whisky:3,gam:1,bitters:1,ice:1},story:'설탕 대신 감귤 시럽을 써서 새콤달콤한 껍질 향이 도는 묵직한 한 잔이에요.',tip:'비터스는 아주 조금. 오렌지 껍질을 비틀어 향을 입혀도 좋아요.'},
  {id:'toddy',name:'유채꿀 핫 토디',emoji:'🍵',ing:{whisky:2,honey:1,cheonggyul:1,hot:4},story:'봄에 노랗게 피는 유채꽃 꿀과 청귤의 산뜻함을 더한, 몸이 풀리는 따뜻한 칵테일이에요.',tip:'뜨거운 물을 먼저 붓고 꿀을 녹인 뒤 위스키를 넣어요.'},
@@ -1697,21 +1702,23 @@ const stockOf=k=>SAVE.pantry[k]||0;
 const addStock=(k,n)=>{ SAVE.pantry[k]=stockOf(k)+n; save(); };
 const SPOTS=[
   {id:'orchard',name:'한라봉 과수원',emoji:'🍊',loc:'서귀포 남원',items:['hallabong','gam','cheonggyul'],bad:'🐝',sub:'익은 과일을 따 보세요. 벌은 피하세요!'},
-  {id:'beach',name:'해안 백년초 밭',emoji:'🌵',loc:'제주 서쪽 해안',items:['cactus'],bad:'🦀',sub:'가시 조심! 빨갛게 익은 열매만 모아요.'},
+  {id:'beach',name:'해안 백년초 밭',emoji:'🌵',loc:'제주 서쪽 해안',items:['cactus','kelp'],bad:'🦀',sub:'가시 조심! 빨갛게 익은 열매만 모아요.'},
   {id:'rape',name:'유채꽃 밭',emoji:'🌼',loc:'성산 · 가시리',items:['honey'],bad:'🐝',sub:'꽃 사이에서 꿀을 모아요. 벌은 건드리지 마세요.'},
   {id:'tea',name:'녹차밭',emoji:'🍵',loc:'한경 · 서광',items:['tea'],bad:'🐛',sub:'어린 찻잎을 한 잎씩 따 보세요.'},
-  {id:'carrot',name:'구좌 당근밭',emoji:'🥕',loc:'제주 동북 · 구좌',items:['carrot','cabbage'],bad:'🐗',sub:'당근과 양배추를 뽑아요. 멧돼지는 쫓아내야 해요!'},
+  {id:'carrot',name:'구좌 당근밭',emoji:'🥕',loc:'제주 동북 · 구좌',items:['carrot','cabbage','potato'],bad:'🐗',sub:'당근과 양배추를 뽑아요. 멧돼지는 쫓아내야 해요!'},
   {id:'udo',name:'우도 땅콩밭',emoji:'🥜',loc:'우도 (배 타고 들어가요)',items:['peanut'],bad:'🦀',sub:'고소한 우도 땅콩을 캐요. 게는 피하세요.'},
+  {id:'forest',name:'한라산 숲길',emoji:'🍄',loc:'한라산 중턱',items:['mushroom','herb'],bad:'🐍',sub:'버섯과 로즈마리를 찾아요. 뱀은 조심하세요!'},
   {id:'ranch',name:'흑돼지·목장 마을',emoji:'🐖',loc:'한림 · 애월',items:['milk','egg','pork','butter','ricotta'],bad:'🐕',sub:'우유, 달걀, 흑돼지 베이컨, 버터, 리코타를 모아요. 강아지가 훼방 놓아요!'}
 ];
 const itm=k=>ING[k]||BI[k];
-const MAPPOS={beach:[92,252],tea:[150,322],ranch:[206,226],orchard:[338,346],carrot:[506,222],rape:[572,296],udo:[652,196]};
+const MAPPOS={forest:[392,288],beach:[92,252],tea:[150,322],ranch:[206,226],orchard:[338,346],carrot:[506,222],rape:[572,296],udo:[652,196]};
 const SHOP=[['whisky',8],['omegi',7],['gingerbeer',4],['bitters',5],['soda',2],['hallabong',5],['gam',4],['cheonggyul',4],['cactus',5],['honey',5],['tea',4],['bread',3],['bun',3],['egg',3],['butter',4],['milk',3],['coffee',4],['kong',3],['ricotta',5]];
 if(SAVE.pantry.bread===undefined) Object.assign(SAVE.pantry,{bread:3,egg:2,butter:2,milk:2,bun:2,coffee:2,kong:1,ricotta:1});
 const stockKeys=()=>Object.keys(ING).filter(k=>!INF[k]).concat(Object.keys(BI).filter(k=>!ING[k]));
 /* ── 아이콘(스프라이트) · 내 가방 ── */
+const ICO_UI={mushroom:'mush',kelp:'kelp',potato:'potato',herb:'herb'};
 const ICO_IDX={whisky:0,milk:1,gam:2,hallabong:3,cheonggyul:4,honey:5,cactus:6,soda:7,gingerbeer:8,bitters:9,tea:10,bread:11,ricotta:12,bun:13,cabbage:14,pork:15,egg:16,butter:17,carrot:18,peanut:19,ice:23,hot:24};
-function ico(k,px){ px=px||36; const i=ICO_IDX[k]; if(i===undefined) return `<span class="ico" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.7)}px;line-height:${px}px;text-align:center;background:#201a14">${itm(k)[1]}</span>`;
+function ico(k,px){ px=px||36; if(ICO_UI[k]) return ui(ICO_UI[k],px); const i=ICO_IDX[k]; if(i===undefined) return `<span class="ico" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.7)}px;line-height:${px}px;text-align:center;background:#201a14">${itm(k)[1]}</span>`;
   const s=px/144, x=18+196.5*(i%5)+20, y=15+194*Math.floor(i/5)+5; return `<span class="ico" style="width:${px}px;height:${px}px;background-size:${(1003*s).toFixed(1)}px;background-position:-${(x*s).toFixed(1)}px -${(y*s).toFixed(1)}px"></span>`; }
 { const st=document.createElement('style'); st.textContent=`
 .ico{display:inline-block;vertical-align:middle;background-image:url(img/items.jpg);background-repeat:no-repeat;border-radius:8px;flex:none}
@@ -1730,9 +1737,10 @@ function ico(k,px){ px=px||36; const i=ICO_IDX[k]; if(i===undefined) return `<sp
 @media (max-width:560px){ .invw{flex-direction:column} .invl{width:100%} }
 @media (orientation:landscape) and (max-height:480px){ .invl{width:128px;padding:5px} .invl .pv{width:76px;height:86px} .eq{font-size:11px} .igrid{max-height:34vh;grid-template-columns:repeat(7,1fr)} .idet{min-height:50px;padding:4px 8px} }`;
   document.head.appendChild(st); }
+const CIC={all:'star',drink:'whisky',fruit:'orange',food:'bread',gear:'store'};
 const CATS=[['all','전체'],['drink','술·음료'],['fruit','과일·꿀'],['food','식재료'],['gear','옷·장비']];
 const KCAT={whisky:'drink',omegi:'drink',gingerbeer:'drink',soda:'drink',bitters:'drink',tea:'drink',coffee:'drink',hot:'drink',ice:'drink',hallabong:'fruit',gam:'fruit',cheonggyul:'fruit',cactus:'fruit',honey:'fruit'};
-const IDESC={whisky:'칵테일의 바탕이 되는 위스키예요.',omegi:'제주 좁쌀로 빚은 전통 술이에요.',hallabong:'한라봉을 짜낸 상큼달콤한 즙이에요.',gam:'감귤을 졸인 시럽이에요. 껍질 향이 좋아요.',cheonggyul:'덜 익은 청귤의 산뜻한 신맛이에요.',honey:'봄 유채꽃에서 모은 달콤한 꿀이에요.',cactus:'해안 백년초 열매로 만든 분홍빛 시럽이에요.',soda:'기포가 톡 쏘는 탄산수예요.',gingerbeer:'알싸한 생강맥주예요.',bitters:'한두 방울이면 향이 깊어지는 비터스예요.',tea:'제주 녹차밭에서 딴 찻잎이에요.',hot:'언제든 쓸 수 있는 뜨거운 물이에요.',ice:'언제든 쓸 수 있는 얼음이에요.',bread:'브런치의 기본 식빵이에요.',bun:'샌드위치용 부드러운 번이에요.',ricotta:'부드러운 리코타 치즈예요.',egg:'목장에서 막 가져온 달걀이에요.',butter:'고소한 버터예요.',milk:'신선한 우유예요.',pork:'제주 흑돼지로 만든 베이컨이에요.',cabbage:'아삭한 제주 양배추예요.',carrot:'구좌에서 자란 달큰한 당근이에요.',peanut:'우도 땅콩이에요. 고소해요.',coffee:'향 좋은 커피 원두예요.',kong:'떡에 묻히는 고소한 콩고물이에요.'};
+const IDESC={herb:'한라산에서 딴 로즈마리예요. 향이 좋아요.',mushroom:'한라산 중턱에서 딴 버섯이에요.',kelp:'해녀가 건진 다시마예요.',potato:'포슬한 제주 감자예요.',whisky:'칵테일의 바탕이 되는 위스키예요.',omegi:'제주 좁쌀로 빚은 전통 술이에요.',hallabong:'한라봉을 짜낸 상큼달콤한 즙이에요.',gam:'감귤을 졸인 시럽이에요. 껍질 향이 좋아요.',cheonggyul:'덜 익은 청귤의 산뜻한 신맛이에요.',honey:'봄 유채꽃에서 모은 달콤한 꿀이에요.',cactus:'해안 백년초 열매로 만든 분홍빛 시럽이에요.',soda:'기포가 톡 쏘는 탄산수예요.',gingerbeer:'알싸한 생강맥주예요.',bitters:'한두 방울이면 향이 깊어지는 비터스예요.',tea:'제주 녹차밭에서 딴 찻잎이에요.',hot:'언제든 쓸 수 있는 뜨거운 물이에요.',ice:'언제든 쓸 수 있는 얼음이에요.',bread:'브런치의 기본 식빵이에요.',bun:'샌드위치용 부드러운 번이에요.',ricotta:'부드러운 리코타 치즈예요.',egg:'목장에서 막 가져온 달걀이에요.',butter:'고소한 버터예요.',milk:'신선한 우유예요.',pork:'제주 흑돼지로 만든 베이컨이에요.',cabbage:'아삭한 제주 양배추예요.',carrot:'구좌에서 자란 달큰한 당근이에요.',peanut:'우도 땅콩이에요. 고소해요.',coffee:'향 좋은 커피 원두예요.',kong:'떡에 묻히는 고소한 콩고물이에요.'};
 const SLOT_ICON={top:'👕',bottom:'👖',hat:'🎩',face:'👓',neck:'🧣'};
 const INV={tab:'all',sel:null,sort:false,scroll:0};
 function usesOf(k){ const a=[]; JR.forEach(r=>{ if(r.ing[k]) a.push('🍸'+r.name); }); JB.forEach(r=>{ if(r.steps.includes(k)) a.push('🍳'+r.name); }); return a; }
@@ -1751,11 +1759,11 @@ function inventory(){
   if(sr&&sr.k){ const k=sr.k, u=usesOf(k); det=`${ico(k,48)}<div class="tx"><b>${itm(k)[0]}</b> · 보유 ${sr.n<0?'무제한':sr.n}<br>${IDESC[k]||''}<br><span style="opacity:.8">${u.length?'쓰임: '+u.slice(0,3).join(', ')+(u.length>3?' 외 '+(u.length-3)+'개':''):''}</span></div><div class="bt"><button id="dgo">🗺️ 구하러 가기</button>${SHOP.some(s=>s[0]===k)?'<button id="dsh">🛒 사기</button>':''}</div>`; }
   else if(sr&&sr.it){ const i=sr.it, w=SAVE.worn[i.slot]===i.id; det=`<span class="ico" style="width:48px;height:48px;background:${i.c};text-align:center;line-height:48px;font-size:26px">${SLOT_ICON[i.slot]}</span><div class="tx"><b>${i.name}</b> · ${SLOT_NAME[i.slot]}<br>${w?'지금 입고 있어요.':'눌러서 입어 볼 수 있어요.'}</div><div class="bt"><button id="deq">${w?'벗기':'입기'}</button></div>`; }
   const c=SAVE.char||{}, dn=SAVE.story?SAVE.story.done:0;
-  openModal(`${xbtn()}<h2>🎒 내 가방</h2><div class="invw"><div class="invl"><canvas class="pv" id="pv" width="160" height="180"></canvas><div class="nmr">Lv${dn+1} ${(c.name||'손님').replace(/[<>&]/g,'')}</div><div class="gold">💰 ${SAVE.coins}</div>
+  openModal(`${xbtn()}<h2>${ui('bag',30)} 내 가방</h2><div class="invw"><div class="invl"><canvas class="pv" id="pv" width="160" height="180"></canvas><div class="nmr">Lv${dn+1} ${(c.name||'손님').replace(/[<>&]/g,'')}</div><div class="gold">💰 ${SAVE.coins}</div>
     <div class="eqs">${Object.keys(SLOT_NAME).map(s=>{ const it=itemById(SAVE.worn[s]); return `<button class="eq" data-s="${s}" title="${SLOT_NAME[s]}" style="${it?'background:'+it.c:''}">${it?SLOT_ICON[s]:'<span style="opacity:.5">'+SLOT_ICON[s]+'</span>'}</button>`; }).join('')}</div></div>
     <div class="invr"><div class="itabs">${CATS.map(([k,l])=>`<button data-t="${k}" class="${T===k?'on':''}">${l}</button>`).join('')}</div>
     <div class="igrid" id="igr">${rows.map(slot).join('')}</div><div class="idet">${det}</div>
-    <div class="ibtm"><button id="ish">🛒 오일장</button><button id="imp">🗺️ 한라산맵</button><button id="ick">🍸 칵테일</button><button id="ibr">🍳 브런치</button><button id="isr">↕ 정리</button><button id="iwd">👕 옷장</button></div></div></div>`);
+    <div class="ibtm"><button id="ish">${ui('bag',18)} 오일장</button><button id="imp">${ui('map',18)} 한라산맵</button><button id="ick">${ui('cocktail',18)} 칵테일</button><button id="ibr">${ui('brunch',18)} 브런치</button><button id="isr">${ui('menu',18)} 정리</button><button id="iwd">👕 옷장</button></div></div></div>`);
   $('#modal').classList.add('inv'); bindX(); previewChar($('#pv')); const gr=$('#igr'); if(gr) gr.scrollTop=INV.scroll;
   document.querySelectorAll('.itabs button').forEach(b=>b.onclick=()=>{ INV.tab=b.dataset.t; INV.scroll=0; inventory(); });
   document.querySelectorAll('.islot[data-id]').forEach(b=>b.onclick=()=>{ INV.sel=b.dataset.id; inventory(); });
@@ -1772,7 +1780,7 @@ function worldMap(){
   const st=i=>SAVE.stars['gt_'+SPOTS[i].id]||0;
   const pins=SPOTS.map((s,i)=>{ const [x,y]=MAPPOS[s.id]; return `<g class="pin" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="19" fill="#fffaf0" stroke="#e8772e" stroke-width="3.5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="21">${s.emoji}</text><text x="${x}" y="${y+36}" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2018" stroke="#fffaf0" stroke-width="4" paint-order="stroke">${s.name}</text></g>`; }).join('');
   const waves=[[44,380],[120,392],[300,392],[560,388],[660,340],[44,330],[640,150],[470,150],[560,156]].map(([x,y])=>`<path d="M${x} ${y} q8 -8 16 0 t16 0 t16 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>`).join('');
-  openModal(`${first?'':xbtn()}<h2>🗺️ 제주 지도</h2><p class="sub">${first?`${(SAVE.char&&SAVE.char.name)||'손님'}님, 제주에 오신 걸 환영해요! 칵테일과 브런치 재료는 섬 곳곳에서 구할 수 있어요. 지역을 눌러 재료를 모은 뒤, 베이스캠프 <b>노위스키</b>로 돌아와 만들고 팔아 보세요.`:'가고 싶은 지역을 눌러요. 재료를 모으면 창고에 저장돼요.'}</p>
+  openModal(`${first?'':xbtn()}<h2>${ui('jeju',36)} 제주 지도</h2><p class="sub">${first?`${(SAVE.char&&SAVE.char.name)||'손님'}님, 제주에 오신 걸 환영해요! 칵테일과 브런치 재료는 섬 곳곳에서 구할 수 있어요. 지역을 눌러 재료를 모은 뒤, 베이스캠프 <b>노위스키</b>로 돌아와 만들고 팔아 보세요.`:'가고 싶은 지역을 눌러요. 재료를 모으면 창고에 저장돼요.'}</p>
     <svg viewBox="30 138 660 262" style="width:100%;display:block;border-radius:18px;border:3px solid var(--line);background:#6bb7e6">
       <rect x="0" y="0" width="740" height="470" fill="#6bb7e6"/>${waves}
       <path d="M62 272C72 214 150 186 230 192C300 158 402 164 472 186C540 190 604 224 630 258C646 292 592 332 520 342C452 362 380 374 300 370C220 374 130 352 94 324C74 308 60 292 62 272Z" fill="#8cc860" stroke="#4d8a3a" stroke-width="4"/>
@@ -1783,15 +1791,17 @@ function worldMap(){
       <g class="base" style="cursor:pointer"><rect x="283" y="156" width="110" height="34" rx="17" fill="#c0282a" stroke="#fff" stroke-width="3"/><text x="338" y="179" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">🏠 노위스키</text><text x="338" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="#2a2018" stroke="#fff" stroke-width="3" paint-order="stroke">제주시 · 베이스캠프</text></g>
       <text x="42" y="172" font-size="24" font-weight="700" fill="#fff" stroke="#2a6a9a" stroke-width="5" paint-order="stroke" font-family="Jua,sans-serif">JEJU Island</text>
       ${pins}
+      <g class="shoppin" style="cursor:pointer"><circle cx="262" cy="216" r="19" fill="#fffaf0" stroke="#d94a7a" stroke-width="3.5"/><svg x="244" y="198" width="36" height="36" viewBox="407 150 86 86"><image href="img/icons.jpg" width="922" height="614"/></svg><text x="262" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2018" stroke="#fffaf0" stroke-width="4" paint-order="stroke">옷가게</text></g>
     </svg>
     <div class="chips" style="margin-top:8px">${SPOTS.map((s,i)=>`<span class="tag">${s.emoji} ${'★'.repeat(st(i))}${'☆'.repeat(3-st(i))}</span>`).join('')}</div>
-    <button class="b" id="mbase">🏠 ${first?'노위스키로 입장하기':'베이스캠프 노위스키로 돌아가기'}</button><button class="b alt" id="mpan">🧺 내 재료 창고 보기</button>`);
+    <button class="b" id="mbase">${ui('home',22)} ${first?'노위스키로 입장하기':'베이스캠프 노위스키로 돌아가기'}</button><button class="b alt" id="mpan">🧺 내 재료 창고 보기</button>`);
   if(!first) bindX();
+  document.querySelector('#card .shoppin').onclick=regionShop;
   document.querySelectorAll('#card .pin').forEach(el=>el.onclick=()=>regionInfo(+el.dataset.i));
   const go=()=>{ if(worldMap.onEnter){ const f=worldMap.onEnter; worldMap.onEnter=null; f(); } else { closeModal(); toast('🏠 노위스키에 돌아왔어요. 칵테일·브런치를 만들어 팔아 보세요!'); } };
   $('#mbase').onclick=go; document.querySelector('#card .base').onclick=go; $('#mpan').onclick=pantry;
 }
-function regionInfo(i,first){
+function regionShop(){ openModal(`<h2>${ui('bag',30)} 제주 옷가게</h2><p class="sub">📍 제주시 · 노위스키 근처<br>새 옷을 사서 입어 보세요. 코인은 미니게임과 음식 판매로 모아요. (💰${SAVE.coins})</p><button class="b" id="gs">👗 옷가게 들어가기</button><button class="b alt" id="bkm">지도로 돌아가기</button>`); $('#bkm').onclick=()=>worldMap(); $('#gs').onclick=()=>openShop('map'); }function regionInfo(i,first){
   const s=SPOTS[i], got=SAVE.stars['gt_'+s.id]||0;
   openModal(`<h2>${s.emoji} ${s.name}</h2><p class="sub">📍 ${s.loc}<br>${s.sub}</p><div class="chips">${s.items.map(k=>`<span class="tag">${itm(k)[1]} ${itm(k)[0]} (보유 ${stockOf(k)})</span>`).join('')}</div>
     <p class="sub">${'★'.repeat(got)}${'☆'.repeat(3-got)} · 14초 동안 나타나는 재료를 눌러 수확해요.</p>
@@ -1826,8 +1836,11 @@ function market(){
 /* =========================================================
    제주 브런치 (낮) — 메뉴 소개 + 순서대로 쌓고 굽는 만들기 게임 (게임용 창작 레시피)
 ========================================================= */
-const BI={bread:['식빵','🍞','#E8B877'],ricotta:['리코타','🧀','#FFFDF5'],hallabong:['한라봉','🍊','#FF9F43'],honey:['유채꿀','🍯','#F2C14E'],bun:['번','🥯','#E0A25A'],cabbage:['양배추','🥬','#9CD36B'],pork:['흑돼지 베이컨','🥓','#C0504D'],egg:['달걀','🍳','#FFD66B'],butter:['버터','🧈','#FFE9A0'],gam:['감귤','🍊','#FFA726'],carrot:['구좌 당근','🥕','#F08A2C'],cheonggyul:['청귤','🍋','#9CC23A'],peanut:['우도 땅콩','🥜','#C99A5A'],omegi:['오메기떡','🍡','#E9D6B8'],kong:['콩고물','🌾','#D9B98A'],tea:['제주 녹차','🍵','#7A9A3A'],coffee:['커피','☕','#5A3A2A'],milk:['우유','🥛','#FFFDF5']};
+const BI={herb:['로즈마리','🌿','#6A9A4A'],mushroom:['한라산 버섯','🍄','#B08A6A'],kelp:['다시마','🌱','#2F5A3A'],potato:['제주 감자','🥔','#D9B56A'],bread:['식빵','🍞','#E8B877'],ricotta:['리코타','🧀','#FFFDF5'],hallabong:['한라봉','🍊','#FF9F43'],honey:['유채꿀','🍯','#F2C14E'],bun:['번','🥯','#E0A25A'],cabbage:['양배추','🥬','#9CD36B'],pork:['흑돼지 베이컨','🥓','#C0504D'],egg:['달걀','🍳','#FFD66B'],butter:['버터','🧈','#FFE9A0'],gam:['감귤','🍊','#FFA726'],carrot:['구좌 당근','🥕','#F08A2C'],cheonggyul:['청귤','🍋','#9CC23A'],peanut:['우도 땅콩','🥜','#C99A5A'],omegi:['오메기떡','🍡','#E9D6B8'],kong:['콩고물','🌾','#D9B98A'],tea:['제주 녹차','🍵','#7A9A3A'],coffee:['커피','☕','#5A3A2A'],milk:['우유','🥛','#FFFDF5']};
 const JB=[
+ {id:'omelet',name:'한라산 버섯 오믈렛',emoji:'🍳',steps:['egg','mushroom','butter','herb'],story:'한라산 중턱에서 딴 버섯을 버터에 볶아 달걀에 말아 낸 오믈렛이에요.',tip:'버섯은 센 불에서 빨리 볶아야 물이 안 나와요.'},
+ {id:'potato',name:'제주 감자 버터구이',emoji:'🥔',steps:['potato','butter','ricotta','herb'],story:'포슬한 제주 감자를 버터에 굽고 리코타와 로즈마리를 올렸어요.',tip:'감자는 껍질째 구워야 고소해요.'},
+ {id:'kelp',name:'다시마 에그 샌드',emoji:'🥪',steps:['bun','kelp','egg','ricotta'],story:'해녀가 건진 다시마의 감칠맛을 달걀과 리코타에 더한 샌드위치예요.',tip:'다시마는 살짝 데쳐서 물기를 꼭 짜요.'},
  {id:'toast',name:'한라봉 리코타 토스트',emoji:'🍞',steps:['bread','ricotta','hallabong','honey'],story:'제주 한라봉의 새콤달콤함과 부드러운 리코타를 바삭한 빵 위에 올린 브런치예요.',tip:'빵을 먼저 노릇하게 구워야 리코타가 스며들지 않아요.'},
  {id:'sand',name:'흑돼지 에그 샌드위치',emoji:'🥪',steps:['bun','cabbage','pork','egg','bun'],story:'제주 흑돼지로 만든 베이컨의 고소함에 달걀과 양배추를 더한 든든한 샌드위치예요.',tip:'양배추를 먼저 깔면 번이 눅눅해지지 않아요.'},
  {id:'french',name:'감귤 프렌치토스트',emoji:'🥞',steps:['bread','egg','butter','gam','honey'],story:'달걀물을 입힌 빵을 버터에 굽고, 제주 감귤과 꿀을 올린 달콤한 브런치예요.',tip:'약불에서 천천히 구우면 속까지 촉촉해요.'},
@@ -2138,7 +2151,7 @@ header{display:none!important}
   const prof=document.createElement('div'); prof.id='prof'; prof.innerHTML='<div class="av" id="pav">?</div><div class="pn"><div class="nm"><span class="lv" id="plv">Lv1</span><span id="pnm"></span></div><div class="xp"><i id="pxp" style="width:0"></i></div></div>'; st.appendChild(prof);
   const lcol=document.createElement('div'); lcol.id='lcol'; st.appendChild(lcol);
   const lab=(id,icon,txt)=>{ const b=$('#'+id); b.innerHTML=`<span>${icon}</span><small>${txt}</small>`; lcol.appendChild(b); };
-  lab('mp','🗺️','한라산맵'); lab('pt','🧺','내 가방'); lab('wb','👕','옷장');
+  lab('mp',ui('map',27),'한라산맵'); lab('pt',ui('bag',27),'내 가방'); lab('wb','👕','옷장'); $('#svb').innerHTML=ui('menu',30);
   const rtop=document.createElement('div'); rtop.id='rtop'; st.appendChild(rtop); ['hud','tm','fs'].forEach(id=>rtop.appendChild($('#'+id)));
   $('#fs').textContent='⛶'; $('#svb').title='메뉴 · 저장';
   /* 임무 칸을 누르면 임무 목록 */
@@ -2149,7 +2162,7 @@ header{display:none!important}
 })();
 function missionBoard(){
   const chp=STORY[SAVE.story.done], cm=curMission();
-  openModal(`${xbtn()}<h2>📋 임무</h2><p class="sub">${chp?`<b>${chp.t}</b>`:'모든 이야기를 마쳤어요'}<br>👉 ${cm.text}</p>
+  openModal(`${xbtn()}<h2>${ui('cal',28)} 임무</h2><p class="sub">${chp?`<b>${chp.t}</b>`:'모든 이야기를 마쳤어요'}<br>👉 ${cm.text}</p>
     <div class="opts">${MIS.filter(m=>!(m[3]==='night'&&isDay)&&!(m[3]==='day'&&!isDay)).map(m=>`<div class="opt" style="cursor:default">${SAVE.ach[m[0]]?'✅':'⬜'} ${m[1]}</div>`).join('')}</div>
     <button class="b alt" id="mbmap">🗺️ 한라산맵 열기</button>`);
   bindX(); $('#mbmap').onclick=()=>worldMap(); }
