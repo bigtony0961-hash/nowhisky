@@ -2082,6 +2082,7 @@ const stockOf=k=>SAVE.pantry[k]||0;
 const addStock=(k,n)=>{ SAVE.pantry[k]=stockOf(k)+n; save(); };
 const SPOTS=[
   {id:'orchard',name:'한라봉 과수원',emoji:'🍊',loc:'서귀포 남원',items:['hallabong','gam','cheonggyul'],bad:'🐝',sub:'익은 과일을 따 보세요. 벌은 피하세요!'},
+  {id:'hunt',name:'귤밭 사냥터',emoji:'🏹',loc:'서귀포 · 귤밭 한가운데',items:['gam','cheonggyul','hallabong'],bad:'🐗',sub:'귤나무 곁에서 귤을 따고, 훔치러 오는 까마귀·벌·멧돼지를 귤 던지기로 쫓아내요. 레벨이 오를수록 더 거세져요!'},
   {id:'beach',name:'해안 백년초 밭',emoji:'🌵',loc:'제주 서쪽 해안',items:['cactus'],bad:'🦀',sub:'가시 조심! 빨갛게 익은 열매만 모아요.'},
   {id:'rape',name:'유채꽃 밭',emoji:'🌼',loc:'성산 · 가시리',items:['honey'],bad:'🐝',sub:'꽃 사이에서 꿀을 모아요. 벌은 건드리지 마세요.'},
   {id:'tea',name:'녹차밭',emoji:'🍵',loc:'한경 · 서광',items:['tea'],bad:'🐛',sub:'어린 찻잎을 한 잎씩 따 보세요.'},
@@ -2092,7 +2093,7 @@ const SPOTS=[
   {id:'ranch',name:'흑돼지·목장 마을',emoji:'🐖',loc:'한림 · 애월',items:['milk','egg','pork','butter','ricotta'],bad:'🐕',sub:'우유, 달걀, 흑돼지 베이컨, 버터, 리코타를 모아요. 강아지가 훼방 놓아요!'}
 ];
 const itm=k=>ING[k]||BI[k];
-const MAPPOS={sea:[76,352],forest:[392,288],beach:[92,252],tea:[150,322],ranch:[206,226],orchard:[338,346],carrot:[506,222],rape:[572,296],udo:[652,196]};
+const MAPPOS={hunt:[262,336],sea:[76,352],forest:[392,288],beach:[92,252],tea:[150,322],ranch:[206,226],orchard:[338,346],carrot:[506,222],rape:[572,296],udo:[652,196]};
 const SHOP=[['whisky',8],['omegi',7],['gingerbeer',4],['bitters',5],['soda',2],['hallabong',5],['gam',4],['cheonggyul',4],['cactus',5],['honey',5],['tea',4],['bread',3],['bun',3],['egg',3],['butter',4],['milk',3],['coffee',4],['kong',3],['ricotta',5]];
 if(SAVE.pantry.bread===undefined) Object.assign(SAVE.pantry,{bread:3,egg:2,butter:2,milk:2,bun:2,coffee:2,kong:1,ricotta:1});
 const stockKeys=()=>Object.keys(ING).filter(k=>!INF[k]).concat(Object.keys(BI).filter(k=>!ING[k]));
@@ -2331,8 +2332,62 @@ function gameDive(s,box,finish,setClean){
     g.fillStyle='rgba(255,255,255,.85)'; g.fillRect(304,34,10,140); g.fillStyle=breath>.3?'#5DCAA5':'#E24B4A'; g.fillRect(306,36+136*(1-breath),6,136*breath);
     gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 다시마 ${kelp}`); if(T<=0) gEnd(s,{kelp},9,finish,stop); }); }
 
-const MINI={orchard:gameCatch,beach:gameThorn,rape:gameBee,tea:gameTea,carrot:gamePull,udo:gameDig,ranch:gameRanch,forest:gameMush,sea:gameDive};
-const MINI_HOW={orchard:'🎮 과일 받기 — 좌우로 밀어 바구니 이동',beach:'🎮 가시 조심 따기 — 길게 누르고 가시 전에 떼기',rape:'🎮 꿀벌 길 안내 — 꽃을 손가락으로 이어 그리기',tea:'🎮 찻잎 리듬 — 연한 잎만 박자에 맞춰 탭',carrot:'🎮 당근 뽑기 — 초록 구간에서 쑥! 멧돼지는 쫓기',udo:'🎮 땅속 땅콩 찾기 — 숫자 힌트로 추리',ranch:'🎮 목장 일손 돕기 — 젖 짜기 · 달걀 찾기 · 먹이 주기',forest:'🎮 버섯 탐험 — 좋은 것만 따고 독버섯 피하기',sea:'🎮 숨비소리 잠수 — 눌러 잠수, 숨 관리'};
+/* 0. 귤밭 사냥터 — 움직이며 귤을 따고 침입자를 쫓는 액션 (레벨이 오를수록 거세짐) */
+function gameHunt(s,box,finish,setClean){
+  const lv=((SAVE.story&&SAVE.story.done)||0)+1;
+  const {c,g,pos}=gcanvas(box,'이동: 방향키·WASD 또는 화면을 눌러 끌기 · 귤나무 곁에 서면 귤을 따요 · 귤 던지기는 자동! (Lv'+lv+' 난이도)','#7cc05a');
+  const W=320,H=200, P={x:160,y:100,hp:3,inv:0,face:1,shot:0}, keys={}, tgt={on:false,x:0,y:0};
+  const trees=[[50,50],[130,40],[230,55],[285,110],[70,150],[200,150]].map(([x,y])=>({x,y,f:3,reg:0}));
+  let T=46,got={},en=[],bul=[],fx=[],sp=1,boss=null,bossDone=false,fruitTotal=0,pickT=0,ended=false,gold=0,spawnN=0;
+  const kd=e=>{ keys[e.code]=true; if(/^(Arrow|Key[WASD])/.test(e.code)) e.preventDefault(); }, ku=e=>{ keys[e.code]=false; };
+  addEventListener('keydown',kd); addEventListener('keyup',ku);
+  const mv=e=>{ const p=pos(e); tgt.x=p[0]; tgt.y=p[1]; }; c.addEventListener('pointerdown',e=>{ tgt.on=true; mv(e); }); c.addEventListener('pointermove',e=>{ if(tgt.on) mv(e); }); addEventListener('pointerup',()=>tgt.on=false);
+  const add=(k,n)=>{ got[k]=(got[k]||0)+n; fruitTotal+=n; };
+  const spawn=(kind)=>{ const side=Math.floor(Math.random()*4), x=side===0?-10:side===1?W+10:Math.random()*W, y=side===2?-10:side===3?H+10:Math.random()*H;
+    if(kind==='crow') en.push({k:'crow',e:'🐦‍⬛',x,y,hp:1,v:34+lv*3,r:8,carry:false});
+    else if(kind==='bee') en.push({k:'bee',e:'🐝',x,y,hp:1,v:44+lv*3,r:7,ph:Math.random()*6});
+    else en.push({k:'boar',e:'🐗',x,y,hp:2+Math.floor(lv/4),v:28+lv*2,r:10}); };
+  const hurt=()=>{ if(P.inv>0) return; P.hp--; P.inv=1.2; tone(140,.25,'sawtooth',.12); fx.push({x:P.x,y:P.y-12,t:'💢',l:.6}); };
+  const stop=gLoop(setClean,dt=>{
+    if(ended) return; T-=dt; P.inv=Math.max(0,P.inv-dt); P.shot-=dt; sp-=dt; pickT-=dt;
+    // 이동
+    let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0), dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
+    if(!dx&&!dy&&tgt.on){ const ex=tgt.x-P.x, ey=tgt.y-P.y, d=Math.hypot(ex,ey); if(d>5){ dx=ex/d; dy=ey/d; } }
+    const dl=Math.hypot(dx,dy)||1; P.x=Math.max(8,Math.min(W-8,P.x+dx/dl*72*dt*(dx||dy?1:0))); P.y=Math.max(14,Math.min(H-6,P.y+dy/dl*72*dt*(dx||dy?1:0))); if(dx) P.face=dx>0?1:-1;
+    // 귤 따기
+    trees.forEach(t=>{ if(t.f<3){ t.reg+=dt; if(t.reg>3.5){ t.reg=0; t.f++; } } });
+    if(pickT<=0){ const t=trees.find(t=>t.f>0&&Math.hypot(t.x-P.x,t.y-P.y)<24); if(t){ t.f--; t.reg=0; pickT=.45; add(s.items[Math.floor(Math.random()*s.items.length)],1); tone(780,.06,'sine',.08); fx.push({x:t.x,y:t.y-14,t:'+1🍊',l:.7}); } }
+    // 자동 사격
+    if(P.shot<=0&&en.length){ let n=null,bd=1e9; en.forEach(e=>{ const d=Math.hypot(e.x-P.x,e.y-P.y); if(d<bd){ bd=d; n=e; } }); if(n&&bd<120){ const a=Math.atan2(n.y-P.y,n.x-P.x); bul.push({x:P.x,y:P.y-6,vx:Math.cos(a)*170,vy:Math.sin(a)*170,l:1}); P.shot=Math.max(.28,.5-lv*.012); tone(520,.04,'triangle',.05); } }
+    bul.forEach(b=>{ b.x+=b.vx*dt; b.y+=b.vy*dt; b.l-=dt; }); bul=bul.filter(b=>b.l>0&&b.x>-10&&b.x<W+10&&b.y>-10&&b.y<H+10);
+    // 적 생성
+    if(sp<=0&&T>4){ sp=Math.max(.55,1.7-lv*.09)*(.8+Math.random()*.5); spawnN++; const r=Math.random(); spawn(r<.5?'crow':r<.8?'bee':(lv>=2||spawnN>6)?'boar':'crow'); }
+    if(!boss&&!bossDone&&T<22){ boss={k:'boss',e:'🐗',x:W+14,y:100,hp:10+lv*2,mhp:10+lv*2,v:22+lv,r:17}; en.push(boss); fx.push({x:W-60,y:30,t:'⚠ 멧돼지 대장!',l:1.6}); tone(110,.4,'sawtooth',.14); }
+    // 적 이동·충돌
+    en.forEach(e=>{
+      if(e.k==='crow'){ if(e.carry){ e.y-=60*dt; e.x+=(e.x<W/2?-1:1)*30*dt; } else { let t=null,bd=1e9; trees.forEach(tr=>{ if(tr.f>0){ const d=Math.hypot(tr.x-e.x,tr.y-e.y); if(d<bd){ bd=d; t=tr; } } }); if(!t) t={x:P.x,y:P.y}; const a=Math.atan2(t.y-e.y,t.x-e.x); e.x+=Math.cos(a)*e.v*dt; e.y+=Math.sin(a)*e.v*dt; if(Math.hypot(t.x-e.x,t.y-e.y)<10&&t.f>0){ t.f--; e.carry=true; fx.push({x:e.x,y:e.y-10,t:'🍊훔침!',l:.7}); } } }
+      else{ const a=Math.atan2(P.y-e.y,P.x-e.x); const wob=e.k==='bee'?Math.sin((e.ph+=dt*6))*.6:0; e.x+=Math.cos(a+wob)*e.v*dt; e.y+=Math.sin(a+wob)*e.v*dt; if(Math.hypot(P.x-e.x,P.y-e.y)<e.r+6) hurt(); } });
+    // 맞았나
+    bul.forEach(b=>{ for(const e of en){ if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<e.r+3){ e.hp--; b.l=0; fx.push({x:e.x,y:e.y-8,t:'💥',l:.25}); if(e.hp<=0){ tone(660,.08,'square',.07);
+        if(e.k==='crow'&&e.carry) add(s.items[0],1);
+        if(Math.random()<.35||e.k==='boss'){ const k=s.items[Math.floor(Math.random()*s.items.length)]; add(k,e.k==='boss'?5:1); fx.push({x:e.x,y:e.y-14,t:e.k==='boss'?'+5🍊 대장 퇴치!':'+1🍊',l:.9}); if(e.k==='boss'){ gold=15; bossDone=true; } } } break; } } });
+    en=en.filter(e=>e.hp>0&&!(e.carry&&e.y<-14)); if(boss&&boss.hp<=0) boss=null;
+    fx.forEach(f=>{ f.l-=dt; f.y-=14*dt; }); fx=fx.filter(f=>f.l>0);
+    // 그리기
+    g.fillStyle='#7cc05a'; g.fillRect(0,0,W,H); g.fillStyle='#6fb350'; for(let y=0;y<H;y+=20) g.fillRect(0,y,W,10);
+    g.font='20px serif'; g.textAlign='center'; g.textBaseline='middle';
+    trees.forEach(t=>{ g.fillText('🌳',t.x,t.y); g.font='9px serif'; for(let i=0;i<t.f;i++) g.fillText('🍊',t.x-9+i*9,t.y+13); g.font='20px serif'; });
+    en.forEach(e=>{ g.font=(e.k==='boss'?'34px':e.k==='boar'?'22px':'16px')+' serif'; g.save(); g.translate(e.x,e.y); if(e.x>P.x) g.scale(e.k==='bee'?1:-1,1); g.fillText(e.e,0,0); g.restore(); if(e.k==='boss'){ g.fillStyle='#000'; g.fillRect(e.x-18,e.y-26,36,4); g.fillStyle='#e23'; g.fillRect(e.x-18,e.y-26,36*e.hp/e.mhp,4); } });
+    g.font='10px serif'; bul.forEach(b=>g.fillText('🍊',b.x,b.y));
+    if(P.inv<=0||Math.floor(P.inv*10)%2) { g.font='22px serif'; g.save(); g.translate(P.x,P.y); g.scale(P.face,1); g.fillText('🧑‍🌾',0,0); g.restore(); }
+    g.font='bold 11px sans-serif'; fx.forEach(f=>{ g.fillStyle='#fff'; g.strokeStyle='#000'; g.lineWidth=3; g.strokeText(f.t,f.x,f.y); g.fillText(f.t,f.x,f.y); });
+    g.textAlign='left'; g.font='bold 11px sans-serif'; g.fillStyle='rgba(0,0,0,.45)'; g.fillRect(0,0,W,14); g.fillStyle='#fff'; g.fillText('❤'.repeat(Math.max(0,P.hp))+'  ⏱'+Math.max(0,Math.ceil(T))+'초  🍊'+fruitTotal,4,8);
+    gt(`Lv${lv} · 귤나무 곁에서 따고, 침입자는 자동으로 쫓아요!`);
+    if(T<=0||P.hp<=0){ ended=true; removeEventListener('keydown',kd); removeEventListener('keyup',ku); const dead=P.hp<=0; setTimeout(()=>{ if(gold){ SAVE.coins+=gold; save(); hud(); } gEnd(s,got,10+lv*2,finish,stop); },50); }
+  });
+  const oc=cleanup; setClean(()=>{ removeEventListener('keydown',kd); removeEventListener('keyup',ku); stop(); });
+}const MINI={hunt:gameHunt,orchard:gameCatch,beach:gameThorn,rape:gameBee,tea:gameTea,carrot:gamePull,udo:gameDig,ranch:gameRanch,forest:gameMush,sea:gameDive};
+const MINI_HOW={hunt:'🎮 귤밭 사냥 — 이동(WASD·방향키·드래그)으로 귤 따기, 적은 자동으로 귤을 던져 쫓아내요',orchard:'🎮 과일 받기 — 좌우로 밀어 바구니 이동',beach:'🎮 가시 조심 따기 — 길게 누르고 가시 전에 떼기',rape:'🎮 꿀벌 길 안내 — 꽃을 손가락으로 이어 그리기',tea:'🎮 찻잎 리듬 — 연한 잎만 박자에 맞춰 탭',carrot:'🎮 당근 뽑기 — 초록 구간에서 쑥! 멧돼지는 쫓기',udo:'🎮 땅속 땅콩 찾기 — 숫자 힌트로 추리',ranch:'🎮 목장 일손 돕기 — 젖 짜기 · 달걀 찾기 · 먹이 주기',forest:'🎮 버섯 탐험 — 좋은 것만 따고 독버섯 피하기',sea:'🎮 숨비소리 잠수 — 눌러 잠수, 숨 관리'};
 
 
 function gatherGame(s,box,finish,setClean){
