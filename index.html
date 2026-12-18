@@ -1729,7 +1729,15 @@ const JR=[
  {id:'toddy',name:'유채꿀 핫 토디',emoji:'🍵',ing:{whisky:2,honey:1,cheonggyul:1,hot:4},story:'봄에 노랗게 피는 유채꽃 꿀과 청귤의 산뜻함을 더한, 몸이 풀리는 따뜻한 칵테일이에요.',tip:'뜨거운 물을 먼저 붓고 꿀을 녹인 뒤 위스키를 넣어요.'},
  {id:'sour',name:'백년초 사워',emoji:'🌵',ing:{whisky:2,cactus:2,cheonggyul:1,ice:1},story:'제주 해안에서 자라는 백년초(선인장 열매)의 진분홍빛이 예쁜 사워 칵테일이에요.',tip:'청귤의 신맛이 백년초의 은은한 단맛을 또렷하게 잡아줘요.'},
  {id:'mule',name:'오메기 뮬',emoji:'🍶',ing:{omegi:2,gingerbeer:4,cheonggyul:1,ice:1},story:'제주 전통 좁쌀 술 오메기술에 생강맥주와 청귤을 더한 모스코 뮬 스타일이에요.',tip:'잔을 미리 차갑게 해두면 더 시원하게 즐길 수 있어요.'},
- {id:'tea',name:'녹차 허니 토닉 (무알콜)',emoji:'🫖',ing:{tea:3,honey:1,soda:3,ice:1},story:'제주 녹차밭의 향을 담은 무알콜 음료예요. 술을 못 마시는 손님께도 인기가 많아요.',tip:'진하게 우린 녹차를 식혀서 쓰면 쓴맛 없이 깔끔해요.'}
+ {id:'tea',name:'녹차 허니 토닉 (무알콜)',emoji:'🫖',ing:{tea:3,honey:1,soda:3,ice:1},story:'제주 녹차밭의 향을 담은 무알콜 음료예요. 술을 못 마시는 손님께도 인기가 많아요.',tip:'진하게 우린 녹차를 식혀서 쓰면 쓴맛 없이 깔끔해요.'},
+ {id:'godfather',name:'제주 갓파더',emoji:'🎩',ing:{whisky:3,omegi:1,ice:1},story:'클래식 갓파더는 위스키에 아몬드 리큐르를 섞어요. 제주 버전은 고소하고 달큰한 오메기술로 바꿨어요. 천천히 음미하는 묵직한 한 잔이에요.',tip:'오래 저을수록 도수가 부드러워져요. 오렌지 껍질을 비틀어 향을 입혀요.'},
+ {id:'omegitonic',name:'오메기 토닉',emoji:'🥂',ing:{omegi:2,soda:3,cheonggyul:1,ice:1},story:'오메기술에 탄산을 더해 가볍게 즐기는 제주식 토닉이에요. 청귤 한 조각이 산뜻함을 더해요.',tip:'탄산수는 얼음에 닿지 않게 벽면을 따라 천천히 부어요.'},
+ {id:'cgginger',name:'청귤 진저 하이볼',emoji:'🍋',ing:{whisky:1,cheonggyul:1,gingerbeer:3,ice:1},story:'알싸한 생강맥주와 덜 익은 청귤의 신맛이 위스키와 만나는 상쾌한 하이볼이에요.',tip:'청귤은 마지막에 한 번만 짜 넣어야 쓴맛이 안 나요.'},
+ {id:'yuchae',name:'유채꽃 위스키 사워',emoji:'🌼',ing:{whisky:2,honey:1,cheonggyul:1,ice:1},story:'봄 유채꿀의 부드러운 단맛과 청귤의 신맛을 세게 흔들어 거품을 낸 사워예요.',tip:'꿀은 위스키와 먼저 섞어야 잘 풀려요. 힘차게 흔들수록 거품이 고와요.'},
+ {id:'hbsmash',name:'한라봉 허브 스매시',emoji:'🍊',ing:{whisky:2,hallabong:1,herb:1,ice:1},story:'한라봉즙과 로즈마리를 으깨 흔든 스매시 스타일 칵테일이에요. 향이 먼저 오고 단맛이 뒤따라요.',tip:'로즈마리는 가볍게 두드려 향만 깨워요. 세게 으깨면 풀 맛이 나요.'},
+ {id:'cactushi',name:'백년초 하이볼',emoji:'🌵',ing:{whisky:1,cactus:1,soda:3,ice:1},story:'진분홍 백년초 시럽이 탄산 속에서 번지는 보기 좋은 하이볼이에요.',tip:'시럽을 먼저 넣고 위스키를 올리면 색이 층층이 예뻐요.'},
+ {id:'greenhi',name:'녹차 위스키 하이볼',emoji:'🍃',ing:{whisky:1,tea:2,soda:2,ice:1},story:'진하게 우린 제주 녹차의 떫은 향과 위스키의 깊이를 가볍게 잇는 하이볼이에요.',tip:'녹차는 충분히 식혀서 써야 향이 살아요.'},
+ {id:'gamtoddy',name:'감귤 핫 토디',emoji:'♨️',ing:{whisky:2,gam:1,hot:4},story:'감귤 시럽을 녹인 뜨거운 물에 위스키를 더한, 제주 겨울밤에 어울리는 따뜻한 한 잔이에요.',tip:'뜨거운 물에 시럽을 먼저 풀고 위스키는 마지막에 넣어요.'}
 ];
 const ingText=r=>Object.entries(r.ing).map(([k,n])=>`<span class="tag">${ico(k,22)} ${ING[k][0]} ${n}</span>`).join('');
 function recipeList(mode){
@@ -1747,8 +1755,8 @@ function recipeDetail(r){
 }
 function startCocktail(r){ runGame('ck_'+r.id,`${r.emoji} ${r.name}`,(box,finish,setClean)=>cocktailGame(r,box,finish,setClean)); }
 /* ── 칵테일 제조: 얼음 → 빌드 → 기법(따르기·스터·쉐이크) → 가니쉬 ── */
-const CK_TECH={herb:['pour','garnish'],hb:['pour','garnish'],gam:['stir','garnish'],toddy:['pour','stir'],sour:['shake','garnish'],mule:['stir','pour','garnish'],tea:['stir','pour']};
-const CK_GAR={herb:['🌿','로즈마리'],hb:['🍊','한라봉 슬라이스'],gam:['🍊','오렌지 필'],sour:['🍋','청귤 슬라이스'],mule:['🍋','청귤 슬라이스']};
+const CK_TECH={godfather:['stir','garnish'],omegitonic:['pour','garnish'],cgginger:['pour','garnish'],yuchae:['shake','garnish'],hbsmash:['shake','garnish'],cactushi:['pour','garnish'],greenhi:['stir','pour'],gamtoddy:['pour','stir'],herb:['pour','garnish'],hb:['pour','garnish'],gam:['stir','garnish'],toddy:['pour','stir'],sour:['shake','garnish'],mule:['stir','pour','garnish'],tea:['stir','pour']};
+const CK_GAR={godfather:['🍊','오렌지 필'],omegitonic:['🍋','청귤 슬라이스'],cgginger:['🍋','청귤 슬라이스'],yuchae:['🌼','유채꽃'],hbsmash:['🌿','로즈마리'],cactushi:['🌵','백년초 조각'],herb:['🌿','로즈마리'],hb:['🍊','한라봉 슬라이스'],gam:['🍊','오렌지 필'],sour:['🍋','청귤 슬라이스'],mule:['🍋','청귤 슬라이스']};
 const CK_NAME={ice:'얼음 고르기',build:'빌드 · 비율 맞추기',pour:'따르기',stir:'스터 · 젓기',shake:'쉐이크',garnish:'가니쉬'};
 const CK_JUDGE=['보통','좋음','완벽'];
 const CK_CUT=['🙂 무난해요. 다음엔 더 근사하게 만들어 봐요.','👍 좋아요! 손님이 한 모금에 미소를 지었어요.','✨ 완벽해요! 바텐더가 엄지를 치켜세웠어요. 메뉴판에 올려도 되겠어요!'];
