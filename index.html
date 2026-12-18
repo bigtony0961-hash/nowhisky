@@ -177,8 +177,9 @@ const UI2={tee:[60,90,90],sweater:[153,90,90],jacket:[247,90,90],beanie:[341,90,
  o_lp:[590,340,90],o_cup:[675,340,90],o_cock:[740,340,90],o_frame:[808,340,90],o_cam:[880,340,90],
  a_door:[68,520,100],a_chair:[168,520,100],a_bar:[272,520,100],a_lp:[398,515,100],a_photo:[512,520,100],
  u_chat:[625,485,60],u_warn:[697,485,56],u_q:[760,485,56],u_heart:[823,485,56],u_star:[883,485,56],u_coin:[620,550,60],u_gift:[690,550,60],u_gear:[752,550,56],u_cart:[815,550,56],u_back:[883,550,60]};
-function ui(name,px){ let d=UI_ICO[name], sh='icons.jpg'; if(!d){ d=UI2[name]; sh='icons2.png'; } px=px||28; if(!d) return ''; const s=px/d[2];
-  return `<span class="ico2" style="width:${px}px;height:${px}px;background-image:url(img/${sh});background-size:${(922*s).toFixed(1)}px ${(614*s).toFixed(1)}px;background-position:-${((d[0]-d[2]/2)*s).toFixed(1)}px -${((d[1]-d[2]/2)*s).toFixed(1)}px;${d[3]?'border-radius:50%':'border-radius:8px'}"></span>`; }
+function ui(name,px){ let d=UI_ICO[name], sh='icons.jpg', W=922, H=614; if(!d){ d=UI2[name]; sh='icons2.png'; } if(!d){ d=UI3[name]; sh='jeju.webp'; W=1152; H=864; } px=px||28; if(!d) return ''; const s=px/d[2];
+  return `<span class="ico2" style="width:${px}px;height:${px}px;background-image:url(img/${sh});background-size:${(W*s).toFixed(1)}px ${(H*s).toFixed(1)}px;background-position:-${((d[0]-d[2]/2)*s).toFixed(1)}px -${((d[1]-d[2]/2)*s).toFixed(1)}px;${d[3]?'border-radius:50%':'border-radius:8px'}"></span>`; }
+const UI3={}; for(let i=0;i<24;i++) UI3['j'+i]=[[111,297,483,669,855,1040][i%6],[192,396,582,748][Math.floor(i/6)],[134,130,104,106][Math.floor(i/6)]];
 const IMG_ICO=(name,cx,cy,w)=>{ const d=UI_ICO[name]||UI2[name], f=UI_ICO[name]?'icons.jpg':'icons2.png'; return `<svg x="${cx-w/2}" y="${cy-w/2}" width="${w}" height="${w}" viewBox="${d[0]-d[2]/2} ${d[1]-d[2]/2} ${d[2]} ${d[2]}"><image href="img/${f}" width="922" height="614"/></svg>`; };
 { const st=document.createElement('style'); st.textContent='.ico2{display:inline-block;vertical-align:middle;background-image:url(img/icons.jpg);background-repeat:no-repeat;flex:none}'; document.head.appendChild(st); }function hud(){
   const n=Object.keys(SAVE.ach).length;
@@ -394,6 +395,8 @@ function person(g,x,y,o){
     if(h.style==='beanie'){ g.beginPath(); g.arc(x,top+1,8,Math.PI,0); g.fill(); g.fillRect(x-8,top,16,3); g.fillStyle='#ddd'; g.fillRect(x-8,top+1,16,1.5); }
     else if(h.style==='santa'){ g.beginPath(); g.arc(x,top+1,8,Math.PI,0); g.fill(); g.fillStyle='#fff'; g.fillRect(x-8,top,16,3); g.beginPath(); g.arc(x+7,top-6,2.5,0,7); g.fill(); }
     else if(h.style==='beret'){ g.beginPath(); g.ellipse(x-1,top-3,9,4,-.15,0,7); g.fill(); }
+    else if(h.style==='cap'){ g.fillRect(x-7,top-6,14,6); g.fillRect(x-7,top-1,18,2); }
+    else if(h.style==='straw'){ g.beginPath(); g.ellipse(x,top-1,13,3,0,0,7); g.fill(); g.fillRect(x-6,top-7,12,6); g.fillStyle='#e08a2a'; g.fillRect(x-6,top-3,12,2); }
     else if(h.style==='fedora'){ g.beginPath(); g.ellipse(x,top-1,11,3,0,0,7); g.fill(); g.fillRect(x-6,top-8,12,7); g.fillStyle='#8a2a3a'; g.fillRect(x-6,top-3,12,2); }
   }
 }
@@ -686,6 +689,8 @@ function makeCharChibi(o){
     if(h.style==='beanie'){ const m1=new THREE.Mesh(new THREE.SphereGeometry(.37,18,12,0,Math.PI*2,0,Math.PI*.55),hm); m1.position.set(0,.04,0); head.add(m1); cyl(.37,.37,.1,mat(0xdddddd),0,.06,0,head,false,18); }
     else if(h.style==='santa'){ mesh(new THREE.ConeGeometry(.36,.7,16),hm,0,.5,-.05,head); cyl(.37,.37,.1,mat(0xffffff),0,.12,0,head,false,18); ball(.09,mat(0xffffff),0,.88,-.05,head,false); }
     else if(h.style==='beret'){ const bm=ball(.42,hm,-.04,.22,0,head); bm.scale.set(1,.35,1); }
+    else if(h.style==='cap'){ const m1=new THREE.Mesh(new THREE.SphereGeometry(.345,18,12,0,Math.PI*2,0,Math.PI*.5),hm); m1.position.set(0,.06,0); head.add(m1); cyl(.2,.22,.03,hm,0,.07,.33,head,false,16); }
+    else if(h.style==='straw'){ cyl(.56,.56,.03,hm,0,.2,0,head,false,24); cyl(.3,.33,.2,hm,0,.3,0,head,true,18); cyl(.335,.335,.05,mat(0xe08a2a),0,.25,0,head,false,18); }
     else if(h.style==='fedora'){ cyl(.58,.58,.05,hm,0,.22,0,head,false,24); cyl(.3,.32,.3,hm,0,.38,0,head,true,18); cyl(.32,.32,.07,mat(0x8a2a3a),0,.28,0,head,false,18); } }
   const g0=o.glass;
   if(g0){ const gm=mat(g0.c); [-.11,.11].forEach(x=>{ if(g0.dark) cyl(.1,.1,.02,gm,x,.04,.29,head,false,12).rotation.x=Math.PI/2; else { const tr=new THREE.Mesh(new THREE.TorusGeometry(.09,.015,6,14),gm); tr.position.set(x,.04,.29); head.add(tr); } }); bx(.1,.02,.02,gm,0,.05,.3,head,false); }
@@ -754,6 +759,8 @@ function pxChar(o,pose){
     if(h.style==='beanie'){ R(8,1,16,6,hc); R(8,7,16,2,'#e8e8e8'); R(9,2,5,1,pxShade(hc,1.3)); }
     else if(h.style==='santa'){ R(8,1,16,6,hc); R(7,7,18,2,'#fff'); R(21,0,5,3,hc); R(25,0,3,3,'#fff'); }
     else if(h.style==='beret'){ R(6,2,18,5,hc); R(8,1,14,1,hc); R(11,0,3,1,hD); }
+    else if(h.style==='cap'){ R(5,1,22,5,hc); R(5,5,26,2,hc); }
+    else if(h.style==='straw'){ R(1,6,30,2,hc); R(9,1,14,6,hc); R(9,5,14,1,'#e08a2a'); }
     else if(h.style==='fedora'){ R(3,6,26,2,hc); R(9,0,14,7,hc); R(9,5,14,1,'#8a2a3a'); } }
   // 외곽선
   const id=g.getImageData(0,0,cv.width,cv.height), d=id.data, w=cv.width, hh=cv.height, ol=[];
@@ -893,6 +900,8 @@ function makeCharReal(o){
     if(h.style==='beanie'){ const m1=new THREE.Mesh(new THREE.SphereGeometry(.37,18,12,0,Math.PI*2,0,Math.PI*.55),hm); m1.position.set(0,.04,0); head.add(m1); cyl(.37,.37,.1,sm(0xdddddd,.9),0,.06,0,head,false,18); }
     else if(h.style==='santa'){ mesh(new THREE.ConeGeometry(.36,.7,16),hm,0,.5,-.05,head); cyl(.37,.37,.1,sm(0xffffff,.9),0,.12,0,head,false,18); ball(.09,sm(0xffffff,.9),0,.88,-.05,head,false); }
     else if(h.style==='beret'){ const bm=ball(.42,hm,-.04,.22,0,head); bm.scale.set(1,.35,1); }
+    else if(h.style==='cap'){ const m1=new THREE.Mesh(new THREE.SphereGeometry(.345,18,12,0,Math.PI*2,0,Math.PI*.5),hm); m1.position.set(0,.06,0); head.add(m1); cyl(.2,.22,.03,hm,0,.07,.33,head,false,16); }
+    else if(h.style==='straw'){ cyl(.56,.56,.03,hm,0,.2,0,head,false,24); cyl(.3,.33,.2,hm,0,.3,0,head,true,18); cyl(.335,.335,.05,sm(0xe08a2a,.8),0,.25,0,head,false,18); }
     else if(h.style==='fedora'){ cyl(.58,.58,.05,hm,0,.22,0,head,false,24); cyl(.3,.32,.3,hm,0,.38,0,head,true,18); cyl(.32,.32,.07,sm(0x8a2a3a,.8),0,.28,0,head,false,18); } }
   const g0=o.glass;
   if(g0){ const gm=sm(g0.c,.3,{metalness:.5}); [-.11,.11].forEach(x=>{ if(g0.dark) cyl(.1,.1,.02,gm,x,.04,.29,head,false,12).rotation.x=Math.PI/2; else { const tr=new THREE.Mesh(new THREE.TorusGeometry(.09,.015,6,14),gm); tr.position.set(x,.04,.29); head.add(tr); } }); bx(.1,.02,.02,gm,0,.05,.3,head,false); }
@@ -1784,7 +1793,7 @@ const stockKeys=()=>Object.keys(ING).filter(k=>!INF[k]).concat(Object.keys(BI).f
 const ICO_UI={mushroom:'mush',kelp:'kelp',potato:'potato',herb:'herb',hallabong:'hallabong',gam:'gam',cheonggyul:'cheong',cactus:'cactusf',omegi:'omegi',coffee:'beans',kong:'kong',gingerbeer:'beer',soda:'water'};
 const ITEM_ICO={t0:'jacket',t1:'tee',t2:'sweater',t3:'sweater',t4:'tee',t5:'jacket',b0:'jeans',b1:'jeans',b2:'jeans',b3:'jeans',b4:'skirt',b5:'skirt',h1:'beanie',h2:'beanie',h3:'cap',h4:'cap',n1:'scarf',n2:'scarf'};
 const SPOT_ICO={sea:'kelp',orchard:'hallabong',beach:'r_coast',rape:'r_rape',tea:'r_tea',carrot:'carrot',forest:'r_hall'};
-const slotIco=(it,px)=>ITEM_ICO[it.id]?ui(ITEM_ICO[it.id],px):`<span style="font-size:${Math.round(px*.8)}px">${SLOT_ICON[it.slot]}</span>`;
+const slotIco=(it,px)=>it.ic!==undefined?ui('j'+it.ic,px):ITEM_ICO[it.id]?ui(ITEM_ICO[it.id],px):`<span style="font-size:${Math.round(px*.8)}px">${SLOT_ICON[it.slot]}</span>`;
 const spotIco=(s,px)=>SPOT_ICO[s.id]?ui(SPOT_ICO[s.id],px):s.emoji;
 const ICO_IDX={whisky:0,milk:1,gam:2,hallabong:3,cheonggyul:4,honey:5,cactus:6,soda:7,gingerbeer:8,bitters:9,tea:10,bread:11,ricotta:12,bun:13,cabbage:14,pork:15,egg:16,butter:17,carrot:18,peanut:19,ice:23,hot:24};
 function ico(k,px){ px=px||36; if(ICO_UI[k]) return ui(ICO_UI[k],px); const i=ICO_IDX[k]; if(i===undefined) return `<span class="ico" style="width:${px}px;height:${px}px;font-size:${Math.round(px*.7)}px;line-height:${px}px;text-align:center;background:#201a14">${itm(k)[1]}</span>`;
@@ -1826,7 +1835,7 @@ function inventory(){
     return `<button class="islot${INV.sel===r.id?' on':''}${r.n===0?' dim':''}" data-id="${r.id}">${ico(r.k,44)}<b>${r.n<0?'∞':r.n}</b></button>`; };
   const sr=rows.find(r=>r.id===INV.sel); let det='<div class="tx">가방에서 아이템을 눌러 보세요.</div>';
   if(sr&&sr.k){ const k=sr.k, u=usesOf(k); det=`${ico(k,48)}<div class="tx"><b>${itm(k)[0]}</b> · 보유 ${sr.n<0?'무제한':sr.n}<br>${IDESC[k]||''}<br><span style="opacity:.8">${u.length?'쓰임: '+u.slice(0,3).join(', ')+(u.length>3?' 외 '+(u.length-3)+'개':''):''}</span></div><div class="bt"><button id="dgo">🗺️ 구하러 가기</button>${SHOP.some(s=>s[0]===k)?'<button id="dsh">🛒 사기</button>':''}</div>`; }
-  else if(sr&&sr.it){ const i=sr.it, w=SAVE.worn[i.slot]===i.id; det=`<span class="ico" style="width:48px;height:48px;background:${i.c};display:flex;align-items:center;justify-content:center">${slotIco(i,40)}</span><div class="tx"><b>${i.name}</b> · ${SLOT_NAME[i.slot]}<br>${w?'지금 입고 있어요.':'눌러서 입어 볼 수 있어요.'}</div><div class="bt"><button id="deq">${w?'벗기':'입기'}</button></div>`; }
+  else if(sr&&sr.it){ const i=sr.it, w=SAVE.worn[i.slot]===i.id; det=`<span class="ico" style="width:48px;height:48px;background:${i.c};display:flex;align-items:center;justify-content:center">${slotIco(i,40)}</span><div class="tx"><b>${i.name}</b> · ${SLOT_NAME[i.slot]} <span style="color:${RARC[rarOf(i)]};font-size:11px">[${rarOf(i)}]</span><br>${descOf(i)}<br>${w?'지금 입고 있어요.':'눌러서 입어 볼 수 있어요.'}</div><div class="bt"><button id="deq">${w?'벗기':'입기'}</button></div>`; }
   const c=SAVE.char||{}, dn=SAVE.story?SAVE.story.done:0;
   openModal(`${xbtn()}<h2>${ui('bag',30)} 내 가방</h2><div class="invw"><div class="invl"><canvas class="pv" id="pv" width="160" height="180"></canvas><div class="nmr">Lv${dn+1} ${(c.name||'손님').replace(/[<>&]/g,'')}</div><div class="gold">💰 ${SAVE.coins}</div>
     <div class="eqs">${Object.keys(SLOT_NAME).map(s=>{ const it=itemById(SAVE.worn[s]); return `<button class="eq" data-s="${s}" title="${SLOT_NAME[s]}" style="${it?'background:'+it.c:''}">${it?slotIco(it,30):'<span style="opacity:.5">'+SLOT_ICON[s]+'</span>'}</button>`; }).join('')}</div></div>
@@ -1839,7 +1848,7 @@ function inventory(){
   document.querySelectorAll('.eq').forEach(b=>b.onclick=()=>{ INV.tab='gear'; INV.sel=null; inventory(); });
   const on=(id,fn)=>{ const e=$('#'+id); if(e) e.onclick=fn; };
   on('ish',market); on('imp',()=>worldMap()); on('ick',cocktailMenu); on('ibr',brunchMenu); on('iwd',wardrobe); on('isr',()=>{ INV.sort=!INV.sort; inventory(); });
-  on('dgo',()=>worldMap()); on('dsh',market); on('deq',()=>{ const i=sr.it; SAVE.worn[i.slot]=SAVE.worn[i.slot]===i.id?null:i.id; save(); inventory(); });
+  on('dgo',()=>worldMap()); on('dsh',market); on('deq',()=>{ const i=sr.it; SAVE.worn[i.slot]=SAVE.worn[i.slot]===i.id?null:i.id; save(); syncChar(); inventory(); });
 }
 function pantry(){ inventory(); }
 const spotList=()=>worldMap();
@@ -2283,7 +2292,30 @@ const ITEMS=[
  {id:'g1',slot:'face',name:'둥근 안경',price:40,c:'#d9b060'},
  {id:'g2',slot:'face',name:'선글라스',price:70,c:'#111111',dark:true},
  {id:'n1',slot:'neck',name:'빨간 목도리',price:50,c:'#c0282a'},
- {id:'n2',slot:'neck',name:'회색 머플러',price:50,c:'#8a8a92'}
+ {id:'n2',slot:'neck',name:'회색 머플러',price:50,c:'#8a8a92'},
+ {id:'j1',slot:'top',name:'감귤 니트',price:70,c:'#e8872a',rar:'일반',ic:0,desc:'감귤 자수가 놓인 포근한 오렌지 니트예요.'},
+ {id:'j2',slot:'top',name:'동백 카디건',price:90,c:'#b02a34',rar:'희귀',ic:1,desc:'동백꽃 자수가 곱게 핀 빨간 카디건이에요.'},
+ {id:'j3',slot:'top',name:'현무암 셔츠',price:60,c:'#4a4c50',rar:'일반',ic:2,desc:'제주 현무암처럼 거뭇한 무늬의 튼튼한 셔츠예요.'},
+ {id:'j4',slot:'top',name:'오름 바람막이',price:110,c:'#4a8a3a',rar:'희귀',ic:3,desc:'오름 꼭대기 바람에도 끄떡없는 초록 바람막이예요.'},
+ {id:'j5',slot:'top',name:'해녀 상의',price:140,c:'#1c1c20',rar:'희귀',ic:4,desc:'해녀의 잠수복에서 영감을 얻은 검은 상의예요.'},
+ {id:'j6',slot:'top',name:'제주 바다 셔츠',price:100,c:'#3f7ac0',rar:'일반',ic:5,desc:'파도 무늬가 시원한 여름 셔츠예요.'},
+ {id:'j7',slot:'bottom',name:'유채꽃 스커트',price:90,c:'#f0cc3a',skirt:true,rar:'희귀',ic:6,desc:'봄 유채꽃밭처럼 노란 플리츠 스커트예요.'},
+ {id:'j8',slot:'bottom',name:'곶자왈 카고팬츠',price:70,c:'#5f6a3a',rar:'일반',ic:7,desc:'숲길을 걷기 좋은 주머니 많은 카고팬츠예요.'},
+ {id:'j9',slot:'bottom',name:'해변 린넨팬츠',price:60,c:'#d8c8a4',rar:'일반',ic:8,desc:'바닷바람에 살랑이는 가벼운 린넨 바지예요.'},
+ {id:'j10',slot:'bottom',name:'해녀 잠수바지',price:120,c:'#1f1f24',rar:'희귀',ic:9,desc:'무릎 보호대가 달린 검은 잠수 바지예요.'},
+ {id:'j11',slot:'bottom',name:'감귤 농부 멜빵',price:100,c:'#4a72a8',rar:'일반',ic:10,desc:'주머니에 귤이 달린 청 멜빵바지예요.'},
+ {id:'j12',slot:'bottom',name:'돌담 슬랙스',price:80,c:'#3a3d44',rar:'일반',ic:11,desc:'제주 돌담처럼 단정한 회색 슬랙스예요.'},
+ {id:'j13',slot:'hat',name:'한라봉 비니',price:50,c:'#ee8a24',style:'beanie',rar:'일반',ic:12,desc:'꼭지가 달린 한라봉 모양 비니예요.'},
+ {id:'j14',slot:'hat',name:'돌하르방 캡',price:70,c:'#3a3a3e',style:'cap',rar:'일반',ic:13,desc:'돌하르방이 새겨진 볼캡이에요.'},
+ {id:'j15',slot:'hat',name:'감귤 밀짚모자',price:80,c:'#d8b25a',style:'straw',rar:'일반',ic:14,desc:'감귤밭 햇살을 막아 주는 밀짚모자예요.'},
+ {id:'j16',slot:'hat',name:'해녀 수모',price:90,c:'#1c1c20',style:'beanie',rar:'희귀',ic:15,desc:'꽃무늬 스카프가 달린 해녀 수모예요.'},
+ {id:'j17',slot:'hat',name:'동백 베레모',price:80,c:'#a02430',style:'beret',rar:'일반',ic:16,desc:'동백꽃 핀이 달린 붉은 베레모예요.'},
+ {id:'j18',slot:'hat',name:'오름 사파리햇',price:90,c:'#b8a67a',style:'straw',rar:'일반',ic:17,desc:'오름 탐험용 끈 달린 사파리햇이에요.'},
+ {id:'j19',slot:'face',name:'노을 틴트안경',price:70,c:'#e0803a',dark:true,rar:'일반',ic:18,desc:'제주 노을빛으로 물든 틴트 안경이에요.'},
+ {id:'j20',slot:'face',name:'해녀 물안경',price:110,c:'#2a7a8a',dark:true,rar:'희귀',ic:19,desc:'바닷속을 훤히 보여 주는 해녀 물안경이에요.'},
+ {id:'j21',slot:'neck',name:'쪽빛 머플러',price:60,c:'#2f5aa0',rar:'일반',ic:20,desc:'쪽빛으로 물들인 따뜻한 머플러예요.'},
+ {id:'j22',slot:'neck',name:'한라설원 스카프',price:80,c:'#dce8f2',rar:'희귀',ic:21,desc:'눈꽃 무늬가 놓인 한라산 설원 스카프예요.'},
+ {id:'j23',slot:'neck',name:'유채꽃 반다나',price:50,c:'#f0d040',rar:'일반',ic:22,desc:'유채꽃 무늬 노란 반다나예요.'}
 ];
 const itemById=id=>ITEMS.find(i=>i.id===id);
 function outfit(w,ch){
@@ -2321,7 +2353,7 @@ function wardrobe(){
     ${Object.keys(SLOT_NAME).map(s=>`<h3>${SLOT_NAME[s]}</h3><div class="chips">${(s==='top'||s==='bottom')?'':`<button class="chip${!SAVE.worn[s]?' on':''}" data-s="${s}" data-id="">없음</button>`}${ITEMS.filter(i=>i.slot===s&&SAVE.owned.includes(i.id)).map(i=>`<button class="chip${SAVE.worn[s]===i.id?' on':''}" data-s="${s}" data-id="${i.id}">${slotIco(i,20)} ${i.name}</button>`).join('')}</div>`).join('')}
     <button class="b alt" id="ap">외모 바꾸기 (성별·머리·피부)</button><button class="b alt" id="wsl">🧺 옷가게에서 팔기 · 더 사기</button>`);
   bindX(); previewChar($('#pv'));
-  document.querySelectorAll('#card .chip').forEach(e=>e.onclick=()=>{ SAVE.worn[e.dataset.s]=e.dataset.id||null; save(); wardrobe(); });
+  document.querySelectorAll('#card .chip').forEach(e=>e.onclick=()=>{ SAVE.worn[e.dataset.s]=e.dataset.id||null; save(); syncChar(); wardrobe(); });
   $('#ap').onclick=()=>creator(wardrobe,false); $('#wsl').onclick=()=>openShop('wardrobe');
 }
 /* ── 옷가게 방: 구매 → 내 옷장에 보관, 옷장에서 되팔기 ── */
@@ -2344,6 +2376,7 @@ const SH={tab:'buy',slot:'all',sel:null,del:false};
 #shoproom .empty{padding:14px;font-size:13px;color:#d8c8b0}
 @media (orientation:landscape) and (max-height:480px){ #shoproom .top{padding:4px 8px} #shoproom .ttl{font-size:13px} #shoproom .it{width:68px} #shoproom .it .sw{height:34px} #shoproom .det{font-size:12px;padding:6px 8px} }`; document.head.appendChild(st); }
 const sellPrice=it=>Math.floor(it.price*.5);
+const RARC={'일반':'#cfc6b8','희귀':'#6ab4ff','한정':'#ffb340'}, rarOf=i=>i.rar||'일반', descOf=i=>i.desc||(SLOT_NAME[i.slot]+' 아이템이에요.');
 function closeShop(){ const r=$('#shoproom'); if(r) r.remove(); SH.id=null; SH.sel=null; SH.slot='all'; modalOn=false; p.pose='stand'; hud(); }
 function openShop(id,sel){
   if(id==='wardrobe') SH.tab='sell'; else if(id!==SH.id&&!sel) SH.tab='buy'; SH.id=id; if(sel!==undefined&&sel!==null) SH.sel=sel; else if(!$('#shoproom')) SH.sel=null; SH.del=false;
@@ -2354,14 +2387,14 @@ function openShop(id,sel){
   if(SH.slot!=='all') items=items.filter(i=>i.slot===SH.slot);
   const it=ITEMS.find(i=>i.id===SH.sel)||null;
   const det=()=>{ if(!it) return `<b>${SH.tab==='buy'?'🛍 옷을 골라 보세요':'👚 내 옷장'}</b><br>${SH.tab==='buy'?'아래 선반에서 옷을 누르면 입어 볼 수 있어요.':'팔고 싶은 옷을 눌러 보세요. 산 가격의 절반을 받아요.'}`;
-    const nm=`<b>${slotIco(it,22)} ${it.name}</b> <span style="opacity:.7">· ${SLOT_NAME[it.slot]}</span><br>`;
+    const nm=`<b>${slotIco(it,22)} ${it.name}</b> <span style="opacity:.7">· ${SLOT_NAME[it.slot]}</span> <span style="color:${RARC[rarOf(it)]};font-size:11px">[${rarOf(it)}]</span><br><span style="font-size:11px;opacity:.85">${descOf(it)}</span><br>`;
     if(!owned(it)) return nm+`💰 ${it.price} 코인${SAVE.coins<it.price?' <span style="color:#ff9a8a">(코인 부족)</span>':''}<div class="bt"><button id="shby">구매하기</button></div>`;
     const base=it.price<=0;
     return nm+(worn(it)?'지금 입고 있어요.':'내 옷장에 있어요.')+`<div class="bt"><button class="alt" id="sheq">${worn(it)?'벗기':'입기'}</button>${base?'':`<button class="red" id="shsl">${SH.del?'정말 팔기?':'팔기 +'+sellPrice(it)}</button>`}</div>${base?'<div style="opacity:.7;font-size:11px;margin-top:4px">기본 옷은 팔 수 없어요.</div>':''}`; };
   r.innerHTML=`<div class="top"><div class="ttl">🧺 제주 옷가게</div><div class="tabs"><button data-t="buy" class="${SH.tab==='buy'?'on':''}">🛍 구매</button><button data-t="sell" class="${SH.tab==='sell'?'on':''}">👚 내 옷장 · 판매</button></div><div class="coin">💰 ${SAVE.coins}</div><button class="xb" id="shx">✕</button></div>
     <div class="mid"><canvas class="pv" id="shpv" width="160" height="180"></canvas><div class="det">${det()}</div></div>
     <div class="bot"><div class="sl">${[['all','전체'],...Object.entries(SLOT_NAME)].map(([k,l])=>`<button data-s="${k}" class="${SH.slot===k?'on':''}">${l}</button>`).join('')}</div>
-    <div class="row">${items.length?items.map(i=>`<button class="it${SH.sel===i.id?' on':''}" data-id="${i.id}"><div class="sw" style="background:${i.c}">${slotIco(i,36)}</div>${i.name}<br>${SH.tab==='buy'?(owned(i)?'':`<span class="pr">💰${i.price}</span>`):`<span class="pr">${i.price>0?'💰'+sellPrice(i):'기본'}</span>`}${owned(i)?`<span class="own">${worn(i)?'착용':'보유'}</span>`:''}</button>`).join(''):`<div class="empty">${SH.tab==='buy'?'이 분류의 옷이 없어요.':'옷장에 이 분류의 옷이 없어요. 옷가게에서 사서 모아 보세요!'}</div>`}</div></div>`;
+    <div class="row">${items.length?items.map(i=>`<button class="it${SH.sel===i.id?' on':''}" data-id="${i.id}"><div class="sw" style="background:${i.c}">${slotIco(i,36)}</div><span style="color:${RARC[rarOf(i)]}">●</span> ${i.name}<br>${SH.tab==='buy'?(owned(i)?'':`<span class="pr">💰${i.price}</span>`):`<span class="pr">${i.price>0?'💰'+sellPrice(i):'기본'}</span>`}${owned(i)?`<span class="own">${worn(i)?'착용':'보유'}</span>`:''}</button>`).join(''):`<div class="empty">${SH.tab==='buy'?'이 분류의 옷이 없어요.':'옷장에 이 분류의 옷이 없어요. 옷가게에서 사서 모아 보세요!'}</div>`}</div></div>`;
   previewChar($('#shpv'),it?{[it.slot]:it.id}:null);
   $('#shx').onclick=closeShop;
   r.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ SH.tab=b.dataset.t; SH.sel=null; openShop(id); });
@@ -2369,9 +2402,9 @@ function openShop(id,sel){
   r.querySelectorAll('.it').forEach(b=>b.onclick=()=>openShop(id,b.dataset.id));
   const by=$('#shby'); if(by) by.onclick=()=>{ if(SAVE.coins<it.price){ toast('코인이 부족해요. 미니게임으로 모아보세요!'); return; }
     SAVE.coins-=it.price; SAVE.owned.push(it.id); save(); hud(); chord([523,659,784],.8); toast(`${it.name} 구매! 내 옷장에 들어갔어요 👚`); openShop(id); };
-  const eq=$('#sheq'); if(eq) eq.onclick=()=>{ SAVE.worn[it.slot]=worn(it)?null:it.id; save(); toast(worn(it)?`${it.name}을(를) 벗었어요`:`${it.name}을(를) 입었어요`); openShop(id); };
+  const eq=$('#sheq'); if(eq) eq.onclick=()=>{ SAVE.worn[it.slot]=worn(it)?null:it.id; save(); syncChar(); toast(worn(it)?`${it.name}을(를) 벗었어요`:`${it.name}을(를) 입었어요`); openShop(id); };
   const sl=$('#shsl'); if(sl) sl.onclick=()=>{ if(!SH.del){ SH.del=true; sl.textContent='정말 팔기?'; return; }
-    const g=sellPrice(it); if(SAVE.worn[it.slot]===it.id) SAVE.worn[it.slot]=null; SAVE.owned=SAVE.owned.filter(x=>x!==it.id); SAVE.coins+=g; SH.sel=null; save(); hud(); chord([392,523],.5); toast(`${it.name}을(를) 팔았어요 💰+${g}`); openShop(id); };
+    const g=sellPrice(it); if(SAVE.worn[it.slot]===it.id) SAVE.worn[it.slot]=null; SAVE.owned=SAVE.owned.filter(x=>x!==it.id); SAVE.coins+=g; SH.sel=null; save(); syncChar(); hud(); chord([392,523],.5); toast(`${it.name}을(를) 팔았어요 💰+${g}`); openShop(id); };
 }/* =========================================================
    모바일 게임 스타일 화면 배치 (프로필 · 왼쪽 둥근 버튼 · 오른쪽 상단 · 임무 칸)
 ========================================================= */
