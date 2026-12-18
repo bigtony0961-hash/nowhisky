@@ -878,14 +878,14 @@ function makeCharReal(o){
   const hc=new THREE.Mesh(new THREE.SphereGeometry(.325,28,18,0,Math.PI*2,0,Math.PI*.36),hairM); hc.position.set(0,.02,-.02); hc.castShadow=true; head.add(hc);
   const hb=new THREE.Mesh(new THREE.SphereGeometry(.325,28,18,Math.PI/2+.8,Math.PI*2-1.6,0,Math.PI*.62),hairM); hb.position.set(0,.02,-.02); hb.castShadow=true; head.add(hb);
   if(o.faceTex||o.faceImg){ const F=o.faceTex||[0,0,0,0], cvf=document.createElement('canvas'); cvf.width=128; cvf.height=148; const gf=cvf.getContext('2d'), tex=new THREE.CanvasTexture(cvf);
-    const im=new Image(); im.onload=()=>{ gf.clearRect(0,0,128,148); if(o.faceImg) gf.drawImage(im,0,0,128,148); else gf.drawImage(im,F[0],F[1],F[2],F[3],0,0,128,148); gf.globalCompositeOperation='destination-in'; const rg=gf.createRadialGradient(64,74,28,64,74,62); rg.addColorStop(0,'rgba(0,0,0,1)'); rg.addColorStop(.7,'rgba(0,0,0,1)'); rg.addColorStop(1,'rgba(0,0,0,0)'); gf.fillStyle=rg; gf.fillRect(0,0,128,148); tex.needsUpdate=true; }; im.src=o.faceImg||'bartenders.jpg';
-    const fm=new THREE.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.4,transparent:true,roughness:.85});
-    const dc=new THREE.Mesh(new THREE.CylinderGeometry(.312,.312,.62,24,1,true,-.9,1.8),fm); dc.position.set(0,-.02,0); dc.scale.set(.94,1,1); head.add(dc); }
+    const im=new Image(); im.onload=()=>{ gf.clearRect(0,0,128,148); if(o.faceImg) gf.drawImage(im,0,0,128,148); else gf.drawImage(im,F[0],F[1],F[2],F[3],0,0,128,148); gf.globalCompositeOperation='destination-in'; gf.save(); gf.translate(64,70); gf.scale(1,1.12); const rg=gf.createRadialGradient(0,0,30,0,0,58); rg.addColorStop(0,'rgba(0,0,0,1)'); rg.addColorStop(.72,'rgba(0,0,0,1)'); rg.addColorStop(1,'rgba(0,0,0,0)'); gf.fillStyle=rg; gf.fillRect(-64,-80,128,160); gf.restore(); tex.anisotropy=4; tex.needsUpdate=true; }; im.src=o.faceImg||'bartenders.jpg';
+    const fm=new THREE.MeshStandardMaterial({map:tex,emissiveMap:tex,emissive:0xffffff,emissiveIntensity:.4,transparent:true,roughness:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    const dc=new THREE.Mesh(new THREE.CylinderGeometry(.312,.312,.62,24,1,true,-.9,1.8),fm); dc.position.set(0,-.02,0); dc.scale.set(.94,1,1); dc.renderOrder=2; head.add(dc); }
   const hs=o.hairStyle||(fem?'long':'wavy');
   if(hs==='wavy'){ const b=ball(.3,hairM,0,-.1,-.12,head); b.scale.set(1.05,1.1,.9); ball(.2,hairM,0,.27,-.02,head,false).scale.set(1.25,.7,1.1);
-    [-1,1].forEach(s=>{ cap(.07,.2,hairM,s*.3,-.05,.02,head); }); for(let k=-2;k<=2;k++){ const f=ball(.075,hairM,k*.1,.2-Math.abs(k)*.015,.265,head,false); f.scale.set(1,.8,.7); } }
-  else if(hs==='long'){ const lb=ball(.36,hairM,0,-.72,-.16,head); lb.scale.set(1.0,2.6,.62); [-1,1].forEach(s=>{ const lk=cap(.075,.9,hairM,s*.31,-.62,.04,head); lk.scale.set(1,1,.8); const fr=bx(.3,.07,.1,hairM,s*.12,.21,.25,head,false); fr.rotation.z=s*.4; }); }
-  else if(hs==='bun'){ bx(.62,.4,.2,hairM,0,-.05,-.2,head); ball(.17,hairM,0,-.12,-.36,head,false); bx(.58,.1,.1,hairM,0,.2,.25,head,false); [-1,1].forEach(s=>{ bx(.05,.4,.1,hairM,s*.28,-.12,.1,head,false); }); }
+    [-1,1].forEach(s=>{ cap(.07,.2,hairM,s*.3,-.05,.02,head); }); if(!o.faceImg) for(let k=-2;k<=2;k++){ const f=ball(.075,hairM,k*.1,.2-Math.abs(k)*.015,.265,head,false); f.scale.set(1,.8,.7); } }
+  else if(hs==='long'){ const lb=ball(.36,hairM,0,-.72,-.16,head); lb.scale.set(1.0,2.6,.62); [-1,1].forEach(s=>{ const lk=cap(.075,.9,hairM,s*.31,-.62,.04,head); lk.scale.set(1,1,.8); if(!o.faceImg){ const fr=bx(.3,.07,.1,hairM,s*.12,.21,.25,head,false); fr.rotation.z=s*.4; } }); }
+  else if(hs==='bun'){ bx(.62,.4,.2,hairM,0,-.05,-.2,head); ball(.17,hairM,0,-.12,-.36,head,false); if(!o.faceImg) bx(.58,.1,.1,hairM,0,.2,.25,head,false); [-1,1].forEach(s=>{ bx(.05,.4,.1,hairM,s*.28,-.12,.1,head,false); }); }
   else if(hs==='bob'){ bx(.72,.52,.22,hairM,0,-.2,-.17,head); [-1,1].forEach(s=>{ bx(.12,.5,.4,hairM,s*.33,-.14,0,head,false); }); bx(.6,.11,.1,hairM,0,.2,.26,head,false); }
   else { ball(.18,hairM,0,.26,0,head,false).scale.set(1.3,.6,1.2); bx(.5,.07,.1,hairM,0,.22,.25,head,false); [-1,1].forEach(s=>bx(.05,.25,.14,hairM,s*.29,-.02,.02,head,false)); }
   const h=o.hat;
@@ -926,19 +926,19 @@ function syncChar(){ const o=outfit(); const key=JSON.stringify({...o,hat:o.hat&
   if(key!==curKey){ if(pChar) scene.remove(pChar.group); pChar=makeChar(o); if(myName()){ const ns=nameSprite(myName(),'#46d27a'); ns.position.set(0,3.7,0); pChar.group.add(ns); } scene.add(pChar.group); curKey=key; } }
 /* 바텐더 3명 — 이름·말투는 마음대로 고쳐 쓰세요 (name, hello, fav) */
 const BT=[
-  {id:'bartA',name:'Jinsu',z:7.5,style:{gender:'m',body:'#d3c3a6',bottom:'#221d1a',apron:'#2b2521',splat:true,rings:true,boots:true,cuff:true,wide:1.3,faceImg:'tex/face_jinsu.png',aprImg:'tex/apron_jinsu.png',hair:'#16110f',hairStyle:'wavy',skin:'#e8bf98',sleeve:'rolled',open:true,bracelet:true,faceTex:[185,95,135,155],model:'jinsu'},
+  {id:'bartA',name:'Jinsu',z:7.5,style:{gender:'m',body:'#d6bf9f',bottom:'#3a3532',apron:'#33302d',splat:true,rings:true,boots:true,cuff:true,wide:1.3,faceImg:'tex/face2_jinsu.png',aprImg:'tex/apron_jinsu.png',hair:'#2a1f1a',hairStyle:'wavy',skin:'#ecc7a2',sleeve:'rolled',open:true,bracelet:true,faceTex:[185,95,135,155],model:'jinsu'},
    hello:'어서 오세요. 노위스키예요. 오늘은 어떤 분위기로 쉬다 가실래요?',fav:'한라봉 하이볼'},
-  {id:'bartB',name:'Dana',z:9.5,style:{gender:'f',body:'#f6f2ea',bottom:'#1b1b1f',apron:'#26211f',skirt:true,tights:'#2b2226',boots:true,faceImg:'tex/face_dana.png',skirtImg:'tex/skirt_dana.png',hair:'#17110f',hairStyle:'long',skin:'#f1d2b8',sleeve:'short',faceTex:[378,145,130,155],model:'dana'},
+  {id:'bartB',name:'Dana',z:9.5,style:{gender:'f',body:'#efeae0',bottom:'#3a3a3a',apron:'#3a3a3a',skirt:true,tights:'#4a403c',boots:true,faceImg:'tex/face2_dana.png',skirtImg:'tex/skirt_dana.png',hair:'#2e221c',hairStyle:'long',skin:'#f2d3b6',sleeve:'short',faceTex:[378,145,130,155],model:'dana'},
    hello:'안녕하세요, 오늘 트리 앞 사진은 찍으셨어요? 따뜻한 한 잔부터 드릴까요?',fav:'유채꿀 핫 토디'},
-  {id:'bartC',name:'Rebecca',z:11.5,style:{gender:'f',body:'#cdbda3',bottom:'#e4dac4',apron:'#9a6a2c',wide:1.4,cargo:true,bag:true,faceImg:'tex/face_rebecca.png',aprImg:'tex/apron_rebecca.png',hair:'#13100e',hairStyle:'bun',camera:true,skin:'#f0cdb0',sleeve:'short',faceTex:[622,148,130,150],model:'rebecca'},
+  {id:'bartC',name:'Rebecca',z:11.5,style:{gender:'f',body:'#d8c3a6',bottom:'#ece7de',apron:'#a0622a',wide:1.4,cargo:true,bag:true,faceImg:'tex/face2_rebecca.png',aprImg:'tex/apron_rebecca.png',hair:'#2a2019',hairStyle:'bun',camera:true,skin:'#f0cdb0',sleeve:'short',faceTex:[622,148,130,150],model:'rebecca'},
    hello:'어서 오세요! 제주 재료로 만든 칵테일도 있으니 편하게 물어봐 주세요.',fav:'오메기 뮬'}
 ];
 bx(1,.6,7.4,mat(0xe6c898),12.5,.3,9.5,scene,false);   // 바 안쪽 바닥을 살짝 높여 바텐더가 잘 보이게
-BT.forEach((b,i)=>{ b.ch=makeChar(b.style); b.ch.group.position.set(12.42,.6,b.z); b.ch.group.scale.setScalar(.9); b.ch.group.rotation.y=-Math.PI/2; b.fy=-Math.PI/2; scene.add(b.ch.group);
+BT.forEach((b,i)=>{ b.ch=makeChar(b.style); if(b.ch.parts&&b.ch.parts.head){ b.ch.parts.head.scale.setScalar(1.26); b.ch.parts.head.position.y+=.2; } b.ch.group.position.set(12.42,.6,b.z); b.ch.group.scale.setScalar(.9); b.ch.group.rotation.y=-Math.PI/2; b.fy=-Math.PI/2; scene.add(b.ch.group);
   const cvn=document.createElement('canvas'); cvn.width=256; cvn.height=80; const g=cvn.getContext('2d');
   g.fillStyle='rgba(20,14,10,.78)'; g.beginPath(); if(g.roundRect) g.roundRect(8,10,240,60,30); else g.rect(8,10,240,60); g.fill(); g.lineWidth=3; g.strokeStyle='#D4A853'; g.stroke();
   g.fillStyle='#F7EBD3'; g.font='bold 34px "Noto Sans KR",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(b.name,128,41);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cvn),transparent:true,depthTest:false})); sp.scale.set(1.6,.5,1); sp.position.set(0,3.75,0); sp.renderOrder=10; b.ch.group.add(sp); });
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cvn),transparent:true,depthTest:false})); sp.scale.set(1.6,.5,1); sp.position.set(0,4.35,0); sp.renderOrder=10; b.ch.group.add(sp); });
 /* ── Dana · Rebecca 는 가끔 가게 밖 테라스까지 산책해요 ── */
 const SPOTS_OUT=[ {pts:[[9.3,13.8],[9,9.5],[8.7,6.8]],face:Math.PI},{pts:[[9.3,13.8],[8.6,16.8]],face:null},{pts:[[9.3,13.8],[7.5,17.2],[4.6,17.2]],face:null},{pts:[[9.3,13.8],[9,9],[8.4,7.4],[5,7.2]],face:Math.PI} ]; let awayCnt=0;
 BT.forEach((b,i)=>{ b.wanT=i===1?18+Math.random()*10:i===2?45+Math.random()*15:1e9; b.wan=null; b.off=0; });
