@@ -8,8 +8,8 @@
 const W=720,H=900, cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setSize(W,H,false); R.setClearColor(0x000000,0); R.shadowMap.enabled=false;
 const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(24,W/H,.1,50);
-scene.add(new THREE.HemisphereLight(0xfff4e6,0xd9b896,.75));
-const key=new THREE.DirectionalLight(0xfff0dc,.85); key.position.set(2.6,4.5,4.2); scene.add(key);
+scene.add(new THREE.HemisphereLight(0xfff4e6,0xd9b896,.55));
+const key=new THREE.DirectionalLight(0xfff0dc,.7); key.position.set(2.6,4.5,4.2); scene.add(key);
 const fill=new THREE.DirectionalLight(0xbfd2ff,.25); fill.position.set(-3.5,2.2,2.5); scene.add(fill);
 const rim=new THREE.DirectionalLight(0xffe2b8,.6); rim.position.set(-1.5,3.5,-4); scene.add(rim);
 const ANG={front:0,left:90,right:-90,back:180,front_left45:45,front_right45:-45}; /* 캐릭터는 +z 를 보고, 캐릭터의 왼쪽은 +x */

@@ -62,15 +62,15 @@ function hairMat(c){ return M(c,{r:.38,m:.08,cc:.35}); }
 function buildHair(kind,col,P){ const r=rng(kind.length*101+7), g=new T.Group(), hm=hairMat(col), S=[], front=(o)=>S.push(strand(r,o));
   hairCaps(g,hm);
   if(kind==='wavy'){ // 진수: 중간 길이 웨이브
-    for(let i=0;i<120;i++){ const v=r()*6.283; if(Math.cos(v)>.55&&Math.abs(Math.sin(v))<.7) continue; front({u0:.2+r()*.9,v0:v,uEnd:1.7,len:.4+r()*.2+(Math.abs(Math.cos(v))<.5?.1:0),k:1.05+r()*.07,wave:.1,freq:1+r()*.4,curl:0,flare:.5,back:.1,r0:.022,r1:.006,coh:1.1}); }
+    for(let i=0;i<120;i++){ const v=r()*6.283; if(Math.cos(v)>.55&&Math.abs(Math.sin(v))<.7) continue; front({u0:.2+r()*.9,v0:v,uEnd:1.7,len:(1.7-(.2+0))*.225*.9+.04+r()*.16+(Math.abs(Math.cos(v))<.5?.06:0),k:1.05+r()*.07,wave:.1,freq:1+r()*.4,curl:0,flare:.5,back:.1,r0:.022,r1:.006,coh:1.1}); }
     for(let i=0;i<26;i++){ const side=i%2?1:-1, a=.1+r()*.55; S.push(tube(curvePts([hp(.15,side*(.1+r()*.4),1.06),hp(.6,side*(.15+r()*.3),1.1),[side*(.12+r()*.1),.1-r()*.03,.22],[side*(.16+r()*.1),-.02-r()*.05,.2+r()*.02]],12),.011,.003,5)); }
-    for(let i=0;i<34;i++){ const v=(r()-.5)*1.5, sd=v>0?1:-1, e=.06+r()*.07; S.push(tube(curvePts([hp(.3,v,1.06),hp(.7,v*.85,1.1),hp(.95,v*.7+sd*.25,1.12),[v*.18+sd*(.08+r()*.07),e,.2-Math.abs(v)*.03]],12),.016,.0045,5)); } }
+    for(let i=0;i<34;i++){ const v=(r()-.5)*1.5, sd=v>0?1:-1, e=.075+r()*.06; S.push(tube(curvePts([hp(.3,v,1.06),hp(.7,v*.85,1.1),hp(.95,v*.7+sd*.25,1.12),[v*.12+sd*(.02+r()*.05),e,.205-Math.abs(v)*.04]],12),.017,.0045,5)); } }
   else if(kind==='long'){ // 다나: 긴 생머리 + 가운데 가르마
     for(let i=0;i<150;i++){ const v=r()*6.283; if(Math.cos(v)>.35&&Math.abs(Math.sin(v))<.85) continue; front({u0:.15+r()*.9,v0:v,uEnd:1.7,len:.95+r()*.5,k:1.05+r()*.06,wave:.045,freq:1.2+r(),flare:.05,back:.16,n:22}); }
-    for(let i=0;i<34;i++){ const side=i%2?1:-1, j=(i>>1)/17; S.push(tube(curvePts([hp(.12,side*.04,1.07),hp(.55,side*(.18+j*.25),1.11),hp(1.0,side*(.7+j*.5),1.12),[side*.215,-.1,.12],[side*.225,-.45-r()*.2,.06],[side*.235,-.9-r()*.3,.0]],20),.0105,.0032,5)); } }
+    for(let i=0;i<52;i++){ const side=i%2?1:-1, j=(i>>1)/26; S.push(tube(curvePts([hp(.1,side*.03,1.075),hp(.5,side*(.1+j*.22),1.115),hp(.95,side*(.45+j*.5),1.13),[side*.215,-.06,.12],[side*.225,-.45-r()*.2,.06],[side*.235,-.9-r()*.3,.0]],20),.021,.0034,5)); } }
   else { // 레베카: 똑똑 올린 번 + 얼굴 옆 잔머리
     const bc=[0,.26,-.19];
-    for(let i=0;i<70;i++){ const v=r()*6.283; if(Math.cos(v)<-.9) continue; const u0=.7+r()*.55; S.push(tube(curvePts([hp(u0,v,1.045),hp(u0*.6,v*.8,1.09),hp(.35,v*.5,1.1),[bc[0]+(r()-.5)*.08,bc[1]+(r()-.5)*.05,bc[2]+(r()-.5)*.05]],12),.0095,.004,5)); }
+    for(let i=0;i<70;i++){ const v=r()*6.283; if(Math.cos(v)<-.9) continue; const u0=.5+r()*.45; S.push(tube(curvePts([hp(u0,v,1.045),hp(u0*.6,v*.8,1.09),hp(.35,v*.5,1.1),[bc[0]+(r()-.5)*.08,bc[1]+(r()-.5)*.05,bc[2]+(r()-.5)*.05]],12),.0095,.004,5)); }
     for(let k=0;k<9;k++){ const a=k/9*6.283, pts=[]; for(let i=0;i<=18;i++){ const t=i/18, aa=a+t*7.5, rr=.085-t*.045; pts.push(new T.Vector3(bc[0]+Math.cos(aa)*rr,bc[1]+Math.sin(aa)*rr*.85,bc[2]-t*.04+Math.sin(aa*2)*.01)); } S.push(tube(pts,.017,.012,6)); }
     for(let i=0;i<20;i++){ const side=i%2?1:-1, j=r(); S.push(tube(curvePts([hp(.3,side*(.1+j*.3),1.07),hp(.8,side*(.4+j*.4),1.11),[side*(.19+j*.02),.0,.14],[side*(.2),-.12-r()*.08,.14],[side*(.19),-.2-r()*.08,.12]],14),.0085,.002,5)); }
     for(let i=0;i<9;i++){ const x=(r()-.5)*.2; S.push(tube(curvePts([[x,-.1,-.2],[x*1.1,-.2-r()*.04,-.19],[x*1.2,-.28-r()*.06,-.17]],8),.007,.002,5)); } }
@@ -87,9 +87,8 @@ function buildFace(head,sp,skinM,hairCol){ const sid=[-1,1];
     const it=irisTex(sp.eye[0],sp.eye[1]); const iris=add(eg,new T.CircleGeometry(.043,32),new T.MeshStandardMaterial({map:it,roughness:.15,metalness:0,emissive:0x331a10,emissiveIntensity:.25}),0,-.004,.0255); iris.scale.set(1,1.16,1);
     const hl=new T.MeshBasicMaterial({color:0xffffff}); add(eg,new T.CircleGeometry(.0125,16),hl,-s*.012,.02,.0265); add(eg,new T.CircleGeometry(.006,12),hl,s*.014,-.018,.0265); add(eg,new T.CircleGeometry(.004,10),hl,s*.004,.034,.0266);
     const sh=add(eg,new T.CircleGeometry(.05,24),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18,depthWrite:false}),0,.03,.0257); sh.scale.set(1,.5,1); // 윗눈꺼풀 그림자
-    const arc=[]; for(let i=0;i<=14;i++){ const a=2.95-i/14*2.75; arc.push(new T.Vector3(Math.cos(a)*.058*s,Math.sin(a)*.068+.002,.0235+Math.sin(a)*.002)); }
-    arc.push(new T.Vector3(.072*s*-1*-1,.0,.0235)); add(eg,tube(arc,.0055,.0032,5),lash); const wing=[new T.Vector3(-.056*s,.01,.0235),new T.Vector3(-.07*s,.02,.0235),new T.Vector3(-.086*s,.034,.023)]; add(eg,tube(wing,.0035,.0012,4),lash);
-    const low=[]; for(let i=0;i<=8;i++){ const a=3.6+i/8*1.9; low.push(new T.Vector3(Math.cos(a)*.05*s,Math.sin(a)*.058,.0235)); } add(eg,tube(low,.0018,.0012,4),new T.MeshBasicMaterial({color:0x6a4034}));
+    const arc=[]; for(let i=0;i<=14;i++){ const tt=i/14, xo=-.058+.116*tt; arc.push(new T.Vector3(s*xo,.004+.066*Math.pow(Math.sin(Math.PI*tt),.75),.0236)); } add(eg,tube(arc,.0042,.0034,5),lash); add(eg,tube([new T.Vector3(s*.056,.012,.0236),new T.Vector3(s*.074,.02,.0236),new T.Vector3(s*.088,.036,.0232)],.0034,.0012,4),lash);
+    const low=[]; for(let i=0;i<=8;i++){ const tt=i/8; low.push(new T.Vector3(s*(-.045+.09*tt),-.052*Math.sin(Math.PI*tt)*.9-.004,.0235)); } add(eg,tube(low,.0018,.0012,4),new T.MeshBasicMaterial({color:0x6a4034}));
     const bw=sp.brow||1; add(head,tube(curvePts([[s*.05,.078,.2],[s*.095,.09*bw+(1-bw)*.08,.192],[s*.14,.072,.172]],8),.0042,.0022,5),browM);
     add(head,new T.CircleGeometry(.032,16),new T.MeshBasicMaterial({color:sp.blush||0xf09a8e,transparent:true,opacity:.28,depthWrite:false}),s*.118,-.088,.168).rotation.y=s*.55; // 볼 홍조
     ell(head,skinM,.016,.04,.02,s*.205,-.03,-.005); }); // 귀
@@ -123,7 +122,7 @@ const SPEC={
 
 function makeCharFigure(o){ const sp=SPEC[o.fig]||SPEC.jinsu, fem=!sp.male, root=new T.Group(), G=new T.Group(), P={fig:true}; root.add(G); const HP=1.45;
   G.scale.setScalar(sp.scale);
-  const skinM=M(sp.skin,{r:.55,emi:'#3a1608',ei:.18}), tx=fem?.92:1.08, dz=.8;
+  const skinM=M(sp.skin,{r:.6,emi:'#4a1c0c',ei:.06}), tx=fem?.92:1.08, dz=.8;
   const shirtM=fabric(sp.shirt,{seed:3,weave:true,rep:[3,3],wear:40});
   /* 다리 */
   const legMat=fem&&sp.tights?M(sp.tights,{r:.62}):(sp.pants?fabric(sp.pants,{seed:5,weave:true,rep:[2,3],wear:50}):skinM);
@@ -153,7 +152,7 @@ function makeCharFigure(o){ const sp=SPEC[o.fig]||SPEC.jinsu, fem=!sp.male, root
   /* 앞치마 / 원피스 / 벨트 등 의상 */
   const apM=(c,seed,extra)=>fabric(c,Object.assign({seed,weave:true,rep:[2,2],side:T.DoubleSide,wear:60},extra||{}));
   if(o.fig==='jinsu'){
-    const ap=apM(sp.apron,21,{splat:46,sc:'214,204,184'}); const bib=wrapG(.282,.285,.62,2.0,40,10); wrinkle(bib,.006,9,1); const b=add(G,bib,ap,0,2.17,0); b.scale.set(tx,1,dz*1.02);
+    const ap=apM(sp.apron,21,{splat:46,sc:'214,204,184'}); const bib=wrapG(.282,.285,.62,1.55,40,10); wrinkle(bib,.006,9,1); const b=add(G,bib,ap,0,2.17,0); b.scale.set(tx,1,dz*1.02);
     const sk=wrapG(.29,.34,.62,3.2,44,10); wrinkle(sk,.008,8,3); const s2=add(G,sk,ap,0,1.7,0); s2.scale.set(tx,1,dz*1.02);
     const pk=add(G,rbox(.3,.22,.025,.03,.008),ap,0,2.08,.225); [-1,1].forEach(s=>{ add(G,new T.CylinderGeometry(.012,.012,.014,10),M('#b09050',{m:.8,r:.3}),s*.12,2.16,.24).rotation.x=Math.PI/2; });
     [-1,1].forEach(s=>{ const st=add(G,rbox(.055,.5,.012,.01,.004),ap,s*.17*tx/1.2*1.12,2.37,.07); st.rotation.set(-.06,0,s*.11); const rg=add(G,new T.TorusGeometry(.036,.011,10,18),M('#c0a050',{m:.85,r:.28}),s*.15*1.1,2.2,.235); rg.rotation.y=Math.PI*.05; add(G,rbox(.05,.07,.012,.01,.004),M('#6a3d1e',{r:.55}),s*.15*1.1,2.27,.228); });
@@ -180,7 +179,7 @@ function makeCharFigure(o){ const sp=SPEC[o.fig]||SPEC.jinsu, fem=!sp.male, root
   }
   /* 팔 */
   const sleeve=o.fig==='jinsu'?'rolled':'short';
-  const arm=(sx)=>{ const a=new T.Group(); a.position.set(sx*(fem?.285:.345),2.4,0); G.add(a); ell(a,shirtM,.088,.088,.088,0,0,0);
+  const arm=(sx)=>{ const a=new T.Group(); a.position.set(sx*(fem?.285:.345),2.4,0); G.add(a); ell(a,shirtM,.076,.076,.076,0,0,0);
     const ug=new T.CylinderGeometry(.072,.058,.52,20,6); wrinkle(ug,.005,10,sx); add(a,ug,shirtM,0,-.27,0);
     const el=new T.Group(); el.position.set(0,-.54,0); el.rotation.x=-.2; a.add(el); ell(el,shirtM,.058,.058,.058,0,0,0);
     const bare=sleeve!=='long'; const fg=new T.CylinderGeometry(.052,.04,.46,18,4); add(el,fg,bare?skinM:shirtM,0,-.24,0);
