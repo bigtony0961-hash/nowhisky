@@ -1482,7 +1482,8 @@ const VNIMG={bartA:['tex/vn_jinsu.png',320/430],bartB:['tex/vn_dana.png',240/310
 .vni button{border:2px solid #33251a;background:#e89a2e;color:#2a1608;border-radius:6px;font:700 13px "Noto Sans KR",sans-serif;padding:0 14px;cursor:pointer}
 @media (max-height:430px){ .vnp{height:min(60vh,250px)} .vnb{padding:20px 20px 10px;min-height:78px} .vnm{font-size:14px;line-height:1.6;min-height:44px} .vno button{padding:6px 10px;font-size:12.5px} }`; document.head.appendChild(st); }
 /* ── 바텐더 MBTI (바꾸려면 여기만 고치세요) ── */
-const MBTI={bartA:'ISTJ',bartB:'ENFP',bartC:'INTP'};
+const MBTI={bartA:'ENTJ',bartB:'ENFP',bartC:'ENTP'};
+const T_PROB={bartA:.7,bartB:0,bartC:.6}; /* 답할 때 T(분석형)로 말할 확률. 나머지는 F(공감형) */
 const TALKR={text:'',drink:'',bad:false,crisis:false};
 const rpick=a=>a[Math.floor(Math.random()*a.length)];
 const BAD_RE=/시발|씨발|ㅅㅂ|ㅆㅂ|병신|ㅂㅅ|좆|존나|지랄|개새|새끼|꺼져|닥쳐|죽어라|뒤져|미친놈|미친년|느금|섹스|성관계|야동|자위|가슴 ?만|벗어|야한|섹시|꼴려|포르노/;
@@ -1503,7 +1504,7 @@ const OPEN={EF:['어머, {n}님~ ','그랬군요! '],IF:['...그랬군요. ','�
 const TOPIC_DRINK={tired:'유채꿀 핫 토디',work:'로즈마리 하이볼',love:'백년초 사워',lonely:'제주 갓파더',anxious:'녹차 허니 토닉 (무알콜)',sad:'감귤 핫 토디',angry:'청귤 진저 하이볼',happy:'한라봉 하이볼',other:'오메기 토닉'};
 const TAIL={bartA:['...얼음 녹으니까 천천히 말해요.','필요하면 더 말해요.'],bartB:['저 완전 응원해요! 짝짝짝! 😆','오늘도 와줘서 진짜 고마워요~!'],bartC:['저는 평온해요. 표정만 빼고요.','조언은 짧게, 안주는 길게가 제 철학이에요.']};
 function chatReply(b,text,forced){
-  text=(text||'').trim(); const m=MBTI[b.id]||'ISFJ', E=m[0]==='E', F=m[2]==='F', J=m[3]==='J';
+  text=(text||'').trim(); const m=MBTI[b.id]||'ISFJ', E=m[0]==='E', J=m[3]==='J', tp=T_PROB[b.id]!==undefined?T_PROB[b.id]:(m[2]==='T'?1:0), F=Math.random()>=tp;
   if(BAD_RE.test(text)){ return {text:BAD_REPLY[b.id],drink:'',bad:true}; }
   if(CRISIS_RE.test(text)){ return {text:'지금 많이 힘든 것 같아서 걱정돼요. 혼자 버티지 말고 가까운 사람이나 전문 상담에 꼭 이야기해 주세요. 자살예방상담전화 109는 24시간 받아요. 저도 여기 있을게요.',drink:'',crisis:true}; }
   let topic=forced; if(!topic){ topic='other'; for(const [k,re] of TOPIC_RE) if(re.test(text)){ topic=k; break; } }
