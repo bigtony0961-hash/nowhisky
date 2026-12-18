@@ -1696,7 +1696,11 @@ function tnMigrate(){ if(SAVE.tnotes) return; SAVE.tnotes=[];
 .tnpg{min-height:100%;background:radial-gradient(120% 90% at 50% 40%,#f3e4c4,#e6cfa4);border-radius:14px;padding:12px 14px;color:#33241a;font-family:"Noto Serif KR",serif;box-shadow:inset 0 0 22px rgba(120,80,30,.3)}
 .tnft{position:relative;flex:none;line-height:0;aspect-ratio:700/78;max-height:12vh;width:100%;overflow:hidden;border-radius:0 0 26px 26px;margin-top:-1px} .tnft img{width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block}
 .tnbtn{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:3;padding:7px 34px;border-radius:999px;border:2px solid #e2b765;background:linear-gradient(#4b2e1b,#2c1a0e);color:#ffe2ac;font:700 15px "Noto Serif KR",serif;letter-spacing:.08em;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.3);white-space:nowrap}
-.tnbtn:active{transform:translateX(-50%) scale(.96)} .tnbtn.del{left:auto;right:3%;transform:none;bottom:12%;padding:5px 14px;font-size:12px;background:#3a1a14;border-color:#c88}
+.tnbtns{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:3;display:flex;gap:12px;align-items:center;white-space:nowrap}
+.tnbtns .tnbtn{position:static;transform:none;left:auto;bottom:auto} .tnbtn:active{filter:brightness(1.2)} .tnbtn.del{padding:7px 22px;background:linear-gradient(#5a2a20,#341510);border-color:#d49a8a;color:#ffd0c4}
+.tnrw>div:first-child img{height:32px;width:auto;max-width:56px;object-fit:contain;mix-blend-mode:multiply;margin-bottom:2px}
+.tnname{font:700 24px "Noto Serif KR",serif;color:#2a1a0e;padding:2px 2px 4px;border-bottom:2px solid #8a6a3a;word-break:keep-all} .tnst.ro{cursor:default}
+.tnmemo{margin-top:7px;border:1.5px solid #cdb283;border-radius:12px;background:rgba(255,250,235,.55);padding:9px 12px;font:500 14px "Noto Serif KR",serif;color:#33241a;min-height:40px;white-space:pre-wrap} .tnnone{color:#a89270;font-size:12px}
 .tncats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin} .tncats button{flex:none;border-radius:999px;padding:5px 12px;font:600 12.5px "Noto Sans KR",sans-serif;background:#fff8e8;color:#5a4028;border:1.5px solid #c8a76a;cursor:pointer;white-space:nowrap} .tncats button b{color:#b8701a;margin-left:5px} .tncats button.on{background:linear-gradient(#e9a640,#c07a1c);color:#fff;border-color:#8a5410} .tncats button.on b{color:#fff}
 .tngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;padding:6px 2px 4px}
 .tnc{background:#fff;border:0;border-radius:3px;padding:6px 6px 8px;box-shadow:0 3px 10px rgba(60,35,10,.4);cursor:pointer;text-align:center;font-family:inherit;color:#33241a;transition:transform .12s} .tnc:nth-child(odd){transform:rotate(-1.6deg)} .tnc:nth-child(even){transform:rotate(1.4deg)} .tnc:hover{transform:rotate(0) scale(1.04)}
@@ -1713,7 +1717,7 @@ function tnMigrate(){ if(SAVE.tnotes) return; SAVE.tnotes=[];
 .tnrw .chips{flex:1;display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;align-content:center;margin:0} .tnpg .chip{background:#fffaf0;color:#4a3320;border:1.3px solid #c9ae7a;border-radius:999px;font:600 12px "Noto Sans KR",sans-serif;padding:4px 9px;cursor:pointer} .tnpg .chip.on{background:#c9892b;color:#fff;border-color:#7a4a0c;box-shadow:0 2px 5px rgba(90,50,0,.35)}
 #tnm{width:100%;box-sizing:border-box;margin-top:7px;min-height:56px;resize:none;border:1.5px solid #cdb283;border-radius:12px;background:rgba(255,250,235,.55);padding:8px 10px;font:500 14px "Noto Serif KR",serif;color:#33241a;outline:none} #tnm::placeholder{color:#b09a74}
 .tnerr{color:#b83a2a;font-size:12px;min-height:14px} .tnempty{text-align:center;color:#8a6a3a;padding:18px;font-size:13px}
-@media (max-width:640px),(max-height:440px){ .tnpgw{gap:10px} .tnpl{width:30%} #tnn{font-size:20px} .tnst{font-size:23px} .tnrw>div:first-child{width:56px;font-size:10.5px} .tnrw>div:first-child span{font-size:17px} .tnpg .chip{font-size:11px;padding:3px 7px} #tnm{min-height:40px;font-size:13px;margin-top:5px} .tnrw{margin-top:5px} .tnbtn{font-size:13px;padding:5px 26px} }`; document.head.appendChild(st); }
+@media (max-width:640px),(max-height:440px){ .tnpgw{gap:10px} .tnpl{width:30%} #tnn{font-size:20px} .tnst{font-size:23px} .tnrw>div:first-child{width:56px;font-size:10.5px} .tnrw>div:first-child img{height:24px}.tnpg .chip{font-size:11px;padding:3px 7px} #tnm{min-height:40px;font-size:13px;margin-top:5px} .tnrw{margin-top:5px} .tnbtn{font-size:13px;padding:5px 26px} }`; document.head.appendChild(st); }
 const TN_PH=(d)=>d&&d.photo?d.photo:'img/tn_photo.webp';
 function tnFrame(inner,btnHtml){ return `<div class="tnf"><div class="tnhd"><img src="img/tn_head.webp" alt=""><button class="tnx" id="cx" aria-label="닫기"></button></div><div class="tnbd"><div class="tnpg">${inner}</div></div><div class="tnft"><img src="img/tn_foot.webp" alt="">${btnHtml||''}</div></div>`; }
 function tasteBook(cat,sel){
@@ -1729,18 +1733,25 @@ function tasteBook(cat,sel){
   $('#tnadd').onclick=()=>{ TN.pre=null; tasteBook(undefined,'new'); };
 }
 function tnResize(file,cb){ const rd=new FileReader(); rd.onload=()=>{ const im=new Image(); im.onload=()=>{ const m=520, k=Math.min(1,m/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',.72)); }; im.onerror=()=>toast('사진을 읽지 못했어요'); im.src=rd.result; }; rd.readAsDataURL(file); }
-function tnPage(){
-  const old=SAVE.tnotes.find(n=>n.id===TN.sel), t=new Date(), iso=new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function tnPage(edit){
+  const old=SAVE.tnotes.find(n=>n.id===TN.sel), view=!!old&&!edit, t=new Date(), iso=new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,10);
   const d=old?JSON.parse(JSON.stringify(old)):{id:null,cat:TN.cat,name:(TN.pre&&TN.pre.name)||'',abv:'',date:iso,stars:3,color:'',aroma:[],taste:[],finish:'',memo:'',photo:''};
   const cn=(TN_CATS.find(c=>c[0]===d.cat)||[0,'기타'])[1];
-  const row=(key,arr)=>`<div class="chips" data-key="${key}">${arr.map(([v,x])=>`<button class="chip" data-v="${v}">${x} ${v}</button>`).join('')}</div>`;
-  openModal(tnFrame(`<div class="tnpgw"><div class="tnpl"><button class="tnpol" id="tnph" title="눌러서 사진 넣기"><i class="ph" id="tnphi" style="background-image:url('${TN_PH(d)}')"></i><small>📷 눌러서 내 사진 넣기</small></button><input type="file" id="tnfile" accept="image/*" style="display:none">
-      <div class="tnmeta">📅 <input type="date" id="tnd" value="${d.date}"><br>📍 노위스키, 제주</div></div>
-    <div class="tnpr"><input type="text" id="tnn" maxlength="30" autocomplete="off" placeholder="${({islay:'라가불린 16',speyside:'글렌피딕 12',highland:'달모어 12',scotch:'조니워커 블랙',bourbon:'메이커스 마크',rye:'리튼하우스 라이',irish:'제임슨',japan:'야마자키 12'})[d.cat]||'위스키 이름'}" value="${esc(d.name)}"><div class="tnsub">${cn} 위스키</div><div class="tnst" id="tns"></div>
-      <div class="tnrw"><div><span>👃</span>향 Aroma</div>${row('aroma',TN_AROMA)}</div><div class="tnrw"><div><span>👄</span>맛 Palate</div>${row('taste',TN_TASTE)}</div><div class="tnrw"><div><span>🥃</span>여운 Finish</div>${row('finish',TN_FIN)}</div>
-      <textarea id="tnm" maxlength="120" rows="2" placeholder="✏️ 한 줄 노트 · 예: 부드럽고 달콤한 위스키, 제주 바에서 마시니 더 특별하다">${esc(d.memo)}</textarea><div class="tnerr" id="tne"></div></div></div>`,
-    `<button class="tnbtn" id="tnsv">💾 ${old?'수정 저장':'저장'}</button>${old?'<button class="tnbtn del" id="tndl">삭제</button>':''}`));
+  const row=(key,arr)=>{ const cur=key==='finish'?(d.finish?[d.finish]:[]):d[key];
+    if(view){ const sel=arr.filter(([v])=>cur.includes(v)); return `<div class="chips">${sel.length?sel.map(([v,x])=>`<span class="chip on">${x} ${v}</span>`).join(''):'<span class="tnnone">—</span>'}</div>`; }
+    return `<div class="chips" data-key="${key}">${arr.map(([v,x])=>`<button class="chip" data-v="${v}">${x} ${v}</button>`).join('')}</div>`; };
+  const ph=view?`<div class="tnpol"><i class="ph" style="background-image:url('${TN_PH(d)}')"></i></div>`:`<button class="tnpol" id="tnph" title="눌러서 사진 넣기"><i class="ph" id="tnphi" style="background-image:url('${TN_PH(d)}')"></i><small>📷 눌러서 내 사진 넣기</small></button><input type="file" id="tnfile" accept="image/*" style="display:none">`;
+  const stars=[1,2,3,4,5].map(i=>`<span data-s="${i}">${i<=d.stars?'★':'☆'}</span>`).join('');
+  const lab=(img,ko,en)=>`<div><img src="img/tn_${img}.png" alt="">${ko} ${en}</div>`;
+  openModal(tnFrame(`<div class="tnpgw"><div class="tnpl">${ph}
+      <div class="tnmeta">${view?`📅 ${d.date.replace(/-/g,'.')}`:`📅 <input type="date" id="tnd" value="${d.date}">`}<br>📍 노위스키, 제주</div></div>
+    <div class="tnpr">${view?`<div class="tnname">${esc(d.name)}</div>`:`<input type="text" id="tnn" maxlength="30" autocomplete="off" placeholder="${({islay:'라가불린 16',speyside:'글렌피딕 12',highland:'달모어 12',scotch:'조니워커 블랙',bourbon:'메이커스 마크',rye:'리튼하우스 라이',irish:'제임슨',japan:'야마자키 12'})[d.cat]||'위스키 이름'}" value="${esc(d.name)}">`}<div class="tnsub">${cn} 위스키</div><div class="tnst${view?' ro':''}" id="tns">${stars}</div>
+      <div class="tnrw">${lab('nose','향','Aroma')}${row('aroma',TN_AROMA)}</div><div class="tnrw">${lab('lips','맛','Palate')}${row('taste',TN_TASTE)}</div><div class="tnrw">${lab('glass','여운','Finish')}${row('finish',TN_FIN)}</div>
+      ${view?`<div class="tnmemo">${d.memo?'✏️ '+esc(d.memo):'<span class="tnnone">한 줄 노트가 없어요</span>'}</div>`:`<textarea id="tnm" maxlength="120" rows="2" placeholder="✏️ 한 줄 노트 · 예: 부드럽고 달콤한 위스키, 제주 바에서 마시니 더 특별하다">${esc(d.memo)}</textarea>`}<div class="tnerr" id="tne"></div></div></div>`,
+    `<div class="tnbtns">${view?'<button class="tnbtn" id="tned">✏️ 수정</button>':'<button class="tnbtn" id="tnsv">💾 저장</button>'}${old?'<button class="tnbtn del" id="tndl">삭제</button>':''}</div>`));
   $('#modal').classList.add('inv','tnm'); const x=$('#cx'); x.onclick=()=>{ TN.sel=null; tasteBook(); };
+  const dl=$('#tndl'); if(dl) dl.onclick=()=>{ if(!TN.del){ TN.del=true; dl.textContent='정말 삭제?'; return; } SAVE.tnotes=SAVE.tnotes.filter(n=>n.id!==d.id); save(); toast('노트를 삭제했어요'); TN.del=false; TN.sel=null; tasteBook(TN.cat,null); };
+  if(view){ $('#tned').onclick=()=>{ TN.del=false; tnPage(true); }; return; }
   const paint=()=>{ $('#tns').innerHTML=[1,2,3,4,5].map(i=>`<span data-s="${i}">${i<=d.stars?'★':'☆'}</span>`).join('');
     document.querySelectorAll('#tns [data-s]').forEach(e=>e.onclick=()=>{ d.stars=+e.dataset.s; paint(); });
     document.querySelectorAll('#card .chips').forEach(c=>{ const k=c.dataset.key; c.querySelectorAll('.chip').forEach(b=>{ const v=b.dataset.v, on=Array.isArray(d[k])?d[k].includes(v):d[k]===v; b.classList.toggle('on',on); }); }); };
@@ -1753,8 +1764,7 @@ function tnPage(){
   $('#tnsv').onclick=()=>{ const nm=$('#tnn').value.trim(); if(!nm){ $('#tne').textContent='위스키 이름을 입력해 주세요'; $('#tnn').focus(); return; }
     d.name=nm.slice(0,30); d.date=$('#tnd').value||iso; d.memo=$('#tnm').value.trim().slice(0,120);
     if(!d.id){ d.id=Date.now().toString(36); SAVE.tnotes.push(d); SAVE.coins+=5; toast('📝 노트 저장 · 💰+5'); } else { SAVE.tnotes[SAVE.tnotes.findIndex(n=>n.id===d.id)]=d; toast('📝 노트를 고쳤어요'); }
-    try{ save(); }catch(e){ toast('저장 공간이 가득 찼어요. 사진을 줄여 보세요'); } hud(); ach('tasting'); TN.cat=d.cat; TN.sel=null; tasteBook(d.cat,null); };
-  const dl=$('#tndl'); if(dl) dl.onclick=()=>{ if(!TN.del){ TN.del=true; dl.textContent='정말 삭제?'; return; } SAVE.tnotes=SAVE.tnotes.filter(n=>n.id!==d.id); save(); toast('노트를 삭제했어요'); TN.sel=null; tasteBook(TN.cat,null); };
+    try{ save(); }catch(e){ toast('저장 공간이 가득 찼어요. 사진을 줄여 보세요'); } hud(); ach('tasting'); TN.cat=d.cat; TN.sel=d.id; TN.del=false; tnPage(false); };
 }
 function noteList(){
   const ks=Object.keys(SAVE.notes);
