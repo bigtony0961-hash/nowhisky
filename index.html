@@ -1180,7 +1180,8 @@ $('#fs').onclick=()=>{ const de=document.documentElement; const r=de.requestFull
 const keys={};
 const KCODE={ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright',KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d'};
 const kname=e=>KCODE[e.code]||e.key.toLowerCase();
-addEventListener('keydown',e=>{ if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return; const k=kname(e); keys[k]=1; if(k.startsWith('arrow')&&started&&!modalOn) e.preventDefault(); },true);
+let _kt=0; addEventListener('keydown',e=>{ if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return; const k=kname(e); keys[k]=1; if(k.startsWith('arrow')&&started&&!modalOn) e.preventDefault();
+  if(('arrowup arrowdown arrowleft arrowright w a s d'.split(' ').includes(k))&&(!started||modalOn)&&performance.now()-_kt>2500){ _kt=performance.now(); toast(!started?'지도에서 노위스키로 입장하기를 누르면 방향키로 움직일 수 있어요':'열린 창을 X 버튼으로 닫으면 방향키로 움직일 수 있어요'); } },true);
 addEventListener('keyup',e=>{ keys[kname(e)]=0; keys[e.key.toLowerCase()]=0; },true);
 addEventListener('blur',()=>{ for(const k in keys) keys[k]=0; });
 addEventListener('pagehide',()=>{ try{ save(); }catch(e){} });
@@ -1190,6 +1191,7 @@ function free(x,y){ for(const [dx,dy] of [[-7,-4],[7,-4],[-7,8],[7,8]]){ const t
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(modalOn&&!document.querySelector('#modal.on')&&!document.querySelector('#shoproom')) modalOn=false; /* 창이 없는데 잠금만 남은 경우 자동 해제 */
   if(started&&!modalOn) update(dt);
   gtaTick(dt); render3D(now,dt); requestAnimationFrame(frame);
 }
