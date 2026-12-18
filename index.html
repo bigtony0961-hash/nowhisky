@@ -1462,24 +1462,24 @@ const VNIMG={bartA:['tex/vn3_jinsu.png',356/450],bartB:['tex/vn3_dana.png',274/3
 { const st=document.createElement('style'); st.textContent=`
 #modal.vn{align-items:flex-end;justify-content:center;background:linear-gradient(rgba(8,5,3,0) 30%,rgba(8,5,3,.6));padding:0}
 #modal.vn .card{position:relative;max-width:min(98vw,900px);width:100%;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important;max-height:none!important}
-.vnp{position:absolute;left:0;bottom:calc(100% - 30px);height:min(86vh,620px);width:auto;max-width:44vw;object-fit:contain;object-position:left bottom;pointer-events:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.7));transform-origin:50% 100%;animation:vnbr 3.4s ease-in-out infinite;z-index:1}
+.vnp{position:absolute;left:0;bottom:-10px;height:min(98vh,860px);width:auto;max-width:46vw;object-fit:contain;object-position:left bottom;pointer-events:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.7));transform-origin:50% 100%;animation:vnbr 3.4s ease-in-out infinite;z-index:4}
 .vnp.talk{animation:vnta .32s ease-in-out infinite alternate}
 @keyframes vnbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.014)}}
 @keyframes vnta{from{transform:translateY(0)}to{transform:translateY(-4px)}}
-.vnb{position:relative;z-index:2;margin:0 10px 10px;padding:24px 30px 14px;min-height:92px;background:linear-gradient(160deg,rgba(255,250,238,.97),rgba(240,228,202,.97));color:#2e2318;border:1.5px solid rgba(255,236,196,.9);border-radius:26px;box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 4px rgba(36,26,20,.55),inset 0 1px 0 #fff,inset 0 -10px 24px rgba(186,150,92,.18);font-family:"Noto Serif KR","Nanum Myeongjo",serif;cursor:pointer;backdrop-filter:blur(6px)}
-.vnn{position:absolute;left:34px;top:-17px;background:linear-gradient(#3a2b20,#241a14);color:#ffe2ac;border:1.5px solid #d8b377;padding:4px 24px;border-radius:999px;font:700 17px "Noto Serif KR",serif;letter-spacing:.14em;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.vnb{--pw:calc(var(--r,.8)*min(98vh,860px)*1.03);position:relative;z-index:2;margin:0 10px 10px;padding:24px 30px 14px;min-height:92px;background:linear-gradient(160deg,rgba(255,250,238,.97),rgba(240,228,202,.97));color:#2e2318;border:1.5px solid rgba(255,236,196,.9);border-radius:26px;box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 4px rgba(36,26,20,.55),inset 0 1px 0 #fff,inset 0 -10px 24px rgba(186,150,92,.18);font-family:"Noto Serif KR","Nanum Myeongjo",serif;cursor:pointer;backdrop-filter:blur(6px)}
+.vnn{position:absolute;left:min(calc(var(--pw) + 8px),46vw);top:-17px;background:linear-gradient(#3a2b20,#241a14);color:#ffe2ac;border:1.5px solid #d8b377;padding:4px 24px;border-radius:999px;font:700 17px "Noto Serif KR",serif;letter-spacing:.14em;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .vnn small{font:600 10px "Noto Sans KR",sans-serif;opacity:.75;margin-left:8px;letter-spacing:.08em;padding:1px 7px;border:1px solid rgba(255,226,172,.5);border-radius:999px}
-.vnm{font-size:19px;line-height:1.7;min-height:66px;padding-left:min(34%,270px)}
+.vnm{font-size:19px;line-height:1.7;min-height:66px;padding-left:min(var(--pw),46vw)}
 .vnd{position:absolute;right:22px;bottom:10px;color:#b08a4a;animation:rpgb .7s steps(2) infinite}
 .vnx{position:absolute;right:20px;top:-13px;z-index:3;background:rgba(36,26,20,.92);color:#e5d3ad;border:1.5px solid #d8b377;border-radius:999px;font:600 11px "Noto Sans KR",sans-serif;padding:3px 12px;cursor:pointer}
 .vno{position:absolute;right:14px;bottom:calc(100% + 10px);z-index:3;display:grid;gap:7px;max-width:min(58%,460px);max-height:56vh;overflow:auto;padding:2px}
 .vno.two{grid-template-columns:1fr 1fr;max-width:min(76%,640px)}
 .vno button{background:linear-gradient(160deg,rgba(54,40,30,.94),rgba(28,20,15,.94));color:#f8ebcd;border:1.5px solid rgba(216,179,119,.85);border-radius:999px;padding:9px 18px;font:600 16px "Noto Sans KR",sans-serif;text-align:left;cursor:pointer;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.45);backdrop-filter:blur(4px);transition:transform .12s,background .12s}
 .vno button:hover,.vno button:active{background:linear-gradient(160deg,#8a5e30,#5a3c20);border-color:#ffe2ac;transform:translateX(-3px)}
-.vni{display:flex;gap:8px;margin-top:8px;padding-left:min(30%,230px)}
+.vni{display:flex;gap:8px;margin-top:8px;padding-left:min(var(--pw),46vw)}
 .vni input{flex:1;min-width:0;border:1.5px solid #c8a36a;border-radius:999px;background:#fffaf0;color:#2e2318;padding:9px 16px;font:500 16px "Noto Sans KR",sans-serif;outline:none}
 .vni input:focus{border-color:#e89a2e;box-shadow:0 0 0 3px rgba(232,154,46,.25)}
-.vni button{border:0;background:linear-gradient(#f0a63a,#d9821c);color:#2a1608;border-radius:999px;font:700 13px "Noto Sans KR",sans-serif;padding:0 18px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.3)}@media (max-height:430px){ .vnp{height:min(80vh,340px)} .vnb{padding:20px 22px 10px;min-height:78px;border-radius:22px} .vnm{font-size:16.5px;line-height:1.55;min-height:52px} .vno button{padding:7px 14px;font-size:14.5px} }`; document.head.appendChild(st); }
+.vni button{border:0;background:linear-gradient(#f0a63a,#d9821c);color:#2a1608;border-radius:999px;font:700 13px "Noto Sans KR",sans-serif;padding:0 18px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.3)}@media (max-height:430px){ .vnp{height:min(98vh,420px)} .vnb{padding:20px 22px 10px;min-height:78px;border-radius:22px} .vnm{font-size:16.5px;line-height:1.55;min-height:52px} .vno button{padding:7px 14px;font-size:14.5px} }`; document.head.appendChild(st); }
 /* ── 바텐더 MBTI (바꾸려면 여기만 고치세요) ── */
 const MBTI={bartA:'ENTJ',bartB:'ENFP',bartC:'ENTP'};
 const T_PROB={bartA:.7,bartB:0,bartC:.6}; /* 답할 때 T(분석형)로 말할 확률. 나머지는 F(공감형) */
@@ -1515,7 +1515,7 @@ function talkTo(i){ curB=BT[i]; talk('root'); }
 function talk(id){
   ach('talk'); const n=NODES[id](); const vf=VOICE[curB.id]&&VOICE[curB.id][id]; if(vf) n.t=vf();
   const txt=n.t, vi=VNIMG[curB.id]||VNIMG.bartA, mk=(o,i)=>`<button data-i="${i}">${o[0]}</button>`;
-  openModal(`<img class="vnp talk" id="vnp" src="${vi[0]}" alt="${curB.name}"><div class="vnb" id="vnb"><div class="vnn">${curB.name}<small>${MBTI[curB.id]||''}</small></div><button class="vnx" id="cx">× 나가기</button><div class="vnm" id="rpgm"></div><div class="vnd" id="rpgd">▼</div>${n.input?`<div class="vni" id="vni" style="display:none"><input id="vin" maxlength="80" placeholder="예: 요즘 회사 일이 너무 힘들어요"><button id="vsend">보내기</button></div>`:''}</div><div class="vno${n.o.length>5?' two':''}" id="rpgs" style="display:none">${n.o.map(mk).join('')}</div>`);
+  openModal(`<img class="vnp talk" id="vnp" src="${vi[0]}" alt="${curB.name}"><div class="vnb" id="vnb" style="--r:${vi[1]}"><div class="vnn">${curB.name}<small>${MBTI[curB.id]||''}</small></div><button class="vnx" id="cx">× 나가기</button><div class="vnm" id="rpgm"></div><div class="vnd" id="rpgd">▼</div>${n.input?`<div class="vni" id="vni" style="display:none"><input id="vin" maxlength="80" placeholder="예: 요즘 회사 일이 너무 힘들어요"><button id="vsend">보내기</button></div>`:''}</div><div class="vno${n.o.length>5?' two':''}" id="rpgs" style="display:none">${n.o.map(mk).join('')}</div>`);
   $('#modal').classList.add('vn'); bindX();
   const mEl=$('#rpgm'); let i=0, tm=null, done=false;
   const showOpts=()=>{ if(done) return; done=true; clearInterval(tm); mEl.textContent=txt; $('#rpgd').style.display='none'; $('#vnp').classList.remove('talk'); $('#rpgs').style.display='grid'; const vn=$('#vni'); if(vn){ vn.style.display='flex'; $('#vin').focus(); } };
@@ -1810,12 +1810,14 @@ const JR=[
  {id:'greenhi',name:'녹차 위스키 하이볼',emoji:'🍃',ing:{whisky:1,tea:2,soda:2,ice:1},story:'진하게 우린 제주 녹차의 떫은 향과 위스키의 깊이를 가볍게 잇는 하이볼이에요.',tip:'녹차는 충분히 식혀서 써야 향이 살아요.'},
  {id:'gamtoddy',name:'감귤 핫 토디',emoji:'♨️',ing:{whisky:2,gam:1,hot:4},story:'감귤 시럽을 녹인 뜨거운 물에 위스키를 더한, 제주 겨울밤에 어울리는 따뜻한 한 잔이에요.',tip:'뜨거운 물에 시럽을 먼저 풀고 위스키는 마지막에 넣어요.'}
 ];
+const RTASTE={toddy:'따뜻하고 달큰한 꿀 향',sour:'새콤하고 은은한 단맛',mule:'알싸하고 시원한 생강',tea:'깔끔한 녹차 · 무알콜',godfather:'고소하고 묵직한 단맛',omegitonic:'가볍고 산뜻한 탄산',cgginger:'상쾌하고 알싸한 청귤',yuchae:'부드러운 꿀 · 고운 거품',hbsmash:'향긋한 한라봉과 허브',cactushi:'은은한 단맛 · 분홍빛',greenhi:'은은한 쌉싸름 녹차 향',gamtoddy:'따뜻하고 상큼한 감귤'};
+{ const st=document.createElement('style'); st.textContent='.opt.rl{display:flex;align-items:center;gap:10px;text-align:left}.rl .rn{font-size:19px;flex:none}.rl .rt{flex:1;font-size:12px;opacity:.65;font-weight:400}.rl .rk{flex:none}'; document.head.appendChild(st); }
 const ingText=r=>Object.entries(r.ing).map(([k,n])=>`<span class="tag">${ico(k,22)} ${ING[k][0]} ${n}</span>`).join('');
 const ckType=r=>(r.ing.soda||r.ing.gingerbeer)&&!r.ing.hot?'hi':'ck';
 function recipeList(mode,cat){
   const make=mode==='make'; const list=JR.filter(r=>!cat||cat==='all'||ckType(r)===cat), ttl=cat==='hi'?'🥃 하이볼':cat==='ck'?'🍸 칵테일':'🍊 제주 칵테일 레시피';
   openModal(`${xbtn()}<h2>${make?ttl+' 만들기':ttl}</h2><p class="sub">${make?'레시피를 골라 얼음 → 빌드 → 기법 → 가니쉬 순서로 만들어요. 정확할수록 별이 많아져요.':'제주의 재료로 만든 노위스키 칵테일이에요. (게임용 창작 레시피)'}</p>
-    <div class="opts">${list.map(r=>`<button class="opt" data-i="${JR.indexOf(r)}">${r.emoji} <b>${r.name}</b> ${can(r)?'✅':'🧺 재료 부족'} ${'★'.repeat(SAVE.stars['ck_'+r.id]||0)}${'☆'.repeat(3-(SAVE.stars['ck_'+r.id]||0))}</button>`).join('')}</div>${make?'<button class="b alt" id="cbk">◀ 종류 다시 고르기</button>':''}`);
+    <div class="opts">${list.map(r=>`<button class="opt rl" data-i="${JR.indexOf(r)}"><span class="rn">${r.emoji} <b>${r.name}</b></span><span class="rt">${RTASTE[r.id]||''}</span><span class="rk">${can(r)?'✅':'🧺'}</span></button>`).join('')}</div>${make?'<button class="b alt" id="cbk">◀ 종류 다시 고르기</button>':''}`);
   bindX(); document.querySelectorAll('#card .opt').forEach(el=>el.onclick=()=>{ const r=JR[+el.dataset.i]; make?startCocktail(r):recipeDetail(r); }); const bk=$('#cbk'); if(bk) bk.onclick=cocktailMenu;
 }const can=r=>Object.entries(r.ing).every(([k,n])=>INF[k]||stockOf(k)>=n);
 const jejuBook=()=>recipeList('book');
