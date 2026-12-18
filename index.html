@@ -1493,9 +1493,9 @@ function whiskyBook(open){
   if(open){ const w=WH.find(x=>x.n===open); if(w) return whiskyDetail(w); }
   openModal(`${xbtn()}<h2>📖 위스키 도감</h2><p class="sub">선반의 병들을 스타일별로 알아보세요. (일반적인 스타일 설명이며 이 가게의 실제 메뉴는 아니에요)</p>
     <div class="opts">${WH.map((w,i)=>`<button class="opt" data-i="${i}"><b>${w.n}</b> ${SAVE.notes[w.n]?`<span style="color:var(--o)">${"★".repeat(SAVE.notes[w.n].stars)} 📝</span>`:""}<br><span style="font-size:12px;color:var(--sub)">${w.sum}</span></button>`).join('')}</div>
-    <button class="b alt" id="q">🥃 시음 퀴즈 도전</button><button class="b alt" id="nb">📝 나의 테이스팅 노트 (${Object.keys(SAVE.notes).length}/${WH.length})</button>`);
+    <button class="b alt" id="q">🥃 시음 퀴즈 도전</button><button class="b alt" id="nb">📝 나만의 테이스팅 노트 (${(SAVE.tnotes||[]).length}개)</button>`);
   bindX(); document.querySelectorAll('#card .opt').forEach(el=>el.onclick=()=>whiskyDetail(WH[+el.dataset.i]));
-  $('#q').onclick=()=>runGame('whisky','위스키 시음',whiskyQuiz); $('#nb').onclick=noteList;
+  $('#q').onclick=()=>runGame('whisky','위스키 시음',whiskyQuiz); $('#nb').onclick=()=>tasteBook();
 }
 function whiskyDetail(w){
   openModal(`${xbtn()}<h2>${w.n}</h2><p class="sub">${w.reg} · 도수 ${w.abv}</p>
@@ -1530,7 +1530,63 @@ function noteEdit(w){
   $('#sv').onclick=()=>{ const first=!SAVE.notes[w.n]; SAVE.notes[w.n]={stars:cur.stars,tags:cur.tags,text:$('#tx').value.trim().slice(0,200),date:new Date().toLocaleDateString('ko-KR')};
     if(first){ SAVE.coins+=5; toast('📝 노트 저장 · 💰+5'); } else toast('📝 노트를 고쳤어요'); save(); hud(); ach('tasting'); whiskyDetail(w); };
 }
-function noteList(){
+/* ── 나만의 테이스팅 노트 — 카테고리별로 위스키를 직접 추가 · localStorage 저장 ── */
+const TN_CATS=[['bourbon','버번','🌽'],['scotch','스카치','🏴'],['irish','아이리시','☘️'],['japan','재패니즈','🌸'],['etc','기타','🌐']];
+const TN_COLOR=[['연한 금색','#ecd27e'],['호박색','#d38b22'],['구리색','#b4602c'],['짙은 갈색','#5c3518']];
+const TN_AROMA=[['바닐라','🍦'],['카라멜','🍮'],['오크','🪵'],['과일','🍎'],['스파이스','🌶️'],['피트/스모크','🔥'],['꽃','🌸'],['견과','🥜']];
+const TN_TASTE=[['달콤함','🍬'],['고소함','🥜'],['매콤함','🌶️'],['쌉싸름','☕'],['과실미','🍊'],['스모키','💨']];
+const TN_FIN=[['짧음','▂'],['중간','▂▄'],['김','▂▄▆']];
+const TN={cat:'bourbon',sel:null,del:false};
+{ const st=document.createElement('style'); st.textContent=`
+.tnw{display:flex;gap:10px;align-items:flex-start} .tnl{flex:none;width:230px;background:var(--s2);border:3px solid var(--line);border-radius:16px;padding:8px} .tnr{flex:1;min-width:0;max-height:64vh;overflow:auto;padding-right:2px}
+.tnh{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:4px 0 6px} .tnh button{border:0;border-bottom:3px solid #b86a10;background:var(--o);color:#fff;border-radius:10px;padding:5px 10px;font-size:12px;font-family:inherit;cursor:pointer}
+.tnlist{display:flex;flex-direction:column;gap:5px;max-height:44vh;overflow:auto} .tni{padding:7px 10px;font-size:13px} .tni.on{outline:3px solid var(--o)} .tni small{color:var(--sub);font-size:11px}
+.tnemp{text-align:center;padding:40px 10px;color:var(--sub);font-size:14px;line-height:1.8}
+.tnr h3{margin:10px 0 4px;font-size:13px} .tnr input[type=text],.tnr input[type=number],.tnr input[type=date]{width:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:10px;padding:7px 9px;font-family:inherit;font-size:14px;background:var(--s2);color:var(--ink);color-scheme:dark}
+.tnrow{display:flex;gap:8px} .tnrow>div{flex:1;min-width:0} .tnst span{font-size:26px;color:var(--o);cursor:pointer;margin-right:2px} .tnr .chip{font-size:12px;padding:5px 10px} .tnsw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.4)}
+.tnerr{color:#d94a4a;font-size:12px;min-height:14px}
+@media (max-width:560px){ .tnw{flex-direction:column} .tnl{width:100%;box-sizing:border-box} .tnr{max-height:none} }
+@media (orientation:landscape) and (max-height:480px){ .tnl{width:170px;padding:5px} .tnlist{max-height:30vh} .tnr{max-height:56vh} .itabs button{padding:4px 7px;font-size:11px} .tnr h3{margin:6px 0 3px} }`; document.head.appendChild(st); }
+function tnMigrate(){ if(SAVE.tnotes) return; SAVE.tnotes=[];
+  Object.entries(SAVE.notes||{}).forEach(([k,d])=>{ const w=(typeof WH!=='undefined'?WH:[]).find(x=>x.n===k), s=k+' '+(w?w.reg:'');
+    const cat=/버번|켄터키|미국|bourbon/i.test(s)?'bourbon':/스카치|스코|scotch|몰트|스페이사이드|아일라/i.test(s)?'scotch':/아이리시|아일랜드/.test(s)?'irish':/일본|재패|japan/i.test(s)?'japan':'etc';
+    SAVE.tnotes.push({id:'m'+SAVE.tnotes.length,cat,name:k,abv:'',date:new Date().toISOString().slice(0,10),stars:d.stars||3,color:'',aroma:((d.tags&&d.tags.향)||[]).filter(x=>TN_AROMA.some(a=>a[0]===x)),taste:[],finish:'',memo:(d.text||'').slice(0,60)}); }); save(); }
+function tasteBook(cat,sel){
+  tnMigrate(); if(cat) TN.cat=cat; if(sel!==undefined){ TN.sel=sel; TN.del=false; }
+  if(TN.sel&&TN.sel!=='new'&&!SAVE.tnotes.some(n=>n.id===TN.sel)) TN.sel=null;
+  const list=SAVE.tnotes.filter(n=>n.cat===TN.cat), cnt=c=>SAVE.tnotes.filter(n=>n.cat===c).length, cn=TN_CATS.find(c=>c[0]===TN.cat);
+  openModal(`${xbtn()}<h2>📝 나만의 테이스팅 노트</h2><div class="tnw"><div class="tnl"><div class="itabs">${TN_CATS.map(([k,l,e])=>`<button data-c="${k}" class="${TN.cat===k?'on':''}">${e} ${l} ${cnt(k)}</button>`).join('')}</div>
+    <div class="tnh"><span>${cn[2]} ${cn[1]} · ${list.length}개</span><button id="tnadd">＋ 추가</button></div>
+    <div class="tnlist">${list.length?list.map(n=>{ const c=TN_COLOR.find(x=>x[0]===n.color); return `<button class="opt tni${TN.sel===n.id?' on':''}" data-id="${n.id}"><b>${esc(n.name)}</b> <span style="color:var(--o)">${'★'.repeat(n.stars)}</span><br><small>${c?`<i class="tnsw" style="background:${c[1]}"></i>`:''}${n.date}${n.abv?' · '+n.abv+'%':''}</small></button>`; }).join(''):'<p class="sub">아직 없어요. [＋ 추가]를 눌러 마신 위스키를 기록해 보세요.</p>'}</div></div>
+    <div class="tnr" id="tnr"></div></div><button class="b alt" id="tnbk">📖 위스키 도감으로</button>`);
+  $('#modal').classList.add('inv'); bindX();
+  document.querySelectorAll('#card .itabs button').forEach(b=>b.onclick=()=>tasteBook(b.dataset.c,null));
+  document.querySelectorAll('#card .tni').forEach(b=>b.onclick=()=>tasteBook(undefined,b.dataset.id));
+  $('#tnadd').onclick=()=>tasteBook(undefined,'new'); $('#tnbk').onclick=()=>whiskyBook();
+  tnCard();
+}
+function tnCard(){
+  const box=$('#tnr'); if(!TN.sel){ box.innerHTML='<div class="tnemp">🥃<br>왼쪽에서 위스키를 고르거나<br>[＋ 추가]로 새 노트를 써 보세요.</div>'; return; }
+  const old=SAVE.tnotes.find(n=>n.id===TN.sel), t=new Date(), iso=new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  const d=old?JSON.parse(JSON.stringify(old)):{id:null,cat:TN.cat,name:'',abv:'',date:iso,stars:3,color:'',aroma:[],taste:[],finish:'',memo:''};
+  const row=(key,arr,sw)=>`<div class="chips" data-key="${key}">${arr.map(([v,x])=>`<button class="chip" data-v="${v}">${sw?`<i class="tnsw" style="background:${x}"></i>`:x+' '}${v}</button>`).join('')}</div>`;
+  box.innerHTML=`<div class="tnrow"><div style="flex:2"><h3>위스키 이름</h3><input type="text" id="tnn" maxlength="30" autocomplete="off" placeholder="예: 메이커스 마크" value="${esc(d.name)}"></div><div><h3>도수(선택)</h3><input type="number" id="tna" min="0" max="80" step="0.1" placeholder="%" value="${d.abv}"></div></div>
+    <div class="tnrow"><div><h3>날짜</h3><input type="date" id="tnd" value="${d.date}"></div><div><h3>별점</h3><div class="tnst" id="tns"></div></div></div>
+    <h3>색</h3>${row('color',TN_COLOR,true)}<h3>향 (여러 개)</h3>${row('aroma',TN_AROMA)}<h3>맛 (여러 개)</h3>${row('taste',TN_TASTE)}<h3>여운</h3>${row('finish',TN_FIN)}
+    <h3>한 줄 메모</h3><input type="text" id="tnm" maxlength="60" autocomplete="off" placeholder="예: 첫 모금은 달콤하고 끝에 오크 향이 남아요" value="${esc(d.memo)}"><div class="tnerr" id="tne"></div>
+    <div class="row"><button class="b" id="tnsv">${old?'수정 저장':'저장'}</button>${old?'<button class="b alt" id="tndl">삭제</button>':''}</div>`;
+  const paint=()=>{ $('#tns').innerHTML=[1,2,3,4,5].map(i=>`<span data-s="${i}">${i<=d.stars?'★':'☆'}</span>`).join('');
+    document.querySelectorAll('#tns [data-s]').forEach(e=>e.onclick=()=>{ d.stars=+e.dataset.s; paint(); });
+    document.querySelectorAll('#tnr .chips').forEach(c=>{ const k=c.dataset.key; c.querySelectorAll('.chip').forEach(b=>{ const v=b.dataset.v, on=Array.isArray(d[k])?d[k].includes(v):d[k]===v; b.classList.toggle('on',on); }); }); };
+  document.querySelectorAll('#tnr .chips').forEach(c=>c.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ const k=c.dataset.key, v=b.dataset.v;
+    if(Array.isArray(d[k])){ const i=d[k].indexOf(v); if(i>=0) d[k].splice(i,1); else d[k].push(v); } else d[k]=d[k]===v?'':v; paint(); }));
+  paint();
+  $('#tnsv').onclick=()=>{ const nm=$('#tnn').value.trim(); if(!nm){ $('#tne').textContent='위스키 이름을 입력해 주세요'; $('#tnn').focus(); return; }
+    const ab=parseFloat($('#tna').value); d.name=nm.slice(0,30); d.abv=isFinite(ab)&&ab>0?Math.min(80,ab):''; d.date=$('#tnd').value||iso; d.memo=$('#tnm').value.trim().slice(0,60);
+    if(!d.id){ d.id=Date.now().toString(36); SAVE.tnotes.push(d); SAVE.coins+=5; toast('📝 노트 저장 · 💰+5'); } else { SAVE.tnotes[SAVE.tnotes.findIndex(n=>n.id===d.id)]=d; toast('📝 노트를 고쳤어요'); }
+    save(); hud(); ach('tasting'); tasteBook(d.cat,d.id); };
+  const dl=$('#tndl'); if(dl) dl.onclick=()=>{ if(!TN.del){ TN.del=true; dl.textContent='정말 삭제? 한 번 더'; return; } SAVE.tnotes=SAVE.tnotes.filter(n=>n.id!==d.id); save(); toast('노트를 삭제했어요'); tasteBook(TN.cat,null); };
+}function noteList(){
   const ks=Object.keys(SAVE.notes);
   openModal(`${xbtn()}<h2>📝 나의 테이스팅 노트</h2><p class="sub">${ks.length}/${WH.length}개를 기록했어요.</p>
     <div class="opts">${ks.length?ks.map(k=>`<button class="opt" data-k="${esc(k)}"><b>${esc(k)}</b> <span style="color:var(--o)">${'★'.repeat(SAVE.notes[k].stars)}</span><br><span style="font-size:12px;color:var(--sub)">${esc(SAVE.notes[k].text||Object.values(SAVE.notes[k].tags).flat().join(' · ')||'—')}</span></button>`).join(''):'<p class="sub">도감에서 위스키를 골라 노트를 써 보세요.</p>'}</div><button class="b alt" id="bk">도감으로</button>`);
