@@ -1212,14 +1212,14 @@ body.night #radar{border-color:#D4A853}`;
   document.head.appendChild(css);
   mk('canvas','radar').width=192; $('#radar').height=192;
   mk('div','mis','<b id="mh">임무</b><div id="mt"></div>');
-  mk('div','joy','<i id="jk"></i>'); const eb=mk('button','eb','<b>E</b><span id="el"></span>'); eb.style.display='none';
+  mk('div','joy','<i id="jk"></i>'); const eb=mk('button','eb','<b>E</b><span id="el">가까이 가면 사용</span>'); eb.style.display='block'; eb.style.opacity='.55';
   const jb=$('#joy'), jk=$('#jk'); let jid=null;
   const setJ=e=>{ const r=jb.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; let dx=(e.clientX-cx)/46, dy=(e.clientY-cy)/46; const m=Math.hypot(dx,dy); if(m>1){ dx/=m; dy/=m; } JOY.x=Math.abs(dx)<.15?0:dx; JOY.y=Math.abs(dy)<.15?0:dy; jk.style.transform=`translate(${dx*34}px,${dy*34}px)`; };
   jb.addEventListener('pointerdown',e=>{ jid=e.pointerId; jb.setPointerCapture(jid); setJ(e); e.stopPropagation(); });
   jb.addEventListener('pointermove',e=>{ if(e.pointerId===jid) setJ(e); });
   const jend=e=>{ if(e.pointerId!==jid) return; jid=null; JOY.x=JOY.y=0; jk.style.transform=''; };
   jb.addEventListener('pointerup',jend); jb.addEventListener('pointercancel',jend);
-  eb.addEventListener('pointerdown',e=>{ e.stopPropagation(); interact(); });
+  eb.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(!near.o){ toast('가까이 다가가서 눌러 주세요 (문·바텐더·LP·의자)'); return; } interact(); });
 })();
 const near={o:null};
 function rectOf(o){ return o.r||[o.x,o.y,o.x,o.y]; }
@@ -1251,7 +1251,8 @@ function gtaTick(dt){
   const mt=$('#mt'); if(mt){ const d=curM.tg?Math.round(Math.hypot(curM.tg.x-px,curM.tg.z-pz)):null; const h=curM.text+(d!=null?` <span>· ${d}m</span>`:''); if(mt._h!==h){ mt._h=h; mt.innerHTML=h; } }
   if(curM.tg&&!modalOn){ missionMk.visible=true; missionMk.position.set(curM.tg.x,3.9+.15*Math.sin(t*3),curM.tg.z); } else missionMk.visible=false;
   const o=modalOn?null:nearestThing(), eb=$('#eb');
-  if(eb){ if(o!==near.o){ near.o=o; eb.style.display=o?'block':'none'; if(o){ const nm=String(o.name||''), ic=(o.id&&String(o.id).startsWith('bart'))?'a_bar':(p.seat&&o===p.seat)||/의자|소파|스툴|좌석|자리/.test(nm)?'a_chair':/문/.test(nm)?'a_door':/LP|턴테이블|레코드|음악/.test(nm)?'a_lp':/사진|액자|거울/.test(nm)?'a_photo':''; const b=document.querySelector('#eb b'); if(b) b.innerHTML=ic?ui(ic,40):'E'; } if(o) $('#el').textContent=(o.id&&String(o.id).startsWith('bart')?'대화 · ':p.seat&&o===p.seat?'메뉴 · ':'')+(o.name||''); } }
+  if(eb){ if(o!==near.o){ near.o=o; eb.style.display=modalOn?'none':'block'; eb.style.opacity=o?'1':'.55'; if(!o){ const b0=document.querySelector('#eb b'); if(b0) b0.innerHTML='E'; const l0=$('#el'); if(l0) l0.textContent='가까이 가면 사용'; } if(o){ const nm=String(o.name||''), ic=(o.id&&String(o.id).startsWith('bart'))?'a_bar':(p.seat&&o===p.seat)||/의자|소파|스툴|좌석|자리/.test(nm)?'a_chair':/문/.test(nm)?'a_door':/LP|턴테이블|레코드|음악/.test(nm)?'a_lp':/사진|액자|거울/.test(nm)?'a_photo':''; const b=document.querySelector('#eb b'); if(b) b.innerHTML=ic?ui(ic,40):'E'; } if(o) $('#el').textContent=(o.id&&String(o.id).startsWith('bart')?'대화 · ':p.seat&&o===p.seat?'메뉴 · ':'')+(o.name||''); } }
+  if(eb) eb.style.display=modalOn?'none':'block';
   drawRadar(px,pz,t);
 }
 function drawRadar(px,pz,t){
