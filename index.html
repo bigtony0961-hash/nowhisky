@@ -1854,15 +1854,37 @@ function setTime(day,instant){
 $('#tm').onclick=()=>{ if(modalOn) return; ac(); const d=!isDay; setTime(d); SAVE.time=d?'day':'night'; save(); chord(d?[523,659]:[330,392],.7); toast(d?'☀️ 낮이 되었어요 — 브런치 시간!':'🌙 밤이 되었어요 — 위스키와 칵테일 시간'); };
 { const h=new Date().getHours(); setTime(SAVE.time?SAVE.time==='day':(h>=6&&h<18),true); }
 hud();
-openModal(`<h2>노위스키에 오신 걸 환영해요</h2>
-  <p class="sub">낮에는 제주 브런치 카페, 밤에는 촛불과 LP가 있는 바. 위쪽 버튼으로 낮과 밤을 바꿀 수 있어요. 직접 걸어 들어가 보세요.<br><br>
-  🥐 낮: 제주 브런치 메뉴 · 만들기 체험<br>🍸 밤: 위스키 · 제주 칵테일 만들기<br>
-  🚪 문을 열고 입장<br>🪑 의자에 앉아 쉬기<br>🍸 바텐더에게 말 걸기 · 음료 주문<br>📀 LP를 골라 턴테이블에 올리기<br>📖 위스키 종류와 설명 보기<br>🎄 트리 앞에서 사진 찍기<br>🎹🥁 피아노·드럼 연주 체험<br><br>
-  <small>※ 화면을 눌러 이동해요. 앨범·메뉴는 게임용 가상의 내용이에요.</small></p>
-  <button class="b" id="enter">계단 위에 서기</button>`);
-$('#enter').onclick=()=>{ ac(); tone(392,.2); if(matchMedia('(pointer:coarse)').matches) goLandscape();
+/* ── 첫 화면: 닉네임을 쓰고 입장 ── */
+{ const lg=document.createElement('div'); lg.id='login';
+  lg.innerHTML=`<div class="lgbg"></div><div class="lgbox"><div class="lgt">NO WHISKY</div><div class="lgs">노위스키 · 제주 LP 카페 & 바</div>
+    <label for="lgnm">닉네임</label><input id="lgnm" maxlength="10" autocomplete="off" placeholder="닉네임을 입력하세요"><div id="lgerr"></div>
+    <button class="lgb" id="enter">🥃 입장하기</button>
+    <div class="lgh">🚪 문을 열고 입장 · 🍸 바텐더와 대화 · 📀 LP 틀기 · 🎹 연주 · 🗺️ 제주에서 재료 구해 칵테일·브런치 만들기</div></div>`;
+  document.body.appendChild(lg);
+  const st=document.createElement('style'); st.textContent=`
+#login{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#140c08;overflow:hidden}
+#login .lgbg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,6,.25),rgba(20,10,6,.55)),url(img/login.webp) center/cover no-repeat;animation:lgz 24s ease-in-out infinite alternate}
+@keyframes lgz{from{transform:scale(1)}to{transform:scale(1.07)}}
+#login .lgbox{position:relative;width:min(92vw,380px);max-height:96vh;overflow:auto;text-align:center;color:#fff4de;background:rgba(24,12,8,.62);backdrop-filter:blur(6px);border:2px solid rgba(255,196,110,.6);border-radius:22px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.55)}
+#login .lgt{font-family:"Noto Serif KR","Jua",serif;font-size:34px;font-weight:700;letter-spacing:3px;color:#ffc46e;text-shadow:0 0 18px rgba(255,160,40,.85),0 2px 0 #5a2a08}
+#login .lgs{font-size:13px;opacity:.9;margin:2px 0 14px}
+#login label{display:block;text-align:left;font-size:12px;color:#ffd9a0;margin:0 0 4px 4px}
+#login input{width:100%;box-sizing:border-box;border:2px solid rgba(255,196,110,.7);background:rgba(255,248,232,.95);color:#2a1a10;border-radius:14px;padding:12px;font-size:17px;font-family:inherit;text-align:center}
+#login #lgerr{color:#ffb0a0;font-size:12px;min-height:16px;margin:4px 0}
+#login .lgb{width:100%;border:0;border-bottom:4px solid #8a4a10;background:#e89a2e;color:#2a1608;font-size:18px;font-weight:700;font-family:inherit;padding:13px;border-radius:999px;cursor:pointer}
+#login .lgb:active{transform:translateY(2px)}
+#login .lgh{margin-top:12px;font-size:11px;line-height:1.6;opacity:.8}
+@media (orientation:landscape) and (max-height:480px){ #login .lgbox{padding:10px 16px} #login .lgt{font-size:26px} #login .lgs{margin-bottom:8px} #login input{padding:8px} #login .lgh{display:none} }`;
+  document.head.appendChild(st);
+  $('#lgnm').value=(SAVE.char&&SAVE.char.name)||''; }
+$('#modal').classList.remove('on'); modalOn=false;
+const enterGame=()=>{ const nm=$('#lgnm').value.trim().slice(0,10); if(!nm){ $('#lgerr').textContent='닉네임을 입력해 주세요'; $('#lgnm').focus(); return; }
+  ac(); tone(392,.2); if(matchMedia('(pointer:coarse)').matches) goLandscape();
+  const had=!!(SAVE.char&&SAVE.char.name); SAVE.char=Object.assign({gender:'f',hair:'#2a1a14',skin:'#f0c8a0'},SAVE.char||{},{name:nm}); save();
+  $('#login').style.display='none';
   const begin=()=>{ worldMap.onEnter=()=>{ started=true; closeModal(); restorePos(); storyIntro(); }; worldMap(); };
-  if(SAVE.char&&SAVE.char.name) begin(); else creator(begin,true); };
+  if(had) begin(); else creator(begin,true); };
+$('#enter').onclick=enterGame; $('#lgnm').addEventListener('keydown',e=>{ if(e.key==='Enter') enterGame(); });
 $('#wb').onclick=()=>{ if(started&&!modalOn) wardrobe(); };
 $('#pt').onclick=()=>{ if(started&&!modalOn) pantry(); };
 $('#mp').onclick=()=>{ if(started&&!modalOn) worldMap(); };
