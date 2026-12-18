@@ -134,6 +134,7 @@ canvas.g{display:block;margin:6px auto;width:100%;max-width:320px;background:#3b
 @keyframes rotp{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 #rot h2{margin:10px 0 6px;font-size:22px} #rot p{font-size:14px;line-height:1.6;opacity:.85;margin:0 0 16px}
 @media (pointer:coarse) and (orientation:portrait){ #rot{display:flex} }
+@media (orientation:landscape) and (max-height:480px){ #card svg{max-height:46vh;width:auto;max-width:100%;margin:0 auto} #card .chips{margin:4px 0} #modal .card>.sub{margin:4px 0;font-size:12px} }
 </style>
 
 <script src="lib/three.min.js"></script>
@@ -1060,7 +1061,7 @@ function sendChat(text){ text=String(text||'').trim().slice(0,40); if(!text) ret
 /* ── 카메라 ── */
 const GTA=true, JOY={x:0,y:0};
 const cam={yaw:0,pitch:1.0,dist:25,tx:p.x/TS,ty:1,tz:p.y/TS};
-function placeCamera(){ const cp=Math.cos(cam.pitch), ar=camera.aspect, D=cam.dist*(ar>1?Math.max(.52,1/Math.pow(ar,.85)):1); // 가로 화면이면 더 가까이
+function placeCamera(){ const cp=Math.cos(cam.pitch), ar=camera.aspect, D=cam.dist*(ar>1?Math.max(.72,1/Math.pow(ar,.85)):1); // 가로 화면이면 더 가까이
   camera.position.set(cam.tx+Math.sin(cam.yaw)*cp*D,cam.ty+Math.sin(cam.pitch)*D,cam.tz+Math.cos(cam.yaw)*cp*D); camera.lookAt(cam.tx,cam.ty,cam.tz); }
 
 /* ── 프레임 그리기 ── */
@@ -1720,17 +1721,17 @@ function worldMap(){
   const first=!!worldMap.onEnter;   // 처음 입장 때는 지도에서 출발해요
   const st=i=>SAVE.stars['gt_'+SPOTS[i].id]||0;
   const pins=SPOTS.map((s,i)=>{ const [x,y]=MAPPOS[s.id]; return `<g class="pin" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="19" fill="#fffaf0" stroke="#e8772e" stroke-width="3.5"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="21">${s.emoji}</text><text x="${x}" y="${y+36}" text-anchor="middle" font-size="13" font-weight="700" fill="#2a2018" stroke="#fffaf0" stroke-width="4" paint-order="stroke">${s.name}</text></g>`; }).join('');
-  const waves=[[40,70],[120,420],[300,445],[560,425],[690,330],[40,360],[690,120],[470,70]].map(([x,y])=>`<path d="M${x} ${y} q8 -8 16 0 t16 0 t16 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>`).join('');
+  const waves=[[44,380],[120,392],[300,392],[560,388],[660,340],[44,330],[640,150],[470,150],[560,156]].map(([x,y])=>`<path d="M${x} ${y} q8 -8 16 0 t16 0 t16 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>`).join('');
   openModal(`${first?'':xbtn()}<h2>🗺️ 제주 지도</h2><p class="sub">${first?`${(SAVE.char&&SAVE.char.name)||'손님'}님, 제주에 오신 걸 환영해요! 칵테일과 브런치 재료는 섬 곳곳에서 구할 수 있어요. 지역을 눌러 재료를 모은 뒤, 베이스캠프 <b>노위스키</b>로 돌아와 만들고 팔아 보세요.`:'가고 싶은 지역을 눌러요. 재료를 모으면 창고에 저장돼요.'}</p>
-    <svg viewBox="0 0 740 470" style="width:100%;display:block;border-radius:18px;border:3px solid var(--line);background:#6bb7e6">
-      <rect width="740" height="470" fill="#6bb7e6"/>${waves}
+    <svg viewBox="30 138 660 262" style="width:100%;display:block;border-radius:18px;border:3px solid var(--line);background:#6bb7e6">
+      <rect x="0" y="0" width="740" height="470" fill="#6bb7e6"/>${waves}
       <path d="M62 272C72 214 150 186 230 192C300 158 402 164 472 186C540 190 604 224 630 258C646 292 592 332 520 342C452 362 380 374 300 370C220 374 130 352 94 324C74 308 60 292 62 272Z" fill="#8cc860" stroke="#4d8a3a" stroke-width="4"/>
       <ellipse cx="652" cy="198" rx="26" ry="16" fill="#8cc860" stroke="#4d8a3a" stroke-width="3.5"/>
       <path d="M258 304Q338 196 418 304Z" fill="#3f8f46" stroke="#2c6a34" stroke-width="3"/><path d="M319 238L338 214L357 238L347 244L338 234L328 244Z" fill="#fff"/>
       <path d="M200 296q18 -26 36 0z M420 300q16 -22 32 0z M140 262q14 -20 28 0z" fill="#6aa84c" stroke="#4d8a3a" stroke-width="2"/>
       <g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M468 214v-26M468 188l-9 -9M468 188l10 -7M468 188l0 14"/><path d="M492 218v-22M492 196l-8 -8M492 196l9 -6"/></g>
       <g class="base" style="cursor:pointer"><rect x="283" y="156" width="110" height="34" rx="17" fill="#c0282a" stroke="#fff" stroke-width="3"/><text x="338" y="179" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">🏠 노위스키</text><text x="338" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="#2a2018" stroke="#fff" stroke-width="3" paint-order="stroke">제주시 · 베이스캠프</text></g>
-      <text x="22" y="40" font-size="26" font-weight="700" fill="#fff" stroke="#2a6a9a" stroke-width="5" paint-order="stroke" font-family="Jua,sans-serif">JEJU Island</text>
+      <text x="42" y="172" font-size="24" font-weight="700" fill="#fff" stroke="#2a6a9a" stroke-width="5" paint-order="stroke" font-family="Jua,sans-serif">JEJU Island</text>
       ${pins}
     </svg>
     <div class="chips" style="margin-top:8px">${SPOTS.map((s,i)=>`<span class="tag">${s.emoji} ${'★'.repeat(st(i))}${'☆'.repeat(3-st(i))}</span>`).join('')}</div>
