@@ -932,8 +932,11 @@ function nameSprite(text,border){ const c=document.createElement('canvas'); c.wi
   g.fillStyle='rgba(20,14,10,.78)'; g.beginPath(); if(g.roundRect) g.roundRect(8,10,240,60,30); else g.rect(8,10,240,60); g.fill(); g.lineWidth=3; g.strokeStyle=border; g.stroke();
   g.fillStyle='#F7EBD3'; g.textAlign='center'; g.textBaseline='middle'; let fs=34; const F=s=>'bold '+s+'px "Noto Sans KR",sans-serif'; g.font=F(fs); while(g.measureText(text).width>210&&fs>16){ fs-=2; g.font=F(fs); } g.fillText(text,128,41);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false})); s.scale.set(1.6,.5,1); s.renderOrder=10; return s; }
-function syncChar(){ const o=outfit(); const key=JSON.stringify({...o,hat:o.hat&&o.hat.id,glass:o.glass&&o.glass.id,nm:myName()});
-  if(key!==curKey){ if(pChar) scene.remove(pChar.group); pChar=makeChar(o); if(myName()){ const ns=nameSprite(myName(),'#46d27a'); ns.position.set(0,3.7,0); pChar.group.add(ns); } scene.add(pChar.group); curKey=key; } }
+function disposeChar(g){ g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m.map&&!m.map.__keep) m.map.dispose(); m.dispose(); }); } }); }
+function wornDebug(o){ let ls={}; try{ ls=JSON.parse(localStorage.getItem('nowhisky2')||'{}').worn||{}; }catch(e){}
+  const a=WSLOTS.map(s=>SAVE.worn[s]||'-').join(','), b=WSLOTS.map(s=>o.ids[s]||'-').join(','), c=WSLOTS.map(s=>ls[s]||'-').join(','); console.log('[착용] 저장(top,bottom,hat,face,neck)='+a+' | 3D적용='+b+' | localStorage='+c+(a===b&&b===c?' ✔일치':' ✘불일치')); }
+function syncChar(force){ fixWorn(); const o=outfit(); const key=JSON.stringify({ids:o.ids,g:o.gender,h:o.hair,s:o.skin,nm:myName()});
+  if(force||key!==curKey){ if(pChar){ scene.remove(pChar.group); disposeChar(pChar.group); } pChar=makeChar(o); if(myName()){ const ns=nameSprite(myName(),'#46d27a'); ns.position.set(0,3.7,0); pChar.group.add(ns); } scene.add(pChar.group); curKey=key; wornDebug(o); } }
 /* 바텐더 3명 — 이름·말투는 마음대로 고쳐 쓰세요 (name, hello, fav) */
 const BT=[
   {id:'bartA',name:'Jinsu',z:7.5,style:{gender:'m',body:'#d6bf9f',bottom:'#3a3532',apron:'#33302d',splat:true,rings:true,boots:true,cuff:true,wide:1.3,faceImg:'tex/face2_jinsu.png',aprImg:'tex/apron_jinsu.png',hair:'#2a1f1a',hairStyle:'wavy',skin:'#ecc7a2',sleeve:'rolled',open:true,bracelet:true,faceTex:[185,95,135,155],model:'jinsu'},
@@ -1180,6 +1183,7 @@ const kname=e=>KCODE[e.code]||e.key.toLowerCase();
 addEventListener('keydown',e=>{ if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')) return; const k=kname(e); keys[k]=1; if(k.startsWith('arrow')&&started&&!modalOn) e.preventDefault(); },true);
 addEventListener('keyup',e=>{ keys[kname(e)]=0; keys[e.key.toLowerCase()]=0; },true);
 addEventListener('blur',()=>{ for(const k in keys) keys[k]=0; });
+addEventListener('pagehide',()=>{ try{ save(); }catch(e){} });
 addEventListener('click',()=>{ const a=document.activeElement; if(a&&a.tagName==='BUTTON'&&started&&!modalOn) a.blur(); },true);
 function free(x,y){ for(const [dx,dy] of [[-7,-4],[7,-4],[-7,8],[7,8]]){ const tx=Math.floor((x+dx)/TS), ty=Math.floor((y+dy)/TS); if(!inb(tx,ty)||solid[ty][tx]) return false; } return true; }
 
@@ -2405,10 +2409,14 @@ const ITEMS=[
  {id:'j23',slot:'neck',name:'유채꽃 반다나',price:50,c:'#f0d040',rar:'일반',ic:22,desc:'유채꽃 무늬 노란 반다나예요.'}
 ];
 const itemById=id=>ITEMS.find(i=>i.id===id);
+const WSLOTS=['top','bottom','hat','face','neck'];
+/* 착용 상태 검증: 존재하는 아이템 + 슬롯 일치만 허용 (top/bottom은 기본옷으로 대체) */
+function normWorn(w,owned){ const o={}; w=w||{}; WSLOTS.forEach(s=>{ const it=typeof w[s]==='string'?itemById(w[s]):null; let ok=!!it&&it.slot===s&&(!owned||SAVE.owned.includes(it.id)||it.price===0); o[s]=ok?it.id:(s==='top'?'t0':s==='bottom'?'b0':null); }); return o; }
+function fixWorn(){ const n=normWorn(SAVE.worn,true); let ch=false; WSLOTS.forEach(s=>{ if(SAVE.worn[s]!==n[s]){ ch=true; SAVE.worn[s]=n[s]; } }); if(ch) save(); }
 function outfit(w,ch){
   w=w||SAVE.worn; ch=ch||SAVE.char||{gender:'f',hair:'#2a1a14',skin:'#f0c8a0'};
-  const t=itemById(w.top)||itemById('t0'), bt=itemById(w.bottom)||itemById('b0');
-  return {body:t.c,bottom:bt.c,skirt:!!bt.skirt,hat:w.hat?itemById(w.hat):null,glass:w.face?itemById(w.face):null,neck:w.neck?itemById(w.neck).c:null,gender:ch.gender,hair:ch.hair,skin:ch.skin,boots:true,cuff:!bt.skirt};
+  w=normWorn(w); const t=itemById(w.top)||itemById('t0'), bt=itemById(w.bottom)||itemById('b0');
+  return {ids:{top:t.id,bottom:bt.id,hat:w.hat||null,face:w.face||null,neck:w.neck||null},body:t.c,bottom:bt.c,skirt:!!bt.skirt,hat:w.hat?itemById(w.hat):null,glass:w.face?itemById(w.face):null,neck:w.neck?itemById(w.neck).c:null,gender:ch.gender,hair:ch.hair,skin:ch.skin,boots:true,cuff:!bt.skirt};
 }
 function previewChar(cvs,over,ch){
   const g=cvs.getContext('2d'); g.clearRect(0,0,cvs.width,cvs.height); g.save(); g.scale(4,4);
