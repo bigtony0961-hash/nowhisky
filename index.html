@@ -154,7 +154,58 @@ if(typeof SAVE.coins!=='number') SAVE.coins=100;
 SAVE.owned = SAVE.owned||['t0','b0'];
 SAVE.worn = SAVE.worn||{top:'t0',bottom:'b0',hat:null,face:null,neck:null};
 SAVE.char = SAVE.char||null;
-const save = ()=>{ try{localStorage.setItem('nowhisky2',JSON.stringify(SAVE))}catch(e){} };
+/* ── 클라우드 저장 (Supabase REST) — 공개용 키만 사용, 모든 데이터는 RLS로 "내 것만" 접근 ── */
+const CLOUD=(()=>{
+  const URL='https://fjydflmizzwaxazhcfkx.supabase.co', KEY='sb_publishable_LjL9b8UtxzXYFms9mgjJlQ_kLFVH2XP', SK='nowhisky_session';
+  let ses=null, timer=0, busy=false, dirty=false, lastErr=0, lastOk=0;
+  try{ ses=JSON.parse(localStorage.getItem(SK)||'null'); }catch(e){}
+  if(ses&&!(ses.rt&&ses.uid)) ses=null;
+  const store=()=>{ try{ ses?localStorage.setItem(SK,JSON.stringify(ses)):localStorage.removeItem(SK); }catch(e){} };
+  const hex=s=>Array.from(new TextEncoder().encode(s)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const emailOf=nm=>'u'+hex(nm.trim().toLowerCase())+'@nowhisky.app';
+  const call=async(path,opt,token)=>{ const r=await fetch(URL+path,Object.assign({},opt,{headers:Object.assign({apikey:KEY,'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{},(opt&&opt.headers)||{})})); let j=null; try{ j=await r.json(); }catch(e){} return {ok:r.ok,status:r.status,j}; };
+  const setSes=(j,nick)=>{ ses={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-90)*1000,uid:j.user.id,nick:nick||(j.user.user_metadata&&j.user.user_metadata.nickname)||(ses&&ses.nick)||''}; store(); };
+  const token=async()=>{ if(!ses) return null; if(Date.now()<ses.exp) return ses.at;
+    const r=await call('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:ses.rt})});
+    if(r.ok&&r.j&&r.j.access_token){ setSes(r.j,ses.nick); return ses.at; }
+    if(r.status>=400&&r.status<500){ ses=null; store(); } return null; };
+  const errOf=r=>{ const c=(r.j&&(r.j.error_code||r.j.code||''))+'', m=((r.j&&(r.j.msg||r.j.message||r.j.error_description))||'')+'';
+    if(r.status===429||/rate/i.test(c+m)) return '잠시 후 다시 시도해 주세요';
+    if(/exists|registered/i.test(c+m)) return '이미 있는 닉네임이에요. 로그인해 주세요';
+    if(/weak|password/i.test(c)&&r.status===422) return '비밀번호가 너무 약해요 (6자 이상)';
+    if(/invalid_credentials|invalid login/i.test(c+m)) return '닉네임 또는 비밀번호가 맞지 않아요';
+    if(r.status===0) return '서버에 연결하지 못했어요. 게스트로 입장할 수 있어요';
+    return '문제가 생겼어요. 잠시 후 다시 시도해 주세요'; };
+  const wrap=async f=>{ try{ return await f(); }catch(e){ return {ok:false,status:0,j:null}; } };
+  async function pull(){ const tk=await token(); if(!tk) return {err:'로그인이 만료됐어요. 다시 로그인해 주세요'};
+    const r=await wrap(()=>call('/rest/v1/saves?select=data,updated_at&user_id=eq.'+ses.uid,{method:'GET'},tk)); if(!r.ok) return {err:errOf(r)};
+    return {row:(Array.isArray(r.j)&&r.j[0])||null}; }
+  async function push(){ const tk=await token(); if(!tk) return false; const at=new Date().toISOString(); SAVE.cloudAt=at;
+    try{ localStorage.setItem('nowhisky2',JSON.stringify(SAVE)); }catch(e){}
+    const r=await wrap(()=>call('/rest/v1/saves?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:ses.uid,data:SAVE,updated_at:at})},tk));
+    if(r.ok){ lastOk=Date.now(); return true; } return false; }
+  async function flush(){ clearTimeout(timer); if(!ses) return true; if(busy){ timer=setTimeout(flush,1500); return false; } busy=true; dirty=false;
+    const ok=await push(); busy=false;
+    if(!ok){ dirty=true; if(Date.now()-lastErr>60000){ lastErr=Date.now(); try{ toast('☁️ 클라우드 저장에 실패했어요 · 이 기기에는 저장됐어요'); }catch(e){} } timer=setTimeout(flush,30000); }
+    return ok; }
+  addEventListener('pagehide',()=>{ if(!ses||!dirty||Date.now()>=ses.exp) return; try{ const body=JSON.stringify({user_id:ses.uid,data:SAVE,updated_at:new Date().toISOString()}); if(body.length<60000) fetch(URL+'/rest/v1/saves?on_conflict=user_id',{method:'POST',keepalive:true,headers:{apikey:KEY,Authorization:'Bearer '+ses.at,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body}); }catch(e){} });
+  return {
+    get on(){ return !!ses; }, get nick(){ return ses?ses.nick:''; }, get lastOk(){ return lastOk; },
+    queue(){ if(!ses) return; dirty=true; clearTimeout(timer); timer=setTimeout(flush,3000); },
+    flush,
+    async signup(nm,pw){ const r=await wrap(()=>call('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:emailOf(nm),password:pw,data:{nickname:nm}})}));
+      if(!r.ok||!r.j||!r.j.access_token) return {err:r.ok?'가입은 됐지만 바로 로그인되지 않았어요. 로그인해 주세요':errOf(r)};
+      setSes(r.j,nm); await wrap(()=>call('/rest/v1/profiles',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:ses.uid,nickname:nm})},ses.at)); return {ok:true}; },
+    async login(nm,pw){ const r=await wrap(()=>call('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:emailOf(nm),password:pw})}));
+      if(!r.ok||!r.j||!r.j.access_token) return {err:errOf(r)}; setSes(r.j,nm); return {ok:true}; },
+    pull, push,
+    async wipe(){ const tk=await token(); if(!tk) return false; const r=await wrap(()=>call('/rest/v1/saves?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:ses.uid,data:{},updated_at:new Date().toISOString()})},tk)); return r.ok; },
+    logout(){ ses=null; store(); }
+  };
+})();
+let NOSAVE=false; /* 기록 교체·로그아웃·초기화 직후 새로고침할 때, 옛 메모리 값이 저장소를 덮어쓰지 않게 잠금 */
+const reloadClean=()=>{ NOSAVE=true; location.reload(); };
+const save = ()=>{ if(NOSAVE) return; try{localStorage.setItem('nowhisky2',JSON.stringify(SAVE))}catch(e){} try{ CLOUD.queue(); }catch(e){} };
 
 const ACH = {
   door:'문 열고 입장', sit:'의자에 앉기', talk:'바텐더와 대화', drink:'음료 받기',
@@ -1343,8 +1394,10 @@ function doSave(){ SAVE.pos={x:p.x,y:p.y,at:Date.now()}; save(); const d=new Dat
 function restorePos(){ if(SAVE.pos&&typeof SAVE.pos.x==='number'){ const tx=Math.floor(SAVE.pos.x/TS), ty=Math.floor(SAVE.pos.y/TS); if(inb(tx,ty)&&!solid[ty][tx]){ p.x=SAVE.pos.x; p.y=SAVE.pos.y; p.path=[]; } } }
 function saveMenu(){
   const at=SAVE.pos&&SAVE.pos.at?new Date(SAVE.pos.at).toLocaleString('ko-KR'):'아직 없음';
-  menu('💾 저장 · 메뉴',`${myName()||'손님'}님 · 마지막 저장: ${at}<br>코인·체험·재료·노트는 자동으로 저장돼요. 저장하면 지금 위치도 기억해서 다음에 그 자리에서 이어해요.`,[
+  const cl=CLOUD.on?`<br>☁️ 클라우드 저장 켜짐${CLOUD.lastOk?' · 마지막 동기화 '+new Date(CLOUD.lastOk).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):''}`:'<br>☁️ 게스트 · 이 기기에만 저장돼요';
+  menu('💾 저장 · 메뉴',`${myName()||'손님'}님 · 마지막 저장: ${at}${cl}<br>코인·체험·재료·노트는 자동으로 저장돼요. 저장하면 지금 위치도 기억해서 다음에 그 자리에서 이어해요.`,[
     ['💾 지금 저장하기',()=>{ doSave(); closeModal(); }],
+    CLOUD.on?['🚪 로그아웃',async()=>{ toast('☁️ 저장하고 로그아웃해요…'); const ok=await CLOUD.flush(); if(ok===false){ toast('클라우드 저장이 안 됐어요. 잠시 후 다시 시도해 주세요'); return; } CLOUD.logout(); try{ localStorage.removeItem('nowhisky2'); }catch(e){} reloadClean(); },1]:['☁️ 가입 · 로그인하고 기록 보관하기',()=>{ save(); location.reload(); },1],
     ['📖 이야기 기록 보기',storyLog],
     ['✏ 이름·외모 바꾸기',()=>creator(()=>{},false),1],
     ['🗑 처음부터 새로 시작',resetAsk,1]]);
@@ -1355,7 +1408,7 @@ function storyLog(){
 }
 function resetAsk(){
   menu('🗑 처음부터 새로 시작','코인, 체험, 재료, 노트, 이야기 진행이 모두 지워지고 되돌릴 수 없어요. 정말 새로 시작할까요?',[
-    ['지우고 새로 시작',()=>{ try{ localStorage.removeItem('nowhisky2'); }catch(e){} location.reload(); }],['취소',saveMenu,1]]);
+    ['지우고 새로 시작',async()=>{ if(CLOUD.on){ toast('☁️ 클라우드 기록도 지우는 중…'); const ok=await CLOUD.wipe(); if(!ok){ toast('클라우드 기록을 지우지 못했어요. 잠시 후 다시 시도해 주세요'); return; } } try{ localStorage.removeItem('nowhisky2'); }catch(e){} reloadClean(); }],['취소',saveMenu,1]]);
 }
 (function(){ const st=$('#stage'); const b=document.createElement('button'); b.id='svb'; b.textContent='💾'; b.title='저장 · 메뉴'; st.appendChild(b);
   const css=document.createElement('style'); css.textContent='#svb{position:absolute;right:8px;top:68px;width:42px;height:42px;border-radius:50%;border:2px solid #e9e2d2;background:rgba(0,0,0,.55);font-size:20px;cursor:pointer;z-index:4;padding:0}'; document.head.appendChild(css);
@@ -2684,8 +2737,11 @@ hud();
 /* ── 첫 화면: 닉네임을 쓰고 입장 ── */
 { const lg=document.createElement('div'); lg.id='login';
   lg.innerHTML=`<div class="lgbg"></div><div class="lgbox"><div class="lgt">NO WHISKY</div><div class="lgs">노위스키 · 제주 LP 카페 & 바</div>
-    <label for="lgnm">닉네임</label><input id="lgnm" maxlength="10" autocomplete="off" placeholder="닉네임을 입력하세요"><div id="lgerr"></div>
-    <button class="lgb" id="enter">🥃 입장하기</button>
+    <label for="lgnm">닉네임</label><input id="lgnm" maxlength="10" autocomplete="username" placeholder="닉네임을 입력하세요">
+    <div id="lgpwrow"><label for="lgpw">비밀번호</label><input id="lgpw" type="password" maxlength="40" autocomplete="current-password" placeholder="6자 이상"></div><div id="lgerr"></div>
+    <button class="lgb" id="enter">🥃 로그인 · 입장</button>
+    <div class="lgrow"><button class="lgb2" id="lgsign">✨ 새로 가입</button><button class="lgb2" id="lgguest">게스트로 입장</button><button class="lgb2" id="lgout" style="display:none">로그아웃</button></div>
+    <div class="lgn" id="lgn">가입하면 기록이 클라우드에 저장돼 다른 기기에서도 이어할 수 있어요. 비밀번호를 잊으면 복구할 수 없으니 꼭 기억해 두세요.</div>
     <div class="lgh">🚪 문을 열고 입장 · 🍸 바텐더와 대화 · 📀 LP 틀기 · 🎹 연주 · 🗺️ 제주에서 재료 구해 칵테일·브런치 만들기</div></div>`;
   document.body.appendChild(lg);
   const st=document.createElement('style'); st.textContent=`
@@ -2701,11 +2757,36 @@ hud();
 #login .lgb{width:100%;border:0;border-bottom:4px solid #8a4a10;background:#e89a2e;color:#2a1608;font-size:18px;font-weight:700;font-family:inherit;padding:13px;border-radius:999px;cursor:pointer}
 #login .lgb:active{transform:translateY(2px)}
 #login .lgh{margin-top:12px;font-size:11px;line-height:1.6;opacity:.8}
-@media (orientation:landscape) and (max-height:480px){ #login .lgbox{padding:10px 16px} #login .lgt{font-size:26px} #login .lgs{margin-bottom:8px} #login input{padding:8px} #login .lgh{display:none} }`;
+#login #lgpwrow{margin-top:8px} #login .lgb:disabled,#login .lgb2:disabled{opacity:.55;cursor:wait}
+#login .lgrow{display:flex;gap:8px;margin-top:8px} #login .lgb2{flex:1;border:1.5px solid rgba(255,196,110,.65);background:rgba(255,248,232,.1);color:#ffe2ac;font:600 14px inherit;font-family:inherit;padding:9px 6px;border-radius:999px;cursor:pointer}
+#login .lgn{margin-top:8px;font-size:11px;line-height:1.55;color:#ffd9a0;opacity:.85}
+@media (orientation:landscape) and (max-height:480px){ #login .lgbox{padding:8px 16px;width:min(92vw,400px)} #login .lgt{font-size:22px} #login .lgs,#login label,#login .lgh{display:none} #login input{padding:6px 10px;font-size:15px;margin-top:5px} #login #lgpwrow{margin-top:0} #login #lgerr{margin:2px 0;min-height:14px} #login .lgb{padding:8px;font-size:16px} #login .lgrow{margin-top:6px} #login .lgb2{padding:6px 4px;font-size:13px} #login .lgn{font-size:10px;margin-top:5px;line-height:1.4} }`;
   document.head.appendChild(st);
   $('#lgnm').value=(SAVE.char&&SAVE.char.name)||''; }
 $('#modal').classList.remove('on'); modalOn=false;
-const enterGame=()=>{ const nm=$('#lgnm').value.trim().slice(0,10); if(!nm){ $('#lgerr').textContent='닉네임을 입력해 주세요'; $('#lgnm').focus(); return; }
+/* 로그인 화면 상태: 로그인돼 있으면 닉네임 고정 + "입장하기", 아니면 닉네임·비밀번호 입력 */
+const lgView=()=>{ const on=CLOUD.on; $('#lgpwrow').style.display=on?'none':''; $('#lgsign').style.display=on?'none':''; $('#lgguest').style.display=on?'none':''; $('#lgout').style.display=on?'':'none';
+  $('#enter').textContent=on?'🥃 입장하기':'🥃 로그인 · 입장'; $('#lgnm').readOnly=on; if(on) $('#lgnm').value=CLOUD.nick;
+  $('#lgn').textContent=on?'☁️ 로그인됨 · 기록이 클라우드에 자동으로 저장돼요':'가입하면 기록이 클라우드에 저장돼 다른 기기에서도 이어할 수 있어요. 비밀번호를 잊으면 복구할 수 없으니 꼭 기억해 두세요.'; };
+const lgBusy=b=>{ ['enter','lgsign','lgguest','lgout'].forEach(i=>{ const e=$('#'+i); if(e) e.disabled=b; }); };
+const lgErr=m=>{ $('#lgerr').textContent=m||''; };
+const lgNick=()=>{ const nm=$('#lgnm').value.trim().slice(0,10); if(!nm){ lgErr('닉네임을 입력해 주세요'); $('#lgnm').focus(); return null; } return nm; };
+const lgCreds=()=>{ const nm=lgNick(); if(!nm) return null; const pw=$('#lgpw').value; if(pw.length<6){ lgErr('비밀번호는 6자 이상이에요'); $('#lgpw').focus(); return null; } return {nm,pw}; };
+/* 클라우드 기록을 이 기기에 적용 (이 기기에 있던 게스트 기록은 백업) */
+const applyCloud=(data)=>{ try{ const cur=localStorage.getItem('nowhisky2'); if(cur&&cur!=='{}') localStorage.setItem('nowhisky2_backup',cur); localStorage.setItem('nowhisky2',JSON.stringify(data)); }catch(e){} reloadClean(); };
+const cloudNewer=(row)=>{ if(!row||!row.data||!Object.keys(row.data).length) return false; const a=Date.parse(row.updated_at)||0, b=Date.parse(SAVE.cloudAt)||0; return a>b+1500; };
+const doLogin=async()=>{ if(CLOUD.on){ lgBusy(true); lgErr('☁️ 내 기록을 불러오는 중…'); const r=await CLOUD.pull(); lgBusy(false); if(r.err){ lgErr(r.err); if(!CLOUD.on) lgView(); return; } if(cloudNewer(r.row)) return applyCloud(r.row.data); lgErr(''); return enterGame(CLOUD.nick); }
+  const c=lgCreds(); if(!c) return; lgBusy(true); lgErr('로그인 중…'); const r=await CLOUD.login(c.nm,c.pw);
+  if(r.err){ lgBusy(false); lgErr(r.err); return; }
+  const p=await CLOUD.pull(); lgBusy(false); if(p.err){ lgErr(p.err); return; }
+  if(p.row&&p.row.data&&Object.keys(p.row.data).length) return applyCloud(p.row.data);
+  lgErr(''); enterGame(c.nm); CLOUD.flush(); };
+const doSignup=async()=>{ const c=lgCreds(); if(!c) return; lgBusy(true); lgErr('가입 중…'); const r=await CLOUD.signup(c.nm,c.pw); lgBusy(false);
+  if(r.err){ lgErr(r.err); return; } lgErr(''); enterGame(c.nm); CLOUD.flush(); };
+const doLogout=async()=>{ lgBusy(true); lgErr('저장 중…'); const ok=await CLOUD.flush(); lgBusy(false);
+  if(ok===false&&!confirm('클라우드에 아직 저장되지 않은 기록이 있어요. 그래도 로그아웃할까요? (이 기기의 기록은 그대로 남아요)')){ lgErr(''); return; }
+  CLOUD.logout(); if(ok!==false){ try{ localStorage.removeItem('nowhisky2'); }catch(e){} } reloadClean(); };
+const enterGame=(nmIn)=>{ const nm=(typeof nmIn==='string'?nmIn:lgNick()); if(!nm) return; nmIn=nm;
   ac(); tone(392,.2); if(matchMedia('(pointer:coarse)').matches) goLandscape();
   const had=!!(SAVE.char&&SAVE.char.name); SAVE.char=Object.assign({gender:'f',hair:'#2a1a14',skin:'#f0c8a0'},SAVE.char||{},{name:nm}); save();
   $('#login').style.display='none';
@@ -2744,7 +2825,8 @@ function introScreen(go){
   document.body.appendChild(el); requestAnimationFrame(()=>el.classList.add('on'));
   $('#intgo').onclick=()=>{ tone(392,.15); chord([330,440,523],.5); el.classList.remove('on'); setTimeout(()=>{ el.remove(); go(); },450); };
 }
-$('#enter').onclick=enterGame; $('#lgnm').addEventListener('keydown',e=>{ if(e.key==='Enter') enterGame(); });
+lgView(); $('#enter').onclick=doLogin; $('#lgsign').onclick=doSignup; $('#lgguest').onclick=()=>enterGame(); $('#lgout').onclick=doLogout;
+['#lgnm','#lgpw'].forEach(s=>$(s).addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter') doLogin(); }));
 $('#wb').onclick=()=>{ if(started&&!modalOn) wardrobe(); };
 $('#pt').onclick=()=>{ if(started&&!modalOn) pantry(); };
 $('#mp').onclick=()=>{ if(started&&!modalOn) worldMap(); };
