@@ -2362,8 +2362,41 @@ const enterGame=()=>{ const nm=$('#lgnm').value.trim().slice(0,10); if(!nm){ $('
   ac(); tone(392,.2); if(matchMedia('(pointer:coarse)').matches) goLandscape();
   const had=!!(SAVE.char&&SAVE.char.name); SAVE.char=Object.assign({gender:'f',hair:'#2a1a14',skin:'#f0c8a0'},SAVE.char||{},{name:nm}); save();
   $('#login').style.display='none';
-  const begin=()=>{ worldMap.onEnter=()=>{ started=true; closeModal(); restorePos(); storyIntro(); netStart(); }; worldMap(); };
+  const begin=()=>introScreen(()=>{ started=true; closeModal(); restorePos(); storyIntro(); netStart(); });
   if(had) begin(); else creator(begin,true); };
+/* ── 시작 화면: 가게 소개 → 시작하기 ── */
+{ const st=document.createElement('style'); st.textContent=`
+#intro{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#140c08;overflow:hidden;font-family:"Noto Serif KR","Nanum Myeongjo",serif;color:#f6ead4;opacity:0;transition:opacity .6s}
+#intro.on{opacity:1}
+#intro .ibg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,8,5,.55),rgba(14,8,5,.82)),url(img/login.webp) center/cover no-repeat;filter:blur(1px)}
+#intro .ibox{position:relative;width:min(94vw,720px);max-height:96vh;overflow:auto;text-align:center;padding:18px 22px}
+#intro .ik{font:600 11px/1 "Noto Sans KR",sans-serif;letter-spacing:.42em;color:#e8b86a;margin-bottom:8px}
+#intro h1{margin:0;font-size:38px;font-weight:700;letter-spacing:.12em;color:#ffd9a0;text-shadow:0 0 22px rgba(255,160,40,.55)}
+#intro .il{width:56px;height:1px;background:linear-gradient(90deg,transparent,#e8b86a,transparent);margin:12px auto}
+#intro .id{font-size:14px;line-height:1.85;opacity:.92;margin:0 0 14px}
+#intro .ig{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+#intro .ic{border:1px solid rgba(232,184,106,.4);background:rgba(30,16,10,.55);border-radius:14px;padding:12px 10px;backdrop-filter:blur(4px)}
+#intro .ic b{display:block;font-size:13px;color:#ffd9a0;letter-spacing:.08em;margin:2px 0 4px}
+#intro .ic span{font:400 12px/1.65 "Noto Sans KR",sans-serif;opacity:.85}
+#intro .ie{font-size:22px}
+#intro .is{border:0;background:#e89a2e;color:#2a1608;font:700 17px "Noto Sans KR",sans-serif;letter-spacing:.2em;padding:12px 46px;border-radius:999px;border-bottom:4px solid #8a4a10;cursor:pointer;box-shadow:0 6px 24px rgba(232,154,46,.35)}
+#intro .is:active{transform:translateY(2px)}
+#intro .ih{margin-top:10px;font:400 11px "Noto Sans KR",sans-serif;opacity:.6;letter-spacing:.06em}
+@media (orientation:landscape) and (max-height:480px){ #intro h1{font-size:28px} #intro .id{font-size:12px;line-height:1.6;margin-bottom:8px} #intro .ig{gap:8px;margin-bottom:10px} #intro .ic{padding:8px} #intro .ic span{font-size:11px;line-height:1.5} #intro .ih{display:none} #intro .il{margin:8px auto} }
+@media (max-width:560px) and (orientation:portrait){ #intro .ig{grid-template-columns:1fr} }`; document.head.appendChild(st); }
+function introScreen(go){
+  const el=document.createElement('div'); el.id='intro';
+  el.innerHTML=`<div class="ibg"></div><div class="ibox"><div class="ik">LP CAFÉ &amp; BAR · JEJU</div><h1>NO WHISKY</h1><div class="il"></div>
+    <p class="id">제주시에 있는 LP 카페 겸 바.<br>낮에는 브런치와 커피를, 밤에는 칵테일과 위스키를 만들어요.</p>
+    <div class="ig">
+      <div class="ic"><div class="ie">☀️🌙</div><b>낮과 밤, 두 얼굴</b><span>낮엔 브런치와 카페 메뉴,<br>밤엔 칵테일과 위스키를 만들어요.</span></div>
+      <div class="ic"><div class="ie">📝</div><b>나만의 테이스팅 노트</b><span>마신 위스키의 향과 맛을<br>별점과 함께 기록해 두세요.</span></div>
+      <div class="ic"><div class="ie">🎮</div><b>놀수록 넓어지는 바</b><span>간단한 게임을 할수록 레벨이 오르고<br>만들 수 있는 메뉴가 늘어나요.</span></div>
+    </div>
+    <button class="is" id="intgo">시작하기</button><div class="ih">LP를 고르고, 한 잔을 만들고, 오늘의 맛을 기록하세요</div></div>`;
+  document.body.appendChild(el); requestAnimationFrame(()=>el.classList.add('on'));
+  $('#intgo').onclick=()=>{ tone(392,.15); chord([330,440,523],.5); el.classList.remove('on'); setTimeout(()=>{ el.remove(); go(); },450); };
+}
 $('#enter').onclick=enterGame; $('#lgnm').addEventListener('keydown',e=>{ if(e.key==='Enter') enterGame(); });
 $('#wb').onclick=()=>{ if(started&&!modalOn) wardrobe(); };
 $('#pt').onclick=()=>{ if(started&&!modalOn) pantry(); };
