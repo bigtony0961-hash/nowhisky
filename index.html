@@ -1363,8 +1363,8 @@ function storyTick(){ if(started&&!modalOn&&SAVE.story.pend) storyShow(); }
    UI 공통
 ========================================================= */
 let cleanup=null;
-function openModal(html){ if(cleanup){cleanup();cleanup=null} $('#modal').classList.remove('rpg','inv','vn','mapw'); $('#card').innerHTML=html; $('#modal').classList.add('on'); modalOn=true; }
-function closeModal(){ if(cleanup){cleanup();cleanup=null} $('#modal').classList.remove('on','rpg','inv','vn','mapw'); modalOn=false; p.pose='stand'; hud(); }
+function openModal(html){ if(cleanup){cleanup();cleanup=null} $('#modal').classList.remove('rpg','inv','vn','mapw','tnm'); $('#card').innerHTML=html; $('#modal').classList.add('on'); modalOn=true; }
+function closeModal(){ if(cleanup){cleanup();cleanup=null} $('#modal').classList.remove('on','rpg','inv','vn','mapw','tnm'); modalOn=false; p.pose='stand'; hud(); }
 function xbtn(){ return '<button class="x" id="cx">×</button>'; }
 function bindX(){ const x=$('#cx'); if(x) x.onclick=closeModal; }
 function menu(title,sub,btns,extra=''){
@@ -1680,6 +1680,19 @@ const TN={cat:'islay',sel:null,del:false,pre:null};
 .tnadd{width:100%;border:0;border-bottom:3px solid #b86a10;background:var(--o);color:#fff;border-radius:10px;padding:8px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;margin-bottom:6px}
 .tni{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--s2);color:var(--ink);padding:7px 9px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;text-align:left} .tni em{font-style:normal;color:var(--o);font-size:11px;flex:none} .tni.on{border-color:var(--o);background:rgba(232,154,46,.18)} .tnemp2{color:var(--sub);font-size:12px;text-align:center;margin:10px 0}
 .tnk{display:flex;align-items:flex-start;gap:6px;margin-top:6px} .tnk>span{flex:none;width:18px;font-weight:700;font-size:12px;padding-top:6px;color:var(--sub)} .tnk .chips{flex:1}
+#modal.tnm .card{background:linear-gradient(160deg,#3a2616,#241609)!important;border:2px solid #b8935a!important;box-shadow:0 12px 40px rgba(0,0,0,.65),inset 0 0 0 5px #2c1b0e,inset 0 0 0 6px rgba(216,179,119,.45)!important}
+#modal.tnm h2{font-family:"Noto Serif KR",serif;color:#ffe2ac;letter-spacing:.06em}
+#modal.tnm .tncats button{background:rgba(255,226,172,.08);color:#e9d5ad;border:1.5px solid rgba(216,179,119,.4)} #modal.tnm .tncats button.on{background:linear-gradient(#f0b24a,#c9811c);color:#2a1608;border-color:#ffe2ac;box-shadow:0 3px 10px rgba(0,0,0,.4)} #modal.tnm .tncats button.on b{color:#4a2a06}
+#modal.tnm .tnl{background:transparent;border:0;padding:0;width:186px}
+#modal.tnm .tnadd{background:linear-gradient(#f0b24a,#c9811c);color:#2a1608;border:0;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.4);font-family:"Noto Serif KR",serif}
+#modal.tnm .tni{background:linear-gradient(160deg,#4a3320,#2e1e11);border:1.5px solid rgba(216,179,119,.55);border-radius:12px;color:#f6e8c8;font-family:"Noto Serif KR",serif;box-shadow:0 3px 8px rgba(0,0,0,.4);position:relative;padding-left:24px} #modal.tnm .tni::before{content:"";position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:#d38b22;box-shadow:0 0 6px #d38b22} #modal.tnm .tni.on{border-color:#ffe2ac;background:linear-gradient(160deg,#6a4a2a,#3e2a17)} #modal.tnm .tni em{color:#ffc65a}
+#modal.tnm .tnemp2{color:#b9a47c}
+#modal.tnm .tnr{background:linear-gradient(#f7efdc,#eadcb9);color:#2e2318;border-radius:6px 16px 16px 6px;padding:14px 16px;box-shadow:inset 8px 0 14px -8px rgba(90,60,20,.45),0 4px 16px rgba(0,0,0,.5);font-family:"Noto Serif KR",serif;background-image:repeating-linear-gradient(transparent 0 27px,rgba(150,115,60,.14) 27px 28px)}
+#modal.tnm .tnr input[type=text],#modal.tnm .tnr input[type=number],#modal.tnm .tnr input[type=date]{background:transparent;border:0;border-bottom:2px solid #b8935a;border-radius:0;color:#2e2318;font-family:"Noto Serif KR",serif;font-size:15px;padding:6px 2px;color-scheme:light} #modal.tnm .tnr input::placeholder{color:#a8926a}
+#modal.tnm .tnr .chip{background:#fffaf0;color:#4a3a2a;border:1.5px solid #cdb78a;border-radius:999px;font-family:inherit} #modal.tnm .tnr .chip.on{background:#c9892b;color:#fff;border-color:#7a4a0c;box-shadow:0 2px 6px rgba(90,50,0,.35)}
+#modal.tnm .tnr .tnk>span{color:#8a6a3a} #modal.tnm .tnr h3{color:#7a5a2a} #modal.tnm .tnmore summary{color:#8a6a3a} #modal.tnm .tnst span{color:#d9891a;text-shadow:0 1px 0 #fff8} #modal.tnm .tnemp{color:#8a6a3a}
+#modal.tnm .tnr .b{background:linear-gradient(#e0a03a,#b8701a);color:#fff;border:0;border-radius:999px;box-shadow:0 3px 8px rgba(90,50,0,.4)} #modal.tnm .tnr .b.alt{background:transparent;color:#8a3a2a;border:1.5px solid #c88;box-shadow:none}
+.tnglass{flex:none;width:34px;height:42px}
 .tnmore{margin-top:8px;font-size:12px} .tnmore summary{cursor:pointer;color:var(--sub)} .tnst{white-space:nowrap}
 @media (max-width:560px){ .tnw{flex-direction:column} .tnl{width:100%;box-sizing:border-box} .tnr{max-height:none} }
 @media (orientation:landscape) and (max-height:480px){ .tnl{width:170px;padding:5px} .tnlist{max-height:30vh} .tnr{max-height:56vh} .itabs button{padding:4px 7px;font-size:11px} .tnr h3{margin:6px 0 3px} }`; document.head.appendChild(st); }
@@ -1694,7 +1707,7 @@ function tasteBook(cat,sel){
   openModal(`${xbtn()}<h2 style="margin:0 44px 6px 0">📝 내 테이스팅 노트</h2><div class="tncats">${TN_CATS.map(([k,l,e])=>`<button data-c="${k}" class="${TN.cat===k?'on':''}">${e} ${l}<b>${cnt(k)||''}</b></button>`).join('')}</div>
     <div class="tnw"><div class="tnl"><button class="tnadd" id="tnadd">＋ ${cn[1]} 노트 쓰기</button>
     <div class="tnlist">${list.length?list.map(n=>`<button class="tni${TN.sel===n.id?' on':''}" data-id="${n.id}"><span>${esc(n.name)}</span><em>${'★'.repeat(n.stars)}</em></button>`).join(''):'<p class="tnemp2">아직 없어요</p>'}</div></div>
-    <div class="tnr" id="tnr"></div></div>`);  $('#modal').classList.add('inv'); bindX();
+    <div class="tnr" id="tnr"></div></div>`);  $('#modal').classList.add('inv','tnm'); bindX();
   document.querySelectorAll('#card .tncats button').forEach(b=>b.onclick=()=>tasteBook(b.dataset.c,null));
   document.querySelectorAll('#card .tni').forEach(b=>b.onclick=()=>tasteBook(undefined,b.dataset.id));
   $('#tnadd').onclick=()=>{ TN.pre=null; tasteBook(undefined,'new'); };
@@ -1705,13 +1718,13 @@ function tnCard(){
   const old=SAVE.tnotes.find(n=>n.id===TN.sel), t=new Date(), iso=new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,10);
   const d=old?JSON.parse(JSON.stringify(old)):{id:null,cat:TN.cat,name:(TN.pre&&TN.pre.name)||'',abv:'',date:iso,stars:3,color:'',aroma:[],taste:[],finish:'',memo:''};
   const row=(key,arr,sw)=>`<div class="chips" data-key="${key}">${arr.map(([v,x])=>`<button class="chip" data-v="${v}">${sw?`<i class="tnsw" style="background:${x}"></i>`:x+' '}${v}</button>`).join('')}</div>`;
-  box.innerHTML=`<div class="tnrow"><div style="flex:2"><input type="text" id="tnn" maxlength="30" autocomplete="off" placeholder="위스키 이름 · 예: ${({islay:'라가불린 16',speyside:'글렌피딕 12',highland:'달모어 12',scotch:'조니워커 블랙',bourbon:'메이커스 마크',rye:'리튼하우스 라이',irish:'제임슨',japan:'야마자키 12'})[TN.cat]||'병 이름'}" value="${esc(d.name)}"></div><div class="tnst" id="tns" style="flex:none"></div></div>
+  box.innerHTML=`<div class="tnrow" style="align-items:center"><svg class="tnglass" viewBox="0 0 34 42"><path d="M4 3h26l-3 32q-.4 5-5 5h-10q-4.600 0-5-5Z" fill="#fffdf5" fill-opacity=".55" stroke="#8a6a3a" stroke-width="1.6"/><path id="tngl" d="M5.400 17h23.200l-1.700 18q-.3 3.500-4 3.500h-11.800q-3.700 0-4-3.500Z" fill="${(TN_COLOR.find(x=>x[0]===d.color)||[0,'#d38b22'])[1]}"/><path d="M9 7l1.500 24" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></svg><div style="flex:2"><input type="text" id="tnn" maxlength="30" autocomplete="off" placeholder="위스키 이름 · 예: ${({islay:'라가불린 16',speyside:'글렌피딕 12',highland:'달모어 12',scotch:'조니워커 블랙',bourbon:'메이커스 마크',rye:'리튼하우스 라이',irish:'제임슨',japan:'야마자키 12'})[TN.cat]||'병 이름'}" value="${esc(d.name)}"></div><div class="tnst" id="tns" style="flex:none"></div></div>
     <div class="tnk"><span>향</span>${row('aroma',TN_AROMA)}</div><div class="tnk"><span>맛</span>${row('taste',TN_TASTE)}</div>
     <input type="text" id="tnm" maxlength="60" autocomplete="off" placeholder="한 줄 메모" value="${esc(d.memo)}" style="margin-top:6px">
     <details class="tnmore"><summary>더 적기 (도수·색·여운·날짜)</summary><div class="tnrow"><div><h3>도수 %</h3><input type="number" id="tna" min="0" max="80" step="0.1" value="${d.abv}"></div><div><h3>날짜</h3><input type="date" id="tnd" value="${d.date}"></div></div><h3>색</h3>${row('color',TN_COLOR,true)}<h3>여운</h3>${row('finish',TN_FIN)}</details>
     <div class="tnerr" id="tne"></div><div class="row"><button class="b" id="tnsv">${old?'수정 저장':'저장'}</button>${old?'<button class="b alt" id="tndl">삭제</button>':''}</div>`;  const paint=()=>{ $('#tns').innerHTML=[1,2,3,4,5].map(i=>`<span data-s="${i}">${i<=d.stars?'★':'☆'}</span>`).join('');
     document.querySelectorAll('#tns [data-s]').forEach(e=>e.onclick=()=>{ d.stars=+e.dataset.s; paint(); });
-    document.querySelectorAll('#tnr .chips').forEach(c=>{ const k=c.dataset.key; c.querySelectorAll('.chip').forEach(b=>{ const v=b.dataset.v, on=Array.isArray(d[k])?d[k].includes(v):d[k]===v; b.classList.toggle('on',on); }); }); };
+    document.querySelectorAll('#tnr .chips').forEach(c=>{ const k=c.dataset.key; c.querySelectorAll('.chip').forEach(b=>{ const v=b.dataset.v, on=Array.isArray(d[k])?d[k].includes(v):d[k]===v; b.classList.toggle('on',on); }); }); const gl=$('#tngl'); if(gl){ const c=TN_COLOR.find(x=>x[0]===d.color); gl.setAttribute('fill',c?c[1]:'#d38b22'); } };
   document.querySelectorAll('#tnr .chips').forEach(c=>c.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ const k=c.dataset.key, v=b.dataset.v;
     if(Array.isArray(d[k])){ const i=d[k].indexOf(v); if(i>=0) d[k].splice(i,1); else d[k].push(v); } else d[k]=d[k]===v?'':v; paint(); }));
   paint();
