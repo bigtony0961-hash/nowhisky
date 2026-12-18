@@ -1621,9 +1621,9 @@ const WH=[
 function whiskyBook(open){
   ach('whisky');
   if(open){ const w=WH.find(x=>x.n===open); if(w) return whiskyDetail(w); }
-  openModal(`${xbtn()}<h2>📖 위스키 도감</h2><p class="sub">선반의 병들을 스타일별로 알아보세요. (일반적인 스타일 설명이며 이 가게의 실제 메뉴는 아니에요)</p>
+  openModal(`${xbtn()}<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-right:44px"><h2 style="margin:0">📖 위스키 도감</h2><button class="b" id="nb" style="width:auto;margin:0;padding:7px 14px;font-size:13px;white-space:nowrap">📝 내 테이스팅 노트 ${(SAVE.tnotes||[]).length}</button></div><p class="sub">선반의 병들을 스타일별로 알아보세요. (일반적인 스타일 설명이며 이 가게의 실제 메뉴는 아니에요)</p>
     <div class="opts">${WH.map((w,i)=>`<button class="opt" data-i="${i}"><b>${w.n}</b> ${SAVE.notes[w.n]?`<span style="color:var(--o)">${"★".repeat(SAVE.notes[w.n].stars)} 📝</span>`:""}<br><span style="font-size:12px;color:var(--sub)">${w.sum}</span></button>`).join('')}</div>
-    <button class="b alt" id="q">🥃 시음 퀴즈 도전</button><button class="b alt" id="nb">📝 나만의 테이스팅 노트 (${(SAVE.tnotes||[]).length}개)</button>`);
+    <button class="b alt" id="q">🥃 시음 퀴즈 도전</button>`);
   bindX(); document.querySelectorAll('#card .opt').forEach(el=>el.onclick=()=>whiskyDetail(WH[+el.dataset.i]));
   $('#q').onclick=()=>runGame('whisky','위스키 시음',whiskyQuiz); $('#nb').onclick=()=>tasteBook();
 }
@@ -1633,10 +1633,10 @@ function whiskyDetail(w){
     <p class="sub" style="margin-top:10px">${w.desc}</p>
     <h3>🥃 이렇게 마셔요</h3><p class="sub">${w.tip}</p>
     <h3>🧀 어울리는 안주</h3><p class="sub">${w.pair}</p>
-    <h3>📝 나의 테이스팅 노트</h3>${noteView(w.n)}
-    <button class="b alt" id="wn">${SAVE.notes[w.n]?"노트 수정하기":"노트 쓰기"}</button>
+    <h3>📝 내 테이스팅 노트 (${(SAVE.tnotes||[]).filter(n=>n.cat===TN_OF(w.n)).length}개)</h3><p class="sub">마셔 본 병 이름을 직접 적어 ${(TN_CATS.find(c=>c[0]===TN_OF(w.n))||[0,"기타"])[1]} 칸에 저장해요.</p>
+    <button class="b alt" id="wn">📝 이 종류로 노트 쓰기</button>
     <button class="b" id="od">이 스타일로 한 잔 주문</button><button class="b alt" id="bk">도감으로</button>`);
-  bindX(); $('#bk').onclick=()=>whiskyBook(); $('#wn').onclick=()=>noteEdit(w);
+  bindX(); $('#bk').onclick=()=>whiskyBook(); $('#wn').onclick=()=>{ TN.pre={cat:TN_OF(w.n),name:''}; tasteBook(TN_OF(w.n),'new'); };
   $('#od').onclick=()=>{ serve(w.n); closeModal(); toast(`바텐더가 "${w.n}" 한 잔을 건네요`); };
 }
 
@@ -1661,12 +1661,13 @@ function noteEdit(w){
     if(first){ SAVE.coins+=5; toast('📝 노트 저장 · 💰+5'); } else toast('📝 노트를 고쳤어요'); save(); hud(); ach('tasting'); whiskyDetail(w); };
 }
 /* ── 나만의 테이스팅 노트 — 카테고리별로 위스키를 직접 추가 · localStorage 저장 ── */
-const TN_CATS=[['bourbon','버번','🌽'],['scotch','스카치','🏴'],['irish','아이리시','☘️'],['japan','재패니즈','🌸'],['etc','기타','🌐']];
+const TN_CATS=[['islay','아일라','🔥'],['speyside','스페이사이드','🍎'],['highland','하이랜드','⛰️'],['scotch','스카치 기타','🏴'],['bourbon','버번','🌽'],['rye','라이','🌾'],['irish','아이리시','☘️'],['japan','재패니즈','🌸'],['etc','기타','🌐']];
+const TN_OF=n=>/아일라/.test(n)?'islay':/스페이사이드/.test(n)?'speyside':/하이랜드/.test(n)?'highland':/셰리|블렌디드|스카치/.test(n)?'scotch':/버번/.test(n)?'bourbon':/라이/.test(n)?'rye':/아이리시/.test(n)?'irish':/재패/.test(n)?'japan':'etc';
 const TN_COLOR=[['연한 금색','#ecd27e'],['호박색','#d38b22'],['구리색','#b4602c'],['짙은 갈색','#5c3518']];
 const TN_AROMA=[['바닐라','🍦'],['카라멜','🍮'],['오크','🪵'],['과일','🍎'],['스파이스','🌶️'],['피트/스모크','🔥'],['꽃','🌸'],['견과','🥜']];
 const TN_TASTE=[['달콤함','🍬'],['고소함','🥜'],['매콤함','🌶️'],['쌉싸름','☕'],['과실미','🍊'],['스모키','💨']];
 const TN_FIN=[['짧음','▂'],['중간','▂▄'],['김','▂▄▆']];
-const TN={cat:'bourbon',sel:null,del:false};
+const TN={cat:'islay',sel:null,del:false,pre:null};
 { const st=document.createElement('style'); st.textContent=`
 .tnw{display:flex;gap:10px;align-items:flex-start} .tnl{flex:none;width:230px;background:var(--s2);border:3px solid var(--line);border-radius:16px;padding:8px} .tnr{flex:1;min-width:0;max-height:64vh;overflow:auto;padding-right:2px}
 .tnh{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:4px 0 6px} .tnh button{border:0;border-bottom:3px solid #b86a10;background:var(--o);color:#fff;border-radius:10px;padding:5px 10px;font-size:12px;font-family:inherit;cursor:pointer}
@@ -1679,7 +1680,7 @@ const TN={cat:'bourbon',sel:null,del:false};
 @media (orientation:landscape) and (max-height:480px){ .tnl{width:170px;padding:5px} .tnlist{max-height:30vh} .tnr{max-height:56vh} .itabs button{padding:4px 7px;font-size:11px} .tnr h3{margin:6px 0 3px} }`; document.head.appendChild(st); }
 function tnMigrate(){ if(SAVE.tnotes) return; SAVE.tnotes=[];
   Object.entries(SAVE.notes||{}).forEach(([k,d])=>{ const w=(typeof WH!=='undefined'?WH:[]).find(x=>x.n===k), s=k+' '+(w?w.reg:'');
-    const cat=/버번|켄터키|미국|bourbon/i.test(s)?'bourbon':/스카치|스코|scotch|몰트|스페이사이드|아일라/i.test(s)?'scotch':/아이리시|아일랜드/.test(s)?'irish':/일본|재패|japan/i.test(s)?'japan':'etc';
+    const cat=TN_OF(s);
     SAVE.tnotes.push({id:'m'+SAVE.tnotes.length,cat,name:k,abv:'',date:new Date().toISOString().slice(0,10),stars:d.stars||3,color:'',aroma:((d.tags&&d.tags.향)||[]).filter(x=>TN_AROMA.some(a=>a[0]===x)),taste:[],finish:'',memo:(d.text||'').slice(0,60)}); }); save(); }
 function tasteBook(cat,sel){
   tnMigrate(); if(cat) TN.cat=cat; if(sel!==undefined){ TN.sel=sel; TN.del=false; }
@@ -1698,9 +1699,9 @@ function tasteBook(cat,sel){
 function tnCard(){
   const box=$('#tnr'); if(!TN.sel){ box.innerHTML='<div class="tnemp">🥃<br>왼쪽에서 위스키를 고르거나<br>[＋ 추가]로 새 노트를 써 보세요.</div>'; return; }
   const old=SAVE.tnotes.find(n=>n.id===TN.sel), t=new Date(), iso=new Date(t.getTime()-t.getTimezoneOffset()*60000).toISOString().slice(0,10);
-  const d=old?JSON.parse(JSON.stringify(old)):{id:null,cat:TN.cat,name:'',abv:'',date:iso,stars:3,color:'',aroma:[],taste:[],finish:'',memo:''};
+  const d=old?JSON.parse(JSON.stringify(old)):{id:null,cat:TN.cat,name:(TN.pre&&TN.pre.name)||'',abv:'',date:iso,stars:3,color:'',aroma:[],taste:[],finish:'',memo:''};
   const row=(key,arr,sw)=>`<div class="chips" data-key="${key}">${arr.map(([v,x])=>`<button class="chip" data-v="${v}">${sw?`<i class="tnsw" style="background:${x}"></i>`:x+' '}${v}</button>`).join('')}</div>`;
-  box.innerHTML=`<div class="tnrow"><div style="flex:2"><h3>위스키 이름</h3><input type="text" id="tnn" maxlength="30" autocomplete="off" placeholder="예: 메이커스 마크" value="${esc(d.name)}"></div><div><h3>도수(선택)</h3><input type="number" id="tna" min="0" max="80" step="0.1" placeholder="%" value="${d.abv}"></div></div>
+  box.innerHTML=`<div class="tnrow"><div style="flex:2"><h3>위스키 이름</h3><input type="text" id="tnn" maxlength="30" autocomplete="off" placeholder="예: ${({islay:'라가불린 16',speyside:'글렌피딕 12',highland:'달모어 12',scotch:'조니워커 블랙',bourbon:'메이커스 마크',rye:'리튼하우스 라이',irish:'제임슨',japan:'야마자키 12'})[TN.cat]||'병 이름'}" value="${esc(d.name)}"></div><div><h3>도수(선택)</h3><input type="number" id="tna" min="0" max="80" step="0.1" placeholder="%" value="${d.abv}"></div></div>
     <div class="tnrow"><div><h3>날짜</h3><input type="date" id="tnd" value="${d.date}"></div><div><h3>별점</h3><div class="tnst" id="tns"></div></div></div>
     <h3>색</h3>${row('color',TN_COLOR,true)}<h3>향 (여러 개)</h3>${row('aroma',TN_AROMA)}<h3>맛 (여러 개)</h3>${row('taste',TN_TASTE)}<h3>여운</h3>${row('finish',TN_FIN)}
     <h3>한 줄 메모</h3><input type="text" id="tnm" maxlength="60" autocomplete="off" placeholder="예: 첫 모금은 달콤하고 끝에 오크 향이 남아요" value="${esc(d.memo)}"><div class="tnerr" id="tne"></div>
