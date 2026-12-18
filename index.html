@@ -139,6 +139,7 @@ canvas.g{display:block;margin:6px auto;width:100%;max-width:320px;background:#3b
 
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
+<script src="chars.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script>
 /* =========================================================
@@ -863,7 +864,7 @@ function glbAnim(ch,t,s){ const G=ch.glb; const dt=G.last==null?0:Math.min(.1,t-
   else G.wrap.position.y=s.moving?Math.abs(Math.sin(t*10))*.06:0;
   G.wrap.position.y+=0; }
 function makeChar(o){ if(PIXEL) return makeCharPixel(o);
-  const proc=REALISTIC?makeCharReal(o):makeCharChibi(o); if(CEL) addOutline(proc.group);
+  const fig=!!(o.fig&&window.makeCharFigure); const proc=fig?makeCharFigure(o):(REALISTIC?makeCharReal(o):makeCharChibi(o)); if(CEL&&!fig) addOutline(proc.group);
   const root=new THREE.Group(); root.add(proc.group); const ch={group:root,parts:proc.parts,hip:proc.hip,proc};
   const name=o.model||('guest_'+(o.gender||'f')); loadGlbInto(ch,name); return ch; }
 function makeCharReal(o){
@@ -990,15 +991,15 @@ function syncChar(force){ fixWorn(); const o=outfit(); const key=JSON.stringify(
   if(force||key!==curKey){ if(pChar){ scene.remove(pChar.group); disposeChar(pChar.group); } pChar=makeChar(o); if(myName()){ const ns=nameSprite(myName(),'#46d27a'); ns.position.set(0,3.7,0); pChar.group.add(ns); } scene.add(pChar.group); curKey=key; wornDebug(o); } }
 /* 바텐더 3명 — 이름·말투는 마음대로 고쳐 쓰세요 (name, hello, fav) */
 const BT=[
-  {id:'bartA',name:'Jinsu',z:7.5,style:{gender:'m',body:'#d6bf9f',bottom:'#3a3532',apron:'#33302d',splat:true,rings:true,boots:true,cuff:true,wide:1.3,faceImg:'tex/face2_jinsu.png',aprImg:'tex/apron_jinsu.png',hair:'#2a1f1a',hairStyle:'wavy',skin:'#ecc7a2',sleeve:'rolled',open:true,bracelet:true,faceTex:[185,95,135,155],model:'jinsu'},
+  {id:'bartA',name:'Jinsu',z:7.5,style:{gender:'m',body:'#d6bf9f',bottom:'#3a3532',apron:'#33302d',splat:true,rings:true,boots:true,cuff:true,wide:1.3,faceImg:'tex/face2_jinsu.png',aprImg:'tex/apron_jinsu.png',hair:'#2a1f1a',hairStyle:'wavy',skin:'#ecc7a2',sleeve:'rolled',open:true,bracelet:true,faceTex:[185,95,135,155],model:'jinsu',fig:'jinsu'},
    hello:'어서 오세요. 노위스키예요. 오늘은 어떤 분위기로 쉬다 가실래요?',fav:'한라봉 하이볼'},
-  {id:'bartB',name:'Dana',z:9.5,style:{gender:'f',body:'#efeae0',bottom:'#3a3a3a',apron:'#3a3a3a',skirt:true,tights:'#4a403c',boots:true,faceImg:'tex/face2_dana.png',skirtImg:'tex/skirt_dana.png',hair:'#2e221c',hairStyle:'long',skin:'#f2d3b6',sleeve:'short',faceTex:[378,145,130,155],model:'dana'},
+  {id:'bartB',name:'Dana',z:9.5,style:{gender:'f',body:'#efeae0',bottom:'#3a3a3a',apron:'#3a3a3a',skirt:true,tights:'#4a403c',boots:true,faceImg:'tex/face2_dana.png',skirtImg:'tex/skirt_dana.png',hair:'#2e221c',hairStyle:'long',skin:'#f2d3b6',sleeve:'short',faceTex:[378,145,130,155],model:'dana',fig:'dana'},
    hello:'안녕하세요, 오늘 트리 앞 사진은 찍으셨어요? 따뜻한 한 잔부터 드릴까요?',fav:'유채꿀 핫 토디'},
-  {id:'bartC',name:'Rebecca',z:11.5,style:{gender:'f',body:'#d8c3a6',bottom:'#ece7de',apron:'#a0622a',wide:1.4,cargo:true,bag:true,faceImg:'tex/face2_rebecca.png',aprImg:'tex/apron_rebecca.png',hair:'#2a2019',hairStyle:'bun',camera:true,skin:'#f0cdb0',sleeve:'short',faceTex:[622,148,130,150],model:'rebecca'},
+  {id:'bartC',name:'Rebecca',z:11.5,style:{gender:'f',body:'#d8c3a6',bottom:'#ece7de',apron:'#a0622a',wide:1.4,cargo:true,bag:true,faceImg:'tex/face2_rebecca.png',aprImg:'tex/apron_rebecca.png',hair:'#2a2019',hairStyle:'bun',camera:true,skin:'#f0cdb0',sleeve:'short',faceTex:[622,148,130,150],model:'rebecca',fig:'rebecca'},
    hello:'어서 오세요! 제주 재료로 만든 칵테일도 있으니 편하게 물어봐 주세요.',fav:'오메기 뮬'}
 ];
 bx(1,.6,7.4,mat(0xe6c898),12.5,.3,9.5,scene,false);   // 바 안쪽 바닥을 살짝 높여 바텐더가 잘 보이게
-BT.forEach((b,i)=>{ b.ch=makeChar(b.style); if(b.ch.parts&&b.ch.parts.head){ b.ch.parts.head.scale.setScalar(1.26); b.ch.parts.head.position.y+=.2; } b.ch.group.position.set(12.42,.6,b.z); b.ch.group.scale.setScalar(.9); b.ch.group.rotation.y=-Math.PI/2; b.fy=-Math.PI/2; scene.add(b.ch.group);
+BT.forEach((b,i)=>{ b.ch=makeChar(b.style); if(b.ch.parts&&b.ch.parts.head&&!b.ch.parts.fig){ b.ch.parts.head.scale.setScalar(1.26); b.ch.parts.head.position.y+=.2; } b.ch.group.position.set(12.42,.6,b.z); b.ch.group.scale.setScalar(.9); b.ch.group.rotation.y=-Math.PI/2; b.fy=-Math.PI/2; scene.add(b.ch.group);
   const cvn=document.createElement('canvas'); cvn.width=256; cvn.height=80; const g=cvn.getContext('2d');
   g.fillStyle='rgba(20,14,10,.78)'; g.beginPath(); if(g.roundRect) g.roundRect(8,10,240,60,30); else g.rect(8,10,240,60); g.fill(); g.lineWidth=3; g.strokeStyle='#D4A853'; g.stroke();
   g.fillStyle='#F7EBD3'; g.font='bold 34px "Noto Sans KR",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(b.name,128,41);

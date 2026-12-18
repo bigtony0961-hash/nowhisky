@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>노위스키 캐릭터 시트</title>
+<style>body{margin:0;background:#8a8f9a;font-family:sans-serif;color:#fff}#c{display:block;margin:0 auto;height:calc(100vh - 30px);width:auto}#bar{padding:6px;text-align:center}</style></head>
+<body><div id="bar">캐릭터: <b id="who"></b> · 각도: <b id="ang"></b></div><canvas id="c" width="720" height="900"></canvas>
+<script src="lib/three.min.js"></script><script src="chars.js"></script>
+<script>
+/* 캐릭터 렌더 도구: 투명 배경 PNG 로 6방향 렌더. 콘솔/주소창에서 ?fig=jinsu&a=0 처럼 미리 볼 수 있어요. */
+const W=720,H=900, cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true}); R.setSize(W,H,false); R.setClearColor(0x000000,0); R.shadowMap.enabled=false;
+const scene=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(24,W/H,.1,50);
+scene.add(new THREE.HemisphereLight(0xfff4e6,0xd9b896,.75));
+const key=new THREE.DirectionalLight(0xfff0dc,.85); key.position.set(2.6,4.5,4.2); scene.add(key);
+const fill=new THREE.DirectionalLight(0xbfd2ff,.25); fill.position.set(-3.5,2.2,2.5); scene.add(fill);
+const rim=new THREE.DirectionalLight(0xffe2b8,.6); rim.position.set(-1.5,3.5,-4); scene.add(rim);
+const ANG={front:0,left:90,right:-90,back:180,front_left45:45,front_right45:-45}; /* 캐릭터는 +z 를 보고, 캐릭터의 왼쪽은 +x */
+let cur=null;
+function show(fig){ if(cur){ scene.remove(cur.group); } cur=makeCharFigure({fig}); const par=cur.parts; scene.add(cur.group); cur.group.position.y=0; document.getElementById('who').textContent=fig; return cur; }
+function render(fig,name,zoom){ if(!cur||cur.fig!==fig){ show(fig); cur.fig=fig; } const a=(ANG[name]!=null?ANG[name]:+name)*Math.PI/180; document.getElementById('ang').textContent=name;
+  const hgt=3.55, d=8.4, cy=1.72; cam.position.set(Math.sin(a)*d,cy+.25,Math.cos(a)*d); cam.lookAt(0,cy,0); if(zoom){ cam.position.set(Math.sin(a)*3.2,2.92,Math.cos(a)*3.2); cam.lookAt(0,2.85,0); } cam.updateProjectionMatrix(); R.render(scene,cam); return cv.toDataURL('image/png'); }
+/* ── GLB 내보내기: 지금 포즈 그대로(정적 메시) 를 .glb 로 저장해요. 뼈대·애니메이션은 들어 있지 않아요. ── */
+function exportGLB(root){ root.updateMatrixWorld(true);
+  const bins=[], bufferViews=[], accessors=[], meshes=[], nodes=[], materials=[], textures=[], images=[], samplers=[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}];
+  const matIdx=new Map(), texIdx=new Map(); let byteLen=0;
+  const addView=(typedArray,target)=>{ const u8=new Uint8Array(typedArray.buffer,typedArray.byteOffset,typedArray.byteLength); const pad=(4-(byteLen%4))%4; if(pad){ bins.push(new Uint8Array(pad)); byteLen+=pad; } bufferViews.push({buffer:0,byteOffset:byteLen,byteLength:u8.length,target}); bins.push(u8); byteLen+=u8.length; return bufferViews.length-1; };
+  const addViewRaw=(u8)=>{ const pad=(4-(byteLen%4))%4; if(pad){ bins.push(new Uint8Array(pad)); byteLen+=pad; } bufferViews.push({buffer:0,byteOffset:byteLen,byteLength:u8.length}); bins.push(u8); byteLen+=u8.length; return bufferViews.length-1; };
+  const texOf=(tex)=>{ if(texIdx.has(tex)) return texIdx.get(tex); const c=tex.image; if(!c||!c.toDataURL){ texIdx.set(tex,-1); return -1; } const b64=c.toDataURL('image/png').split(',')[1], bin=atob(b64), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    images.push({bufferView:addViewRaw(u8),mimeType:'image/png'}); textures.push({sampler:0,source:images.length-1}); texIdx.set(tex,textures.length-1); return textures.length-1; };
+  const matOf=(m,hasUV)=>{ const key=m.uuid+(hasUV?'u':''); if(matIdx.has(key)) return matIdx.get(key); const col=(m.color||new THREE.Color(1,1,1)).clone().convertSRGBToLinear(); /* glTF 는 선형 색 */ const gm={name:m.type,pbrMetallicRoughness:{baseColorFactor:[col.r,col.g,col.b,m.transparent?(m.opacity==null?1:m.opacity):1],metallicFactor:m.metalness||0,roughnessFactor:m.roughness==null?1:m.roughness}};
+    if(m.map&&hasUV){ const ti=texOf(m.map); if(ti>=0) gm.pbrMetallicRoughness.baseColorTexture={index:ti}; }
+    if(m.emissive&&m.emissiveIntensity&&(m.emissive.r+m.emissive.g+m.emissive.b)>0) { const em=m.emissive.clone().convertSRGBToLinear(); gm.emissiveFactor=[Math.min(1,em.r*m.emissiveIntensity),Math.min(1,em.g*m.emissiveIntensity),Math.min(1,em.b*m.emissiveIntensity)]; }
+    if(m.side===THREE.DoubleSide) gm.doubleSided=true; if(m.transparent) gm.alphaMode='BLEND'; if(m.isMeshBasicMaterial) gm.extensions={KHR_materials_unlit:{}};
+    materials.push(gm); matIdx.set(key,materials.length-1); return materials.length-1; };
+  const nm=new THREE.Matrix3(), v=new THREE.Vector3();
+  root.traverse(o=>{ if(!o.isMesh||!o.geometry||o.visible===false) return; let vis=true; for(let p=o;p;p=p.parent) if(p.visible===false) vis=false; if(!vis) return;
+    const g=o.geometry, pos=g.attributes.position, nor=g.attributes.normal, uv=g.attributes.uv; if(!pos||!nor) return; const n=pos.count, P=new Float32Array(n*3), N=new Float32Array(n*3); nm.getNormalMatrix(o.matrixWorld);
+    const mn=[1e9,1e9,1e9], mx=[-1e9,-1e9,-1e9];
+    for(let i=0;i<n;i++){ v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld); P.set([v.x,v.y,v.z],i*3); for(let k=0;k<3;k++){ mn[k]=Math.min(mn[k],P[i*3+k]); mx[k]=Math.max(mx[k],P[i*3+k]); } v.fromBufferAttribute(nor,i).applyMatrix3(nm).normalize(); N.set([v.x,v.y,v.z],i*3); }
+    let I; if(g.index){ I=new Uint32Array(g.index.count); for(let i=0;i<I.length;i++) I[i]=g.index.getX(i); } else { I=new Uint32Array(n); for(let i=0;i<n;i++) I[i]=i; }
+    if(o.matrixWorld.determinant()<0){ for(let i=0;i<I.length;i+=3){ const t=I[i+1]; I[i+1]=I[i+2]; I[i+2]=t; } }
+    const attrs={POSITION:accessors.length}; accessors.push({bufferView:addView(P,34962),componentType:5126,count:n,type:'VEC3',min:mn,max:mx});
+    attrs.NORMAL=accessors.length; accessors.push({bufferView:addView(N,34962),componentType:5126,count:n,type:'VEC3'});
+    if(uv){ const U=new Float32Array(n*2); for(let i=0;i<n;i++){ U[i*2]=uv.getX(i); U[i*2+1]=uv.getY(i); } attrs.TEXCOORD_0=accessors.length; accessors.push({bufferView:addView(U,34962),componentType:5126,count:n,type:'VEC2'}); }
+    const ii=accessors.length; accessors.push({bufferView:addView(I,34963),componentType:5125,count:I.length,type:'SCALAR'});
+    meshes.push({primitives:[{attributes:attrs,indices:ii,material:matOf(o.material,!!uv)}]}); nodes.push({mesh:meshes.length-1,name:(o.name||'part')+'_'+meshes.length}); });
+  const json={asset:{version:'2.0',generator:'nowhisky charsheet'},scene:0,scenes:[{nodes:nodes.map((_,i)=>i)}],nodes,meshes,materials,accessors,bufferViews,buffers:[{byteLength:byteLen+((4-(byteLen%4))%4)}],extensionsUsed:['KHR_materials_unlit']};
+  if(textures.length){ json.textures=textures; json.images=images; json.samplers=samplers; }
+  let js=new TextEncoder().encode(JSON.stringify(json)); const jp=(4-(js.length%4))%4; if(jp){ const t=new Uint8Array(js.length+jp).fill(32); t.set(js); js=t; }
+  const total=new Uint8Array(byteLen+((4-(byteLen%4))%4)); let o2=0; bins.forEach(b=>{ total.set(b,o2); o2+=b.length; });
+  const out=new ArrayBuffer(12+8+js.length+8+total.length), dv=new DataView(out); dv.setUint32(0,0x46546C67,true); dv.setUint32(4,2,true); dv.setUint32(8,out.byteLength,true);
+  dv.setUint32(12,js.length,true); dv.setUint32(16,0x4E4F534A,true); new Uint8Array(out,20,js.length).set(js); const bo=20+js.length; dv.setUint32(bo,total.length,true); dv.setUint32(bo+4,0x004E4942,true); new Uint8Array(out,bo+8,total.length).set(total);
+  return {buffer:out,stats:{meshes:meshes.length,materials:materials.length,textures:textures.length,bytes:out.byteLength}}; }
+const q=new URLSearchParams(location.search); if(q.get('fig')){ render(q.get('fig'),q.get('a')||'front',q.get('z')==='1'); }
+</script></body></html>
