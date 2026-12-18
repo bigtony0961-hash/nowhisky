@@ -1467,20 +1467,20 @@ const VNIMG={bartA:['tex/vn_jinsu.png',320/430],bartB:['tex/vn_dana.png',240/310
 .vnp.talk{animation:vnta .32s ease-in-out infinite alternate}
 @keyframes vnbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.014)}}
 @keyframes vnta{from{transform:translateY(0)}to{transform:translateY(-4px)}}
-.vnb{position:relative;z-index:2;margin:0 8px 8px;padding:22px 26px 14px;min-height:92px;background:linear-gradient(#f4ecd8,#e6d9bb);color:#2a1f14;border:3px solid #33251a;border-radius:6px;box-shadow:inset 0 0 0 3px #e6d9bb,inset 0 0 0 5px #8a6a3a,0 8px 24px rgba(0,0,0,.7);font-family:"Noto Serif KR","Nanum Myeongjo",serif;cursor:pointer}
-.vnn{position:absolute;left:28px;top:-18px;background:#241a14;color:#ffd9a0;border:2px solid #b8935a;padding:3px 30px;font:700 15px "Noto Serif KR",serif;letter-spacing:.14em;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);white-space:nowrap}
-.vnn small{font:600 10px "Noto Sans KR",sans-serif;opacity:.7;margin-left:8px;letter-spacing:.08em}
-.vnm{font-size:15.5px;line-height:1.75;min-height:54px;padding-left:min(30%,230px)}
-.vnd{position:absolute;right:16px;bottom:8px;color:#4a3a2a;animation:rpgb .7s steps(2) infinite}
-.vnx{position:absolute;right:14px;top:-12px;z-index:3;background:#241a14;color:#cbb88f;border:2px solid #b8935a;border-radius:12px;font:600 11px "Noto Sans KR",sans-serif;padding:2px 10px;cursor:pointer}
-.vno{position:absolute;right:12px;bottom:calc(100% + 8px);z-index:3;display:grid;gap:6px;max-width:min(58%,460px);max-height:56vh;overflow:auto}
+.vnb{position:relative;z-index:2;margin:0 10px 10px;padding:24px 30px 14px;min-height:92px;background:linear-gradient(160deg,rgba(255,250,238,.97),rgba(240,228,202,.97));color:#2e2318;border:1.5px solid rgba(255,236,196,.9);border-radius:26px;box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 4px rgba(36,26,20,.55),inset 0 1px 0 #fff,inset 0 -10px 24px rgba(186,150,92,.18);font-family:"Noto Serif KR","Nanum Myeongjo",serif;cursor:pointer;backdrop-filter:blur(6px)}
+.vnn{position:absolute;left:34px;top:-17px;background:linear-gradient(#3a2b20,#241a14);color:#ffe2ac;border:1.5px solid #d8b377;padding:4px 24px;border-radius:999px;font:700 15px "Noto Serif KR",serif;letter-spacing:.14em;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.vnn small{font:600 10px "Noto Sans KR",sans-serif;opacity:.75;margin-left:8px;letter-spacing:.08em;padding:1px 7px;border:1px solid rgba(255,226,172,.5);border-radius:999px}
+.vnm{font-size:15.5px;line-height:1.8;min-height:54px;padding-left:min(30%,230px)}
+.vnd{position:absolute;right:22px;bottom:10px;color:#b08a4a;animation:rpgb .7s steps(2) infinite}
+.vnx{position:absolute;right:20px;top:-13px;z-index:3;background:rgba(36,26,20,.92);color:#e5d3ad;border:1.5px solid #d8b377;border-radius:999px;font:600 11px "Noto Sans KR",sans-serif;padding:3px 12px;cursor:pointer}
+.vno{position:absolute;right:14px;bottom:calc(100% + 10px);z-index:3;display:grid;gap:7px;max-width:min(58%,460px);max-height:56vh;overflow:auto;padding:2px}
 .vno.two{grid-template-columns:1fr 1fr;max-width:min(76%,640px)}
-.vno button{background:linear-gradient(#33261c,#1d1510);color:#f6e8c8;border:2px solid #b8935a;border-radius:6px;padding:8px 14px;font:600 13.5px "Noto Sans KR",sans-serif;text-align:left;cursor:pointer;line-height:1.35;box-shadow:0 3px 8px rgba(0,0,0,.5)}
-.vno button:hover,.vno button:active{background:#5a3e24;border-color:#ffd9a0}
-.vni{display:flex;gap:6px;margin-top:8px;padding-left:min(30%,230px)}
-.vni input{flex:1;min-width:0;border:2px solid #8a6a3a;border-radius:6px;background:#fffaf0;color:#2a1f14;padding:8px 10px;font:500 14px "Noto Sans KR",sans-serif}
-.vni button{border:2px solid #33251a;background:#e89a2e;color:#2a1608;border-radius:6px;font:700 13px "Noto Sans KR",sans-serif;padding:0 14px;cursor:pointer}
-@media (max-height:430px){ .vnp{height:min(60vh,250px)} .vnb{padding:20px 20px 10px;min-height:78px} .vnm{font-size:14px;line-height:1.6;min-height:44px} .vno button{padding:6px 10px;font-size:12.5px} }`; document.head.appendChild(st); }
+.vno button{background:linear-gradient(160deg,rgba(54,40,30,.94),rgba(28,20,15,.94));color:#f8ebcd;border:1.5px solid rgba(216,179,119,.85);border-radius:999px;padding:9px 18px;font:600 13.5px "Noto Sans KR",sans-serif;text-align:left;cursor:pointer;line-height:1.35;box-shadow:0 4px 12px rgba(0,0,0,.45);backdrop-filter:blur(4px);transition:transform .12s,background .12s}
+.vno button:hover,.vno button:active{background:linear-gradient(160deg,#8a5e30,#5a3c20);border-color:#ffe2ac;transform:translateX(-3px)}
+.vni{display:flex;gap:8px;margin-top:8px;padding-left:min(30%,230px)}
+.vni input{flex:1;min-width:0;border:1.5px solid #c8a36a;border-radius:999px;background:#fffaf0;color:#2e2318;padding:9px 16px;font:500 14px "Noto Sans KR",sans-serif;outline:none}
+.vni input:focus{border-color:#e89a2e;box-shadow:0 0 0 3px rgba(232,154,46,.25)}
+.vni button{border:0;background:linear-gradient(#f0a63a,#d9821c);color:#2a1608;border-radius:999px;font:700 13px "Noto Sans KR",sans-serif;padding:0 18px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.3)}@media (max-height:430px){ .vnp{height:min(60vh,250px)} .vnb{padding:20px 22px 10px;min-height:78px;border-radius:22px} .vnm{font-size:14px;line-height:1.6;min-height:44px} .vno button{padding:6px 10px;font-size:12.5px} }`; document.head.appendChild(st); }
 /* ── 바텐더 MBTI (바꾸려면 여기만 고치세요) ── */
 const MBTI={bartA:'ENTJ',bartB:'ENFP',bartC:'ENTP'};
 const T_PROB={bartA:.7,bartB:0,bartC:.6}; /* 답할 때 T(분석형)로 말할 확률. 나머지는 F(공감형) */
