@@ -2061,6 +2061,48 @@ function openShop(id,sel){
     SAVE.coins-=it.price; SAVE.owned.push(it.id); SAVE.worn[it.slot]=it.id; save(); hud(); chord([523,659,784],.8); toast(`${it.name} 구매 완료!`); openShop(id,sel); };
   const eq=$('#eq'); if(eq) eq.onclick=()=>{ SAVE.worn[it.slot]=it.id; save(); toast(`${it.name}을(를) 입었어요`); openShop(id,sel); };
 }
+/* =========================================================
+   모바일 게임 스타일 화면 배치 (프로필 · 왼쪽 둥근 버튼 · 오른쪽 상단 · 임무 칸)
+========================================================= */
+(function buildHudLayout(){
+  const st=$('#stage'), hd=document.querySelector('header'); if(!st||!hd) return;
+  const css=document.createElement('style'); css.textContent=`
+header{display:none!important}
+#radar{width:80px!important;height:80px!important;left:8px!important;top:8px!important}
+#prof{position:absolute;left:94px;top:8px;z-index:5;display:flex;align-items:center;gap:8px;min-width:150px;max-width:min(34vw,230px);height:42px;padding:3px 12px 3px 3px;background:rgba(20,14,10,.72);border:2px solid #e9e2d2;border-radius:24px;color:#fff;pointer-events:none}
+#prof .av{flex:none;width:34px;height:34px;border-radius:50%;background:#e89a2e;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:700;color:#2a1608;font-size:16px}
+#prof .pn{min-width:0;flex:1} #prof .nm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#prof .lv{display:inline-block;background:#46d27a;color:#0c2a16;border-radius:8px;padding:0 6px;font-size:10px;margin-right:4px}
+#prof .xp{height:6px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:3px;overflow:hidden} #prof .xp i{display:block;height:100%;background:linear-gradient(90deg,#ffd23a,#ff9a30)}
+#mis{left:94px!important;top:56px!important;max-width:min(40vw,250px)!important;pointer-events:auto!important;cursor:pointer}
+#lcol{position:absolute;left:8px;top:94px;z-index:5;display:flex;flex-direction:column;gap:6px}
+#lcol .wb,#rcol .wb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:48px;height:48px;border-radius:50%;padding:0;background:rgba(40,28,18,.82);border:2px solid #e9e2d2;color:#fff;font-size:20px;line-height:1.05;cursor:pointer}
+#lcol .wb small{font-size:9px;opacity:.95;margin-top:-1px}
+#rtop{position:absolute;right:8px;top:8px;z-index:5;display:flex;gap:6px;align-items:center}
+#rtop #hud{flex:none;background:rgba(20,14,10,.72)!important;color:#ffe9b8!important;border:2px solid #e9e2d2;border-radius:20px;padding:5px 12px!important;font-size:12px;max-width:none;white-space:nowrap}
+#rtop .wb{width:38px;height:38px;border-radius:50%;padding:0;font-size:16px;background:rgba(40,28,18,.82);border:2px solid #e9e2d2;color:#fff;cursor:pointer;overflow:hidden;white-space:nowrap;text-indent:0}
+#rtop #tm{width:auto;padding:0 12px;font-size:12px;border-radius:19px}
+#svb{right:8px!important;top:56px!important} #chb{top:104px!important} #netb{right:8px!important;top:152px!important}
+@media (max-height:420px){ #radar{width:68px!important;height:68px!important} #prof{left:82px;height:38px} #mis{left:82px!important;top:50px!important} #lcol{top:82px;gap:4px} #lcol .wb{width:44px;height:44px;font-size:18px} #svb{top:52px!important;width:38px!important;height:38px!important} #chb{top:94px!important;width:38px!important;height:38px!important} #netb{top:136px!important} }`;
+  document.head.appendChild(css);
+  const prof=document.createElement('div'); prof.id='prof'; prof.innerHTML='<div class="av" id="pav">?</div><div class="pn"><div class="nm"><span class="lv" id="plv">Lv1</span><span id="pnm"></span></div><div class="xp"><i id="pxp" style="width:0"></i></div></div>'; st.appendChild(prof);
+  const lcol=document.createElement('div'); lcol.id='lcol'; st.appendChild(lcol);
+  const lab=(id,icon,txt)=>{ const b=$('#'+id); b.innerHTML=`<span>${icon}</span><small>${txt}</small>`; lcol.appendChild(b); };
+  lab('mp','🗺️','한라산맵'); lab('pt','🧺','내 가방'); lab('wb','👕','옷장');
+  const rtop=document.createElement('div'); rtop.id='rtop'; st.appendChild(rtop); ['hud','tm','fs'].forEach(id=>rtop.appendChild($('#'+id)));
+  $('#fs').textContent='⛶'; $('#svb').title='메뉴 · 저장';
+  /* 임무 칸을 누르면 임무 목록 */
+  $('#mis').addEventListener('pointerdown',e=>{ e.stopPropagation(); if(started&&!modalOn) missionBoard(); });
+  const upd=()=>{ const c=SAVE.char||{}, n=c.name||'손님', tot=(typeof STORY!=='undefined'?STORY.length:1), dn=SAVE.story?SAVE.story.done:0;
+    $('#pav').textContent=[...n][0]||'?'; $('#pnm').textContent=n; $('#plv').textContent='Lv'+(dn+1); $('#pxp').style.width=Math.min(100,dn/Math.max(1,tot)*100)+'%'; };
+  upd(); setInterval(upd,700);
+})();
+function missionBoard(){
+  const chp=STORY[SAVE.story.done], cm=curMission();
+  openModal(`${xbtn()}<h2>📋 임무</h2><p class="sub">${chp?`<b>${chp.t}</b>`:'모든 이야기를 마쳤어요'}<br>👉 ${cm.text}</p>
+    <div class="opts">${MIS.filter(m=>!(m[3]==='night'&&isDay)&&!(m[3]==='day'&&!isDay)).map(m=>`<div class="opt" style="cursor:default">${SAVE.ach[m[0]]?'✅':'⬜'} ${m[1]}</div>`).join('')}</div>
+    <button class="b alt" id="mbmap">🗺️ 한라산맵 열기</button>`);
+  bindX(); $('#mbmap').onclick=()=>worldMap(); }
 </script>
 </body>
 </html>
