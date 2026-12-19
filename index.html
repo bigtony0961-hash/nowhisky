@@ -333,7 +333,8 @@ block(14,0,17,22); for(let y=1;y<=3;y++) for(let x=13;x<=16;x++) solid[y][x]=fal
 block(13,1,14,1); block(15,1,15,1); block(16,1,16,1); // 변기 칸 · 세면대 · 소변기
 for(let y=5;y<=6;y++) for(let x=13;x<=16;x++) solid[y][x]=false; block(16,5,16,6); block(11,7,17,7); // 바 옆 화장실 복도: 동쪽으로 뻗어요 · 끝 테이블 · 남쪽 벽
 block(1,10,1,10); block(1,16,1,16); // 구조 기둥 2개
-block(1,6,2,9);               // 크리스마스 트리
+block(1,6,2,9);               // 크리스마스 트리 + 블록 탑
+block(1,5,1,5);               // 입구 오른쪽 제단
 block(10,5,10,5); block(4,5,9,5); // 전신 거울 앞 자리               // LP 선반
 block(11,8,12,12);            // 바 카운터(11열) + 바텐더 자리(12열)
 block(3,20,5,21);             // 피아노
@@ -366,7 +367,7 @@ const OBJ=[
  {id:'shopFood', name:'식당(위층)', r:[7,1,8,3], stand:[3,1], act:()=>menu('🍽 식당','위층 식당은 곧 문을 열어요! (준비 중)',[['확인',closeModal,1]])},
  {id:'panel', name:'컬러 패널', r:[12,15,12,17], stand:[11,16], act:()=>menu('컬러 패널','벽을 장식한 노랑·파랑 줄무늬와 빨간 원의 큰 패널이에요.',[['똑같이 맞춰보기 (미니게임)',()=>runGame('panel','컬러 패널',panelGame)]])},
  {id:'fullMirror', name:'전신 거울', r:[8,5,9,5], stand:[8,6], act:()=>menu('🪞 전신 거울','노위스키 간판 아래 큰 거울이에요. 오늘의 내 모습이 비쳐요.',[['옷장 열어서 옷 갈아입기',wardrobe],['이름·성별·머리·피부 바꾸기',()=>creator(()=>{},false)]])},
- {id:'convexMirror', name:'둥근 거울', r:[1,5,1,5], stand:[2,5], act:()=>menu('🪞 둥근 볼록 거울','볼록한 거울 속에 반짝이는 트리와 간판 불빛이 둥글게 일그러져 비쳐요. 아래에는 "NO MUSIC NO LOVE NO WHISKY" 검은 테이프가 붙어 있어요.',[['확인',closeModal,1]])},
+ {id:'convexMirror', name:'둥근 거울', r:[1,5,1,5], stand:[2,5], act:()=>menu('🪞 둥근 거울','벽에 붙은 둥근 거울 세 개예요. 아래 거울에는 "NO MUSIC NO LOVE NO WHISKY" 검은 테이프가 붙어 있어요.',[['📸 거울 촬영',mirrorUI],['확인',closeModal,1]])},
  {id:'tree', name:'크리스마스 트리', r:[1,6,2,9], stand:[3,8], act:()=>treeMenu()},
  {id:'lp', name:'LP 선반', r:[5,5,8,5], stand:[6,6], act:()=>lpBrowser()},
  {id:'letters', name:'교환편지통', r:[4,5,4,5], stand:[4,6], act:()=>lettersMenu()},
@@ -684,37 +685,100 @@ function updateMirror(){ const M=MIRROR; if(!M.mesh) return; camera.updateMatrix
   renderer.setRenderTarget(M.rt); renderer.clear(); renderer.render(scene,vc);
   renderer.setRenderTarget(cur); pl.constant=1e6; M.mesh.visible=true; renderer.shadowMap.autoUpdate=sa; }
 
-/* ── 입구 오른쪽 벽: 둥근 볼록 거울 3개 + 'WHISKY NO MUSIC NO LOVE' 띠 + 책 더미 · 마른 풀 ── */
-{ const brass=mat(0xb8893a,{roughness:.35,emissive:0x3a2208,emissiveIntensity:.5});
-  function paintConvex(seed,script){ return ctex(256,256,(g,w,h)=>{
-    const bg=g.createRadialGradient(w*.45,h*.4,10,w/2,h/2,w*.62); bg.addColorStop(0,'#3a2616'); bg.addColorStop(.6,'#1c120b'); bg.addColorStop(1,'#080504'); g.fillStyle=bg; g.fillRect(0,0,w,h);
-    for(let i=0;i<22;i++){ const a=(i*47+seed*31)%360*Math.PI/180, d=30+((i*53+seed*17)%90); g.fillStyle=['rgba(255,214,140,.55)','rgba(255,120,90,.45)','rgba(140,210,255,.4)'][i%3]; g.beginPath(); g.arc(w/2+Math.cos(a)*d,h/2+Math.sin(a)*d*.8,3+(i%4)*1.6,0,7); g.fill(); }
-    g.save(); g.translate(w*(.42+seed*.04),h*.52); g.fillStyle='#14482a'; [[70,-70],[56,-30],[42,8]].forEach(([r,y])=>{ g.beginPath(); g.moveTo(-r,y+40); g.lineTo(0,y-30); g.lineTo(r,y+40); g.closePath(); g.fill(); });
-    ['#ff5a5a','#ffd04a','#fff2b0','#7dd0ff'].forEach((c,k)=>{ g.fillStyle=c; for(let j=0;j<7;j++){ g.beginPath(); g.arc(-34+((j*29+k*13)%68),-52+((j*23+k*17)%90),3.2,0,7); g.fill(); } }); g.fillStyle='#ffd04a'; g.beginPath(); g.arc(0,-72,5,0,7); g.fill(); g.restore();
-    if(script){ g.save(); g.translate(w/2,h*.64); g.rotate(-.16); g.fillStyle='#e6b04a'; g.shadowColor='#ff9a30'; g.shadowBlur=10; g.font='italic bold 36px "Brush Script MT",cursive,serif'; g.textAlign='center'; g.fillText('NOWHISKY',0,0); g.restore(); }
-    g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=5; g.beginPath(); g.arc(w*.5,h*.5,w*.42,3.6,4.7); g.stroke();
-    g.fillStyle='rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(w*.36,h*.3,34,20,-.6,0,7); g.fill(); }); }
-  [[.64,3.15,.47,1,true],[1.13,2.62,.3,2,false],[1.3,1.93,.62,3,false]].forEach(([x,y,r,sd,sc])=>{
-    const cm=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({map:paintConvex(sd,sc),color:0xdddddd})); cm.position.set(x,y,5.03); scene.add(cm);
-    const rg=new THREE.Mesh(new THREE.TorusGeometry(r,.045,10,44),brass); rg.position.set(x,y,5.05); rg.castShadow=true; scene.add(rg); });
-  const strip=ctex(512,64,(g,w,h)=>{ g.fillStyle='#0b0b0c'; g.fillRect(0,0,w,h); g.font='bold 22px sans-serif'; g.textAlign='left'; g.textBaseline='middle'; let x=34; [['NO',1],['MUSIC',0],['NO',1],['LOVE',0],['NO',1],['WHISKY',0]].forEach(([s,box])=>{ const tw=g.measureText(s).width; if(box){ g.fillStyle='#e8dcc0'; g.fillRect(x-4,h/2-14,tw+8,28); g.fillStyle='#120c08'; } else g.fillStyle='#e8dcc0'; g.fillText(s,x,h/2+1); x+=tw+(box?16:14); }); });
-  const sp=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.2),new THREE.MeshBasicMaterial({map:strip})); sp.position.set(1.0,1.1,5.03); scene.add(sp);
-  // 책·LP 더미와 마른 풀
-  [[.52,.1,.5,0x2a4a8a,.05],[.5,.3,.46,0xd9c9a0,-.04],[.55,.45,.42,0x8a2a2a,.06],[.5,.6,.38,0x2a6a4a,-.02]].forEach(([w,y,d,c,rz],i)=>{ const b=bx(w*1.5,.16,d,mat(c,{roughness:.7}),1.95,y-.0,5.4,scene,false); b.position.y=.12+i*.17; b.rotation.y=rz*3; });
-  cyl(.12,.1,.5,mat(0x3a2a1c,{roughness:.8}),1.2,.25,5.4,scene,false,10);
-  for(let k=0;k<9;k++){ const st=cyl(.01,.02,1.1+k%3*.2,mat(0xb89a6a,{roughness:.9}),1.2+Math.sin(k)*.08,.9,5.4+Math.cos(k)*.06,scene,false,5); st.rotation.z=(k-4)*.09; ball(.07,mat(0xe0cfa8,{roughness:.9}),1.2+(k-4)*.1,1.55+k%3*.12,5.4,scene,false).scale.set(1,1.8,1); }
+/* ── 입구 오른쪽 모서리: 둥근 거울 3개(실시간 반사 · 촬영) + 블록 탑 반가사유상 + 검은 천 제단 ── */
+const CORNER={discs:[],ovs:[],fr:0};
+{ const A=(g,m,x,y,z,par)=>{ const o=new THREE.Mesh(g,m); o.position.set(x,y,z); (par||scene).add(o); return o; };
+  const cvx=(w,h,fn)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t; };
+  const PZ=5.03;
+  /* 거울 3개: [반지름, x, y] — 벽면에 평평하게 */
+  const POS=[[.47,1.0,3.12],[.3,1.78,2.72],[.62,1.25,2.0]];
+  const rt=new THREE.WebGLRenderTarget(384,384,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
+  const vc=new THREE.PerspectiveCamera(), tm=new THREE.Matrix4(), bias=new THREE.Matrix4().set(.5,0,0,.5, 0,.5,0,.5, 0,0,.5,.5, 0,0,0,1);
+  const sm=new THREE.ShaderMaterial({uniforms:{t:{value:rt.texture},tm:{value:tm}},
+    vertexShader:'uniform mat4 tm; varying vec4 vU; void main(){ vU=tm*modelMatrix*vec4(position,1.0); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'uniform sampler2D t; varying vec4 vU; void main(){ vec3 c=texture2DProj(t,vU).rgb; gl_FragColor=vec4(c*vec3(.9,.95,1.0)+vec3(.04),1.0);}'});
+  const ring=new THREE.MeshStandardMaterial({color:0xb9bfc4,metalness:.8,roughness:.3});
+  POS.forEach(([r,x,y])=>{ CORNER.discs.push(A(new THREE.CircleGeometry(r,40),sm,x,y,PZ)); A(new THREE.TorusGeometry(r,.022,10,44),ring,x,y,PZ+.02); });
+  const clipP=new THREE.Plane(new THREE.Vector3(0,0,1),-PZ-.02), _cp=new THREE.Vector3(), _dr=new THREE.Vector3();
+  CORNER.update=(force)=>{ camera.updateMatrixWorld(); camera.getWorldPosition(_cp);
+    if(_cp.z<PZ+.3||Math.hypot(_cp.x-1.2,_cp.z-PZ)>11||_cp.y>9) return;
+    if(!force){ CORNER.fr=(CORNER.fr+1)%2; if(CORNER.fr) return; }
+    vc.position.set(_cp.x,_cp.y,2*PZ-_cp.z); _dr.set(0,0,-1).applyQuaternion(camera.quaternion); vc.up.set(0,1,0);
+    vc.lookAt(vc.position.x+_dr.x,vc.position.y+_dr.y,vc.position.z-_dr.z); vc.fov=camera.fov; vc.aspect=camera.aspect; vc.near=.05; vc.far=camera.far; vc.updateProjectionMatrix(); vc.updateMatrixWorld(); vc.matrixWorldInverse.copy(vc.matrixWorld).invert();
+    tm.copy(bias).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
+    const old=renderer.clippingPlanes, cur=renderer.getRenderTarget(), sa=renderer.shadowMap.autoUpdate;
+    renderer.clippingPlanes=[clipP]; renderer.shadowMap.autoUpdate=false; CORNER.discs.forEach(o=>o.visible=false); CORNER.ovs.forEach(o=>o.visible=false);
+    renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene,vc); renderer.setRenderTarget(cur);
+    CORNER.discs.forEach(o=>o.visible=true); CORNER.ovs.forEach(o=>o.visible=true); renderer.clippingPlanes=old; renderer.shadowMap.autoUpdate=sa; };
+  /* 주황 NoWhisky 글씨 (맨 위 거울) + 아래 거울에 붙인 검은 테이프 */
+  const script=cvx(512,192,(g,w,h)=>{ g.translate(w/2,h*.55); g.rotate(-.12); g.shadowColor='#ff8a1a'; g.shadowBlur=14; g.fillStyle='#ff9a30'; g.font='italic bold 112px "Brush Script MT","Segoe Script",cursive,serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('NoWhisky',0,0); g.shadowBlur=0; g.fillStyle='#ffb85a'; g.fillText('NoWhisky',0,-2); });
+  CORNER.ovs.push(A(new THREE.PlaneGeometry(.8,.3),new THREE.MeshBasicMaterial({map:script,transparent:true,depthWrite:false}),1.0,3.1,PZ+.006));
+  const tapeT=cvx(1024,94,(g,W,H)=>{ g.fillStyle='#0b0b0c'; g.fillRect(0,0,W,H); g.font='bold '+Math.round(H*.55)+'px sans-serif'; g.textBaseline='middle'; let x=30; for(let k=0;k<12&&x<W;k++){ [['NO',1],['MUSIC',0],['NO',1],['LOVE',0],['NO',1],['WHISKY',0]].forEach(([s,box])=>{ const tw=g.measureText(s).width; if(box){ g.fillStyle='#ece3cc'; g.fillRect(x-8,H*.14,tw+16,H*.72); g.fillStyle='#0b0b0c'; } else g.fillStyle='#ece3cc'; g.fillText(s,x,H*.52); x+=tw+(box?34:30); }); } });
+  const tp=A(new THREE.PlaneGeometry(.86,.08),new THREE.MeshBasicMaterial({map:tapeT,depthWrite:false}),1.25,1.62,PZ+.004); tp.rotation.z=-.05; CORNER.ovs.push(tp);
+
+  /* ── 시멘트 블록 탑 + 반가사유상 (트리 쪽에 바짝) ── */
+  const SZ=7.35, tx=(t)=>cvx(256,96,(g,W,H)=>{ g.fillStyle='#8d8d88'; g.fillRect(0,0,W,H); g.fillStyle='#b3342f'; g.font='bold 38px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,W/2,H/2); });
+  ['NO WHISKY','NO MUSIC','NO LOVE','NO MUSIC'].forEach((t,i)=>{ const o=A(new THREE.BoxGeometry(.62,.38,.62),new THREE.MeshLambertMaterial({map:tx(t)}),1.05+(i%2?.02:-.02),.19+i*.39,SZ); o.rotation.y=i%2?.1:-.08; o.castShadow=true; });
+  { const g=new THREE.Group(); g.position.set(1.05,1.56,SZ); g.rotation.y=.5; g.scale.setScalar(1.15); scene.add(g);
+    const br=new THREE.MeshStandardMaterial({color:0x9a7438,metalness:.65,roughness:.38}), br2=new THREE.MeshStandardMaterial({color:0x7a5a2a,metalness:.6,roughness:.45});
+    const seg=(a,b,r,m)=>{ const Av=new THREE.Vector3(...a),Bv=new THREE.Vector3(...b), d=Bv.clone().sub(Av); const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.9,d.length(),10),m); c.position.copy(Av.clone().add(Bv).multiplyScalar(.5)); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); g.add(c); };
+    A(new THREE.BoxGeometry(.5,.1,.42),br2,0,.05,0,g); A(new THREE.SphereGeometry(.2,12,8),br,0,.18,0,g).scale.set(1.3,.55,1);
+    seg([-.2,.16,.08],[.2,.16,.08],.075,br); seg([-.05,.27,.1],[.28,.2,.12],.07,br);
+    A(new THREE.CylinderGeometry(.115,.15,.4,12),br,0,.5,0,g); A(new THREE.SphereGeometry(.13,12,10),br,0,.66,0,g).scale.set(1.1,.7,.8);
+    seg([.12,.66,0],[.24,.4,.1],.05,br); seg([.24,.4,.1],[.12,.8,.06],.045,br); seg([-.12,.66,0],[-.2,.35,.1],.05,br);
+    A(new THREE.SphereGeometry(.105,14,12),br,.04,.84,.02,g).scale.set(.95,1.1,.95); A(new THREE.SphereGeometry(.05,10,8),br,.04,.97,.02,g); A(new THREE.TorusGeometry(.1,.012,6,18),br,.04,.9,.02,g).rotation.x=Math.PI/2;
+    const sc=new THREE.MeshStandardMaterial({color:0x8a1f2a,roughness:.7}); A(new THREE.TorusGeometry(.12,.018,6,16),sc,0,.7,.02,g).rotation.x=1.4; seg([0,.68,.1],[-.1,.3,.14],.022,sc); }
+  const pk=[0xf2b7c6,0xf7d3dc,0xe99bb0,0xffffff]; for(let i=0;i<9;i++) A(new THREE.SphereGeometry(.07,8,6),new THREE.MeshLambertMaterial({color:pk[i%4]}),.7+i*.065,1.45+(i%2)*.05,SZ-.25+(i%3)*.15);
+
+  /* ── 검은 천 계단식 제단 ── */
+  const AX=1.3, cl=[0x0c0c10,0x17171d,0x101015].map(c=>new THREE.MeshLambertMaterial({color:c}));
+  [[1.5,.95,.32,0,5.475,0],[1.1,.72,.3,.32,5.36,2],[.78,.52,.28,.62,5.26,1]].forEach(([w,d,h,y0,cz,mi],i)=>{ const cx=AX-i*.04; A(new THREE.BoxGeometry(w,h,d),cl[mi],cx,y0+h/2,cz); const zf=cz+d/2, n=Math.round(w/.17);
+    for(let k=0;k<n;k++){ const fx=cx-w/2+(k+.5)*(w/n), fh=h+.02+(k*7%3)*.03; const f=A(new THREE.BoxGeometry(w/n*1.02,fh,.035),cl[k%2?1:0],fx,y0+h-fh/2+.005,zf+.012+Math.sin(k*1.7)*.012); f.rotation.z=Math.sin(k*2.3)*.03; } });
+  A(new THREE.BoxGeometry(.5,.42,.025),cl[1],AX+.56,.2,5.95).rotation.set(0,-.35,.25);
+  for(let k=0;k<3;k++){ const rb=A(new THREE.BoxGeometry(.045,.52-k*.1,.01),new THREE.MeshLambertMaterial({color:0x9c1c28}),AX-.2+k*.012,.64-k*.01,5.54+k*.2); rb.rotation.x=.12; }
+  /* 흰 흉상 2개 */
+  const wh=new THREE.MeshLambertMaterial({color:0xf1efe8});
+  const bust=(x,y,z,s,ry)=>{ const b=new THREE.Group(); b.position.set(x,y,z); b.scale.setScalar(s); b.rotation.y=ry; scene.add(b); A(new THREE.CylinderGeometry(.1,.11,.1,14),wh,0,.05,0,b); A(new THREE.BoxGeometry(.2,.04,.16),wh,0,.12,0,b);
+    A(new THREE.SphereGeometry(.12,14,8,0,6.28,0,1.6),wh,0,.14,0,b).scale.set(1.25,1,.7); A(new THREE.CylinderGeometry(.045,.06,.12,12),wh,0,.28,0,b); A(new THREE.SphereGeometry(.075,16,14),wh,0,.39,0,b).scale.set(.9,1.15,1);
+    A(new THREE.SphereGeometry(.082,14,10,0,6.28,0,1.35),wh,0,.41,-.005,b).scale.set(1,.8,1.05); A(new THREE.BoxGeometry(.014,.03,.012),wh,0,.38,.08,b); };
+  bust(AX-.2,.9,5.22,1.45,.3); bust(AX+.4,.62,5.38,1.35,-.35);
+  /* 유리 술병 */
+  const glass=new THREE.MeshLambertMaterial({color:0xd8efe6,transparent:true,opacity:.6}), cap=new THREE.MeshLambertMaterial({color:0x222222}), lab=new THREE.MeshLambertMaterial({color:0xf6f3ea});
+  const bottle=(x,y,z,h)=>{ A(new THREE.CylinderGeometry(.04,.05,h,12),glass,x,y+h/2,z); A(new THREE.CylinderGeometry(.018,.035,h*.28,10),glass,x,y+h+h*.14,z); A(new THREE.CylinderGeometry(.02,.02,.025,8),cap,x,y+h*1.3,z); A(new THREE.BoxGeometry(.055,h*.32,.004),lab,x,y+h*.45,z+.05); };
+  [[AX+.55,.32,5.78,.3],[AX+.68,.32,5.7,.26],[AX+.2,.32,5.9,.22],[AX-.65,.32,5.72,.28],[AX-.45,.62,5.5,.24],[AX+.08,.62,5.55,.26],[AX+.12,.9,5.4,.22]].forEach(a=>bottle(...a));
+  /* 촛불 11개 + 번지는 불빛 */
+  const flameM=new THREE.MeshBasicMaterial({color:0xffcf70}), wax=new THREE.MeshLambertMaterial({color:0xf4ead0,emissive:0x3a2a10});
+  const gtex=cvx(64,64,(g2,W,H)=>{ const gr=g2.createRadialGradient(32,32,2,32,32,32); gr.addColorStop(0,'rgba(255,210,130,.9)'); gr.addColorStop(1,'rgba(255,150,60,0)'); g2.fillStyle=gr; g2.fillRect(0,0,W,H); });
+  const gm=new THREE.SpriteMaterial({map:gtex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true});
+  [[AX-.7,.32,5.85,.34,.05],[AX-.55,.32,5.95,.2,.04],[AX+.28,.32,5.75,.24,.04],[AX+.75,.32,5.62,.3,.045],[AX-.55,.62,5.62,.3,.045],[AX-.3,.62,5.7,.16,.035],[AX+.1,.62,5.65,.4,.05],[AX+.3,.62,5.5,.22,.04],[AX-.05,.9,5.45,.3,.045],[AX+.25,.9,5.28,.2,.04],[AX-.38,.9,5.35,.14,.035]].forEach(([x,y,z,h,r])=>{
+    A(new THREE.CylinderGeometry(r,r,h,12),wax,x,y+h/2,z); const f=A(new THREE.SphereGeometry(r*.8,8,6),flameM,x,y+h+r*1.2,z); f.scale.set(.7,1.5,.7); flames.push(f);
+    const s=new THREE.Sprite(gm); s.position.set(x,y+h+.05,z); s.scale.set(.3,.3,.3); scene.add(s); });
+  /* 금색 촛대 */
+  const gold=new THREE.MeshStandardMaterial({color:0xc9a24a,metalness:.8,roughness:.3});
+  const cand=(x,y,z,s)=>{ const c=new THREE.Group(); c.position.set(x,y,z); c.scale.setScalar(s); scene.add(c); A(new THREE.CylinderGeometry(.07,.09,.03,14),gold,0,.015,0,c); A(new THREE.CylinderGeometry(.012,.02,.34,10),gold,0,.2,0,c); A(new THREE.SphereGeometry(.03,10,8),gold,0,.22,0,c);
+    [-1,0,1].forEach(k=>{ const a=A(new THREE.CylinderGeometry(.006,.006,.16,6),gold,k*.1,.34+(k?0:.07),0,c); a.rotation.z=-k*.7; A(new THREE.CylinderGeometry(.022,.016,.025,8),gold,k*.16,k?.41:.45,0,c); }); };
+  cand(AX-.62,.32,5.72,1.2); cand(AX+.2,.9,5.32,.8);
+  /* 장미 · 잎 · 화환 · 양치식 */
+  const rose=[0xc2232b,0xa01820,0xd8353d].map(c=>new THREE.MeshLambertMaterial({color:c})), leaf=new THREE.MeshLambertMaterial({color:0x2f6b3a}), rb2=new THREE.MeshLambertMaterial({color:0x7a1018});
+  let sd=7; const rn=()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };
+  const rosec=(x,y,z,n)=>{ for(let i=0;i<n;i++){ const rx=x+(rn()-.5)*.16, ry=y+rn()*.08, rz=z+(rn()-.5)*.12; A(new THREE.SphereGeometry(.04+rn()*.012,10,8),rose[i%3],rx,ry,rz); A(new THREE.SphereGeometry(.025,8,6),rb2,rx,ry+.025,rz+.01); }
+    for(let i=0;i<4;i++){ const l=A(new THREE.SphereGeometry(.035,6,5),leaf,x+(rn()-.5)*.22,y-.01,z+(rn()-.5)*.14); l.scale.set(1.8,.35,1); l.rotation.y=rn()*3; } };
+  [[AX+.45,.32,5.9,7],[AX-.4,.32,5.92,5],[AX-.45,.62,5.72,5],[AX+.55,.62,5.55,4],[AX+.02,.9,5.5,4],[AX-.65,.32,5.5,4]].forEach(a=>rosec(...a));
+  for(let k=0;k<26;k++){ const t=k/25, gx=AX-.72+t*1.44; A(new THREE.SphereGeometry(.036,8,6),rose[k%3],gx,.3-.03*Math.sin(t*3.14),5.965+.01*Math.sin(k)); if(k%2){ const l=A(new THREE.SphereGeometry(.03,6,5),leaf,gx+.03,.28-.03*Math.sin(t*3.14),5.97); l.scale.set(1.8,.4,1); } }
+  for(let k=0;k<7;k++){ const l=A(new THREE.ConeGeometry(.04,.5,5),leaf,AX+.85,.55,5.45+k*.02); l.rotation.z=-.5-k*.12; l.rotation.y=k*.7; }
+  [[AX-.3,1.0,6.0,.45],[AX+.4,1.0,5.9,.35]].forEach(([x,y,z,i0])=>{ const L=plight(x,y,z,0xffb060,i0,3.5); flickLights.push([L,i0]); });
   plight(1.1,3.6,5.7,0xffd9a0,.25,5); }
 
 /* ── 크리스마스 트리 ── */
-{ const tg=new THREE.Group(); tg.position.set(2,0,8); scene.add(tg);
+{ const tg=new THREE.Group(); tg.position.set(2,0,8.9); scene.add(tg);
   cyl(.22,.3,.5,mat(0x4a2a14),0,.25,0,tg);
   [[1.2,1.9,.45],[.95,1.7,1.35],[.65,1.5,2.35]].forEach(([r,h,y])=>mesh(new THREE.ConeGeometry(r,h,20),mat(0x16482a,{roughness:.9,emissive:0x06200e,emissiveIntensity:.4}),0,y+h/2,0,tg));
   const star=ball(.16,new THREE.MeshBasicMaterial({color:0xffd04a}),0,4.05,0,tg,false); star.scale.y=1.3;
   const cols=[0xff5a5a,0xffd04a,0xfff2b0,0x7dd0ff];
   for(let k=0;k<48;k++){ const tier=[[1.2,1.9,.45],[.95,1.7,1.35],[.65,1.5,2.35]][k%3], tt=rnd(.08,.85), a=rnd(0,6.28), rr0=tier[0]*(1-tt)+.04;
     const b0=ball(.065,new THREE.MeshBasicMaterial({color:cols[k%4]}),Math.cos(a)*rr0,tier[2]+tt*tier[1],Math.sin(a)*rr0,tg,false); bulbs.push(b0); }
-  [[.2,1.1],[1.2,.3],[-1.2,.6],[-.3,-1.2]].forEach(([dx,dz])=>candle(2+dx,0,8+dz));
-  plight(2,2.4,8,0xfff0c0,.3,6); }
+  [[.2,1.1],[1.2,.3],[-1.2,.6],[-.3,-1.2]].forEach(([dx,dz])=>candle(2+dx,0,8.9+dz));
+  plight(2,2.4,8.9,0xfff0c0,.3,6); }
 
 /* ── 무대 (피아노 · 턴테이블 · 드럼) ── */
 const STAGE_Y=.3; let platter=null, tonearm=null;
@@ -1241,7 +1305,56 @@ function drinkPose(ch,dt){ const P=ch.parts; DRINK.t+=dt; const t=DRINK.t, T=3.8
   else if(DRINK.on){ if(DRINK.ang===undefined||DRINK.ang===null){ let best=null, rr=3.2; for(const R of [3.2,2.5,1.9]){ for(const o of [0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1,Math.PI]){ const aa=faceAng+o; if([.45,1].every(m=>free((px+Math.sin(aa)*R*m)*TS,(pz+Math.cos(aa)*R*m)*TS))){ best=aa; rr=R; break; } } if(best!==null) break; } DRINK.ang=best===null?faceAng+Math.PI:best; DRINK.r=best===null?1.9:rr; }
     const f=DRINK.ang, a=Math.min(1,dt*4), tx=px+Math.sin(f)*DRINK.r, tz=pz+Math.cos(f)*DRINK.r; if(DRINK.cx===null){ DRINK.cx=camera.position.x; DRINK.cz=camera.position.z; } DRINK.cx+=(tx-DRINK.cx)*a; DRINK.cz+=(tz-DRINK.cz)*a; camera.position.set(DRINK.cx,gyNow+2.6,DRINK.cz); camera.lookAt(px,gyNow+2.45,pz); }
   else { cam.tx+=(px-cam.tx)*Math.min(1,dt*6); cam.tz+=(pz-cam.tz)*Math.min(1,dt*6); cam.ty=GTA?2.1:1.2; placeCamera(); }
-  fadeWalls(); updateMirror(); renderer.render(scene,camera);
+  fadeWalls(); updateMirror(); CORNER.update(!!photo); renderer.render(scene,camera);
+}
+/* ── 거울 촬영 (둥근 거울 앞) ── */
+let mshot={pose:'stand',filt:'warm'};
+function mirrorUI(){
+  openModal(`${xbtn()}<h2>📸 거울 촬영 · 둥근 거울</h2><p class="sub">거울에 비친 내 모습을 찍어요. 사진에는 닉네임 · 날짜 · NO WHISKY 로고가 들어가요.</p>
+    <h3>포즈</h3><div class="chips" id="po">${[['stand','가만히'],['peace','브이'],['cheer','만세']].map(([k,l])=>`<button class="chip${mshot.pose===k?' on':''}" data-k="${k}">${ui(CIC[k],18)} ${l}</button>`).join('')}</div>
+    <h3>필터</h3><div class="chips" id="fi">${[['warm','따뜻한 밤'],['film','필름'],['spark','반짝'],['mono','흑백'],['none','기본']].map(([k,l])=>`<button class="chip${mshot.filt===k?' on':''}" data-k="${k}">${l}</button>`).join('')}</div>
+    <button class="b" id="sn">📸 찰칵</button>`);
+  bindX();
+  document.querySelectorAll('#po .chip').forEach(el=>el.onclick=()=>{mshot.pose=el.dataset.k;mirrorUI()});
+  document.querySelectorAll('#fi .chip').forEach(el=>el.onclick=()=>{mshot.filt=el.dataset.k;mirrorUI()});
+  $('#sn').onclick=mirrorSnap;
+}
+function renderMirrorShot(g,sw,sh,pose){
+  const ox=p.x, oy=p.y; p.x=1.0*TS; p.y=6.4*TS; const hid=[]; scene.traverse(o=>{ if(o.isSprite&&o.renderOrder===10&&o.visible){ o.visible=false; hid.push(o); } }); /* 제단 앞에서 거울을 마주 보게 */
+  const pos=[2.2,1.72,7.6], look=[1.15,1.95,5.03], ang=Math.PI;
+  const keep={pr:renderer.getPixelRatio()};
+  renderer.setPixelRatio(1); renderer.setSize(sw*2,sh*2,false); camera.aspect=sw/sh; camera.updateProjectionMatrix();
+  p.pose=pose; render3D(performance.now(),.016,{pos,look,ang});
+  g.drawImage(cv,0,0,cv.width,cv.height,0,0,sw,sh);
+  p.x=ox; p.y=oy; hid.forEach(o=>o.visible=true); renderer.setPixelRatio(keep.pr); resize3D(); camera.aspect=stageEl.clientWidth/stageEl.clientHeight; camera.updateProjectionMatrix();
+}
+function mirrorSnap(){
+  $('#modal').classList.remove('on'); modalOn=false;
+  tone(1200,.05,'square',.1); setTimeout(()=>tone(800,.08,'square',.1),60);
+  const fl=$('#flash'); fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on');
+  setTimeout(()=>{
+    const sw=252, sh=296, tmp=document.createElement('canvas'); tmp.width=sw; tmp.height=sh; const g=tmp.getContext('2d');
+    renderMirrorShot(g,sw,sh,mshot.pose);
+    const im=g.getImageData(0,0,sw,sh), d=im.data;
+    for(let i=0;i<d.length;i+=4){ let r=d[i],gg=d[i+1],bb=d[i+2];
+      if(mshot.filt==='warm'){ r=Math.min(255,r*1.2+12); gg=gg*1.03; bb=bb*.8; }
+      else if(mshot.filt==='mono'){ const y=.3*r+.59*gg+.11*bb; r=gg=bb=Math.min(255,y*1.15); }
+      else if(mshot.filt==='film'){ const n=(Math.random()-.5)*34; r=r*.95+n+14; gg=gg*.97+n+6; bb=bb*.9+n; }
+      else if(mshot.filt==='spark'){ r=Math.min(255,r*1.08+8); gg=Math.min(255,gg*1.05+4); bb=Math.min(255,bb*1.1+10); }
+      d[i]=r;d[i+1]=gg;d[i+2]=bb; }
+    g.putImageData(im,0,0);
+    if(mshot.filt==='spark'){ for(let k=0;k<26;k++){ const x=Math.random()*sw, y=Math.random()*sh, s=2+Math.random()*5; g.fillStyle='rgba(255,236,170,.9)'; g.fillRect(x-s/2,y-.6,s,1.2); g.fillRect(x-.6,y-s/2,1.2,s); } }
+    const out=document.createElement('canvas'); out.width=280; out.height=360; const o=out.getContext('2d');
+    o.fillStyle='#f6efe2'; o.fillRect(0,0,280,360); o.imageSmoothingEnabled=true; o.drawImage(tmp,14,14,252,296);
+    const dt=new Date(); o.fillStyle='#4a3a2a'; o.textAlign='center'; o.font='bold 15px "Malgun Gothic",sans-serif'; o.fillText('NO WHISKY · '+myName(),140,328);
+    o.font='12px sans-serif'; o.fillText(`${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,'0')}.${String(dt.getDate()).padStart(2,'0')}`,140,347);
+    p.pose='stand';
+    const url=out.toDataURL('image/png'); ach('photo');
+    openModal(`${xbtn()}<h2>📸 완성!</h2><div class="center"><img src="${url}" style="width:78%;max-width:280px;border-radius:4px;box-shadow:0 6px 20px #000"></div>
+      <a href="${url}" download="nowhisky-mirror.png" style="text-decoration:none"><button class="b">💾 사진 저장</button></a>
+      <button class="b alt" id="rt">다시 찍기</button>`);
+    bindX(); $('#rt').onclick=mirrorUI;
+  },160);
 }
 /* 사진용: 트리 앞에서 정면으로 찍기 */
 function renderPhoto(g,sw,sh,pose){
