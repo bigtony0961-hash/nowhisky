@@ -331,7 +331,7 @@ block(4,1,8,3);               // 계단
 block(11,1,12,2); block(10,1,10,1); // 화장실 칸막이·세면대
 block(1,10,1,10); block(1,16,1,16); // 구조 기둥 2개
 block(1,6,2,9);               // 크리스마스 트리
-block(3,5,3,5); block(4,5,7,5); block(8,5,9,5); // 전신 거울 앞 자리               // LP 선반
+block(10,5,10,5); block(4,5,7,5); block(8,5,9,5); // 전신 거울 앞 자리               // LP 선반
 block(11,6,12,12);            // 바 카운터(11열) + 바텐더 자리(12열)
 block(3,20,5,21);             // 피아노
 block(6,20,7,21);             // 턴테이블 테이블
@@ -366,7 +366,7 @@ const OBJ=[
  {id:'convexMirror', name:'둥근 거울', r:[1,5,1,5], stand:[2,5], act:()=>menu('🪞 둥근 볼록 거울','볼록한 거울 속에 반짝이는 트리와 간판 불빛이 둥글게 일그러져 비쳐요. 아래에는 "NO MUSIC NO LOVE NO WHISKY" 검은 테이프가 붙어 있어요.',[['확인',closeModal,1]])},
  {id:'tree', name:'크리스마스 트리', r:[1,6,2,9], stand:[3,8], act:()=>treeMenu()},
  {id:'lp', name:'LP 선반', r:[4,5,7,5], stand:[5,6], act:()=>lpBrowser()},
- {id:'letters', name:'교환편지통', r:[3,5,3,5], stand:[3,6], act:()=>lettersMenu()},
+ {id:'letters', name:'교환편지통', r:[10,5,10,5], stand:[10,6], act:()=>lettersMenu()},
  {id:'turn', name:'턴테이블', r:[6,20,7,21], stand:[6,19], act:()=>turntableMenu()},
  {id:'shelf', name:'위스키 선반', r:[13,6,13,12], stand:[9,9], fromSeat:['bar'], act:()=>whiskyBook()},
  {id:'bartA', name:'Jinsu', r:[11,6,12,8], stand:[9,7], fromSeat:['bar'], act:()=>talkTo(0)},
@@ -617,21 +617,21 @@ DOORS.rest.leaves=[{g:mkLeaf(11,4.5,1),s:-1}];
   const cover=i=>ctex(128,128,(g,w,h)=>{ const c=PAL[i%8]; g.fillStyle=c[0]; g.fillRect(0,0,w,h); g.fillStyle=c[1]; g.beginPath(); g.arc(w/2,h*.46,w*.27,0,7); g.fill(); g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(0,h*.86,w,h*.14); g.strokeStyle='rgba(255,255,255,.2)'; g.lineWidth=3; g.strokeRect(1,1,w-2,h-2); });
   const shelfM=mat(0x16181a);
   const row=(x0,y,n,s,gap,k0)=>{ bx(n*gap+.1,.05,.18,shelfM,x0+(n-1)*gap/2,y-s/2-.04,5.12,scene,false); for(let i=0;i<n;i++){ const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s),new THREE.MeshBasicMaterial({map:cover(k0+i),color:0xdddddd})); m.position.set(x0+i*gap,y,5.04); scene.add(m); } };
-  [1.0,1.78,2.56,3.34].forEach((y,r)=>row(9.75,y,4,.7,.8,r*4+3));
+  [1.78,2.56,3.34].forEach((y,r)=>row(9.75,y,4,.7,.8,r*4+3));
   [1.75,2.45].forEach((y,r)=>row(4.5,y,4,.7,.88,r*4));
   // 화분·꽃병 (바닥)
-  [[9.3,.5],[9.75,.4],[10.2,.55]].forEach(([x,h],k)=>{ cyl(.11,.1,h,mat(k%2?0xcfae9a:0xe8e1d4),x,h/2,5.35,scene,false,10); for(let a=0;a<6;a++){ const lf=mesh(new THREE.ConeGeometry(.04,.4,4),mat(0x4f7a4a),x+Math.cos(a)*.1,h+.18,5.35+Math.sin(a)*.1,scene); lf.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6); } });
+  [[9.45,.5],[11.65,.4],[12.1,.55]].forEach(([x,h],k)=>{ cyl(.11,.1,h,mat(k%2?0xcfae9a:0xe8e1d4),x,h/2,5.35,scene,false,10); for(let a=0;a<6;a++){ const lf=mesh(new THREE.ConeGeometry(.04,.4,4),mat(0x4f7a4a),x+Math.cos(a)*.1,h+.18,5.35+Math.sin(a)*.1,scene); lf.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6); } });
   // ── 교환편지통(촛불 서랍장) ──
   const wood=mat(0x2c211a), wood2=mat(0x3d2e24), gold=mat(0xb8893a,{roughness:.35,emissive:0x3a2208,emissiveIntensity:.4});
-  const cg=new THREE.Group(); cg.position.set(3.5,0,5.38); scene.add(cg);
+  const cg=new THREE.Group(); cg.position.set(10.5,0,5.38); scene.add(cg);
   bx(.95,.95,.6,wood,0,.48,0,cg); bx(1.0,.07,.65,wood2,0,.97,0,cg);
   for(let i=0;i<2;i++)for(let j=0;j<2;j++){ bx(.34,.32,.03,wood2,-.2+i*.4,.28+j*.4,.31,cg,false); ball(.03,gold,-.2+i*.4,.28+j*.4,.34,cg,false); }
   bx(.42,.025,.05,mat(0x0b0806),0,1.015,.08,cg,false);
   const env=bx(.2,.13,.012,mat(0xf6efdc),.22,1.05,-.08,cg,false); env.rotation.set(-.5,.2,.25);
   [[-.3,.2],[-.18,.14]].forEach(([x,h])=>{ cyl(.04,.04,h,mat(0xf2e8d4),x,1.0+h/2,-.05,cg,false,8); ball(.03,new THREE.MeshBasicMaterial({color:0xffcf70}),x,1.02+h,-.05,cg,false); });
   const plq=ctex(256,64,(g,w,h)=>{ g.fillStyle='#2c211a'; g.fillRect(0,0,w,h); g.strokeStyle='#b8893a'; g.lineWidth=4; g.strokeRect(4,4,w-8,h-8); g.fillStyle='#f1dfae'; g.font='bold 30px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('✉ 교환편지통',w/2,h/2+2); });
-  const pm=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.25),new THREE.MeshBasicMaterial({map:plq})); pm.position.set(3.5,1.75,5.04); scene.add(pm);
-  plight(3.5,1.5,5.8,0xffc880,.55,3.2); }
+  const pm=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.25),new THREE.MeshBasicMaterial({map:plq})); pm.position.set(10.5,1.3,5.04); scene.add(pm);
+  plight(10.5,1.5,5.8,0xffc880,.55,3.2); }
 /* ── 전신 거울 (노위스키 간판 아래) — 실제로 비치는 거울 ── */
 const MIRROR={x:8.7,y:1.42,z:5.03,w:1.05,h:2.5,mesh:null,rt:null,vc:null,tm:new THREE.Matrix4(),fr:new THREE.Frustum(),pm:new THREE.Matrix4()};
 renderer.clippingPlanes=[new THREE.Plane(new THREE.Vector3(0,0,1),1e6)];   // 거울 반사 때만 벽 뒤쪽을 잘라 내요
@@ -893,7 +893,10 @@ function glbAnim(ch,t,s){ const G=ch.glb; const dt=G.last==null?0:Math.min(.1,t-
   if(G.mixer){ if(want&&want!==G.cur){ const n=G.acts[want], o=G.cur&&G.acts[G.cur]; n.reset().play(); if(o) n.crossFadeFrom(o,.25,false); G.cur=want; } G.mixer.update(dt); }
   else G.wrap.position.y=s.moving?Math.abs(Math.sin(t*10))*.06:0;
   G.wrap.position.y+=0; }
-function makeChar(o){ if(PIXEL) return makeCharPixel(o);
+/* 방 전체를 1.3배 키운 효과: 방은 그대로 두고 사람을 1/1.3로 줄여요 (배치·충돌·멀티플레이 좌표는 그대로) */
+const CHS=1/1.3;
+function makeChar(o){ const c=makeChar0(o); if(c&&c.group) c.group.scale.multiplyScalar(CHS); return c; }
+function makeChar0(o){ if(PIXEL) return makeCharPixel(o);
   const fig=!!(o.fig&&window.makeCharFigure); const proc=fig?makeCharFigure(o):(REALISTIC?makeCharReal(o):makeCharChibi(o)); if(CEL&&!fig) addOutline(proc.group);
   const root=new THREE.Group(); root.add(proc.group); const ch={group:root,parts:proc.parts,hip:proc.hip,proc};
   const name=o.model||('guest_'+(o.gender||'f')); loadGlbInto(ch,name); return ch; }
@@ -1029,7 +1032,7 @@ const BT=[
    hello:'어서 오세요! 제주 재료로 만든 칵테일도 있으니 편하게 물어봐 주세요.',fav:'오메기 뮬'}
 ];
 bx(1,.6,7.4,mat(0xe6c898),12.5,.3,9.5,scene,false);   // 바 안쪽 바닥을 살짝 높여 바텐더가 잘 보이게
-BT.forEach((b,i)=>{ b.ch=makeChar(b.style); if(b.ch.parts&&b.ch.parts.head&&!b.ch.parts.fig){ b.ch.parts.head.scale.setScalar(1.26); b.ch.parts.head.position.y+=.2; } b.ch.group.position.set(12.42,.6,b.z); b.ch.group.scale.setScalar(.9); b.ch.group.rotation.y=-Math.PI/2; b.fy=-Math.PI/2; scene.add(b.ch.group);
+BT.forEach((b,i)=>{ b.ch=makeChar(b.style); if(b.ch.parts&&b.ch.parts.head&&!b.ch.parts.fig){ b.ch.parts.head.scale.setScalar(1.26); b.ch.parts.head.position.y+=.2; } b.ch.group.position.set(12.42,.6,b.z); b.ch.group.scale.setScalar(.9*CHS); b.ch.group.rotation.y=-Math.PI/2; b.fy=-Math.PI/2; scene.add(b.ch.group);
   const cvn=document.createElement('canvas'); cvn.width=256; cvn.height=80; const g=cvn.getContext('2d');
   g.fillStyle='rgba(20,14,10,.78)'; g.beginPath(); if(g.roundRect) g.roundRect(8,10,240,60,30); else g.rect(8,10,240,60); g.fill(); g.lineWidth=3; g.strokeStyle='#D4A853'; g.stroke();
   g.fillStyle='#F7EBD3'; g.font='bold 34px "Noto Sans KR",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(b.name,128,41);
@@ -1160,7 +1163,7 @@ function sendChat(text){ text=String(text||'').trim().slice(0,40); if(!text) ret
   const now=performance.now();
   NET.remote.forEach((r,id)=>{ if(now-r.seen>9000){ netDrop(id); return; } if(!r.ch) return;
     let tx=r.tx, tz=r.tz, ta=r.ta, gy=0;
-    if(r.sc){ tx=r.sc.x+.5; tz=r.sc.y+.5; ta=FACE_ANG[r.sc.f]||0; gy=SEAT_H[r.sc.ty]+.1-r.ch.hip; } else if(tz>=18&&tz<22&&tx>=3&&tx<10) gy=STAGE_Y;
+    if(r.sc){ tx=r.sc.x+.5; tz=r.sc.y+.5; ta=FACE_ANG[r.sc.f]||0; gy=SEAT_H[r.sc.ty]+.1-r.ch.hip*CHS; } else if(tz>=18&&tz<22&&tx>=3&&tx<10) gy=STAGE_Y;
     const k=Math.min(1,dt*9), ox=r.x, oz=r.z; r.x+=(tx-r.x)*k; r.z+=(tz-r.z)*k; const mv=Math.hypot(r.x-ox,r.z-oz)>.004;
     if(mv){ const a=Math.atan2(r.x-ox,r.z-oz); let d=a-r.a; d=Math.atan2(Math.sin(d),Math.cos(d)); r.a+=d*Math.min(1,dt*12); } else { let d=ta-r.a; d=Math.atan2(Math.sin(d),Math.cos(d)); r.a+=d*Math.min(1,dt*6); }
     r.ch.group.position.set(r.x,gy,r.z); r.ch.group.rotation.y=r.a; animChar(r.ch,t,{moving:mv&&!r.sc,seated:!!r.sc,pose:'stand',glass:false}); }); }
@@ -1189,7 +1192,7 @@ function drinkPose(ch,dt){ const P=ch.parts; DRINK.t+=dt; const t=DRINK.t, T=3.8
   if(t>=T){ DRINK.on=false; const d=DRINK.done; DRINK.done=null; drink=null; sips=0; hud(); toast(`캬~ ${DRINK.name} 한 잔, 잘 마셨어요 🥃`); chord([392,523],.5); d&&d(); } }function render3D(now,dt,photo){
   const t=now/1000; syncChar();
   const wx=p.x/TS, wz=p.y/TS; let gy, px=wx, pz=wz, moving=false;
-  if(p.seat){ const s=p.seat; px=s.x+.5; pz=s.y+.5; gy=SEAT_H[s.type]+.1-pChar.hip; faceAng=FACE_ANG[s.face]; lastX=wx; lastZ=wz; }
+  if(p.seat){ const s=p.seat; px=s.x+.5; pz=s.y+.5; gy=SEAT_H[s.type]+.1-pChar.hip*CHS; faceAng=FACE_ANG[s.face]; lastX=wx; lastZ=wz; }
   else { const onStage=wz>=18&&wz<22&&wx>=3&&wx<10; gy=onStage?STAGE_Y:0; const mv=Math.hypot(wx-lastX,wz-lastZ); if(mv>.004){ moving=true; const ta=Math.atan2(wx-lastX,wz-lastZ); let d=ta-faceAng; d=Math.atan2(Math.sin(d),Math.cos(d)); faceAng+=d*Math.min(1,dt*14); } lastX=wx; lastZ=wz; }
   gyNow+=(gy-gyNow)*Math.min(1,dt*12);
   pChar.group.position.set(px,p.seat?gy:gyNow,pz); pChar.group.rotation.y=photo?photo.ang:faceAng;
