@@ -332,7 +332,7 @@ block(11,1,12,2); block(10,1,10,1); // 화장실 칸막이·세면대
 block(1,10,1,10); block(1,16,1,16); // 구조 기둥 2개
 block(1,6,2,9);               // 크리스마스 트리
 block(10,5,10,5); block(4,5,7,5); block(8,5,9,5); // 전신 거울 앞 자리               // LP 선반
-block(11,6,12,12);            // 바 카운터(11열) + 바텐더 자리(12열)
+block(11,6,12,13);            // 바 카운터(11열) + 바텐더 자리(12열)
 block(3,20,5,21);             // 피아노
 block(6,20,7,21);             // 턴테이블 테이블
 block(8,20,9,21);             // 드럼
@@ -348,7 +348,7 @@ const setDoor=(d,o)=>{ d.open=o; d.tiles.forEach(([x,y])=>{ solid[y][x]=!o; }); 
 /* 앉을 수 있는 자리 */
 const SEATS=[];
 const addSeat=(id,type,x,y,face,sx,sy)=>{ SEATS.push({id,type,x,y,face,stand:[sx,sy],seat:true}); solid[y][x]=true; };
-[6,8,10,12].forEach((y,i)=>addSeat('stool'+i,'bar',10,y,'r',9,y));
+[6,7,9,11,13].forEach((y,i)=>addSeat('stool'+i,'bar',10,y,'r',9,y));
 addSeat('ch1','table',3,10,'r',2,10); addSeat('ch2','table',3,11,'r',2,11); addSeat('ch3','table',6,10,'l',7,10); addSeat('ch4','table',6,11,'l',7,11);
 addSeat('ch5','table',3,14,'r',2,14); addSeat('ch6','table',3,15,'r',2,15); addSeat('ch7','table',6,14,'l',7,14); addSeat('ch8','table',6,15,'l',7,15);
 addSeat('pianoSeat','piano',4,19,'d',4,18);
@@ -368,7 +368,7 @@ const OBJ=[
  {id:'lp', name:'LP 선반', r:[4,5,7,5], stand:[5,6], act:()=>lpBrowser()},
  {id:'letters', name:'교환편지통', r:[10,5,10,5], stand:[10,6], act:()=>lettersMenu()},
  {id:'turn', name:'턴테이블', r:[6,20,7,21], stand:[6,19], act:()=>turntableMenu()},
- {id:'shelf', name:'위스키 선반', r:[13,6,13,12], stand:[9,9], fromSeat:['bar'], act:()=>whiskyBook()},
+ {id:'shelf', name:'위스키 선반', r:[13,6,13,13], stand:[9,9], fromSeat:['bar'], act:()=>whiskyBook()},
  {id:'bartA', name:'Jinsu', r:[11,6,12,8], stand:[9,7], fromSeat:['bar'], act:()=>talkTo(0)},
  {id:'bartB', name:'Dana', r:[11,9,12,10], stand:[9,9], fromSeat:['bar'], act:()=>BT[1].wan?toast('Dana님은 잠깐 바 밖으로 나가 있어요 🌿'):talkTo(1)},
  {id:'bartC', name:'Rebecca', r:[11,11,12,12], stand:[9,11], fromSeat:['bar'], act:()=>BT[2].wan?toast('Rebecca님은 잠깐 바 밖으로 나가 있어요 🌿'):talkTo(2)},
@@ -568,6 +568,13 @@ wall(9,1,10,4,'part',0,0);
   bx(.9,.9,.9,mat(0xeeeeee,{roughness:.3}),10.5,.45,1.5);                                    // 세면대
   bx(.9,1.1,.05,mat(0x9fc0d0,{roughness:.05,metalness:.9}),10.5,2.2,1.05,scene,false); }       // 거울
 
+/* ── 화장실 입구: 바 옆 작은 복도 입구처럼 회색 문틀 + 따뜻한 조명 + 표지 ── */
+{ const fm=mat(0x4a4f55,{roughness:.85});
+  bx(1.5,.45,.34,fm,11.5,2.95,5.17,scene,false); bx(.12,2.75,.34,fm,10.97,1.37,5.17,scene,false); bx(.12,2.75,.34,fm,12.03,1.37,5.17,scene,false);
+  bx(1.0,.07,.22,new THREE.MeshBasicMaterial({color:0xffe0a0}),11.5,2.68,5.22,scene,false);
+  plight(11.5,2.5,5.9,0xffc880,.7,3.6);
+  const wcT=ctex(256,64,(g,w,h)=>{ g.fillStyle='#2a2d31'; g.fillRect(0,0,w,h); g.strokeStyle='#b9bec2'; g.lineWidth=3; g.strokeRect(3,3,w-6,h-6); g.fillStyle='#f1e8d0'; g.font='bold 30px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('WC · 화장실',w/2,h/2+2); });
+  const wm=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.25),new THREE.MeshBasicMaterial({map:wcT})); wm.position.set(11.5,3.35,5.36); scene.add(wm); }
 /* ── 문 (홀 입구 2짝 · 화장실 1짝) ── */
 function mkLeaf(px,pz,dir){ const g=new THREE.Group(); g.position.set(px,0,pz); scene.add(g);
   bx(1,2.7,.12,mat(0x5a3418,{roughness:.6}),dir*.5,1.35,0,g); bx(.5,.7,.02,new THREE.MeshBasicMaterial({color:0xffc880}),dir*.5,1.9,.07,g,false); bx(.08,.2,.14,mat(0xd9c9a0,{metalness:.6}),dir*.85,1.3,0,g,false); return g; }
@@ -575,20 +582,20 @@ DOORS.main.leaves=[{g:mkLeaf(2,4.5,1),s:-1},{g:mkLeaf(4,4.5,-1),s:1}];
 DOORS.rest.leaves=[{g:mkLeaf(11,4.5,1),s:-1}];
 
 /* ── 오른쪽 벽: 바 뒤 위스키 선반, 작은 창, 컬러 패널 ── */
-{ bx(.5,4.2,7,mat(0x1a1210),13.05,2.1,9.5,scene,false);
+{ bx(.5,4.2,8,mat(0x1a1210),13.05,2.1,10,scene,false);
   const bm=[0xa8641c,0x7a3b12,0xc9892a,0x5a2a10,0x8a4a18,0xb87a2a].map(c0=>mat(c0,{roughness:.25,emissive:c0,emissiveIntensity:.12}));
-  [1.15,1.95,2.75,3.55].forEach((y,si)=>{ bx(.62,.07,7,mat(0x5a3a22),12.86,y,9.5,scene,false);
-    for(let z=6.2;z<12.9;z+=.36){ const h=.5+((z*7+si*3)%3)*.12; cyl(.1,.1,h,bm[(Math.floor(z*3)+si)%6],12.7,y+.04+h/2,z,scene,false,8); cyl(.04,.04,.12,mat(0xd9c9a0),12.7,y+.04+h+.06,z,scene,false,6); cyl(.102,.102,h*.3,mat([0xf3ead2,0xd8c9a0,0x1a1410][(Math.floor(z*5)+si)%3]),12.7,y+.04+h*.4,z,scene,false,8); } });
+  [1.15,1.95,2.75,3.55].forEach((y,si)=>{ bx(.62,.07,8,mat(0x5a3a22),12.86,y,10,scene,false);
+    for(let z=6.2;z<13.9;z+=.36){ const h=.5+((z*7+si*3)%3)*.12; cyl(.1,.1,h,bm[(Math.floor(z*3)+si)%6],12.7,y+.04+h/2,z,scene,false,8); cyl(.04,.04,.12,mat(0xd9c9a0),12.7,y+.04+h+.06,z,scene,false,6); cyl(.102,.102,h*.3,mat([0xf3ead2,0xd8c9a0,0x1a1410][(Math.floor(z*5)+si)%3]),12.7,y+.04+h*.4,z,scene,false,8); } });
   const pan=ctex(256,512,(g,w,h)=>{ g.fillStyle='#0a0505'; g.fillRect(0,0,w,h); ['#f2d21c','#1c3a8a','#f2d21c','#2a7ab0','#f2d21c','#1c3a8a'].forEach((cl,i)=>{ g.fillStyle=cl; g.fillRect(12,12+i*81,w-24,72); }); g.fillStyle='#d8282a'; [118,256,394].forEach(y=>{ g.beginPath(); g.arc(w/2,y,34,0,7); g.fill(); }); });
   const pm=new THREE.Mesh(new THREE.PlaneGeometry(3,3.2),new THREE.MeshStandardMaterial({map:pan,emissive:0x442200,emissiveIntensity:.12,roughness:.8})); pm.rotation.y=-Math.PI/2; pm.position.set(11.98,2.4,16.5); scene.add(pm);
   [18.5,19.7,20.9].forEach(z=>{ bx(.08,1.4,.8,mat(0xc9b48a),11.97,2.4,z,scene,false); const w=new THREE.Mesh(new THREE.PlaneGeometry(.7,1.3),new THREE.MeshBasicMaterial({color:0x1a5a78})); w.rotation.y=-Math.PI/2; w.position.set(11.92,2.4,z); scene.add(w); }); }
 
 /* ── 바 카운터 · 스툴 ── */
-{ bx(1,1.8,7,mat(0x14100e,{roughness:.5}),11.5,.9,9.5); bx(1.25,.12,7.25,mat(0x1c1613,{roughness:.15,metalness:.3}),11.5,1.86,9.5);
-  [7,9.5,12].forEach(z=>{ crystalLamp(11.4,1.92,z); }); [7.8,10.8,12.4].forEach(z=>candle(11.5,1.92,z));
+{ bx(1,1.8,8,mat(0x14100e,{roughness:.5}),11.5,.9,10); bx(1.25,.12,8.25,mat(0x1c1613,{roughness:.15,metalness:.3}),11.5,1.86,10);
+  [7,9.5,12,13.4].forEach(z=>{ crystalLamp(11.4,1.92,z); }); [7.8,10.8,12.4].forEach(z=>candle(11.5,1.92,z));
   const gl=mat(0xcfe0f0,{transparent:true,opacity:.45,roughness:.05}); [8.2,8.5,10.2,11.3,11.6].forEach((z,i)=>cyl(.1,.08,.28,gl,11.2+(i%2)*.3,2.08,z,scene,false,10));
   const seatM=mat(0x1a1412,{roughness:.6}), woodM=mat(0x8a5a30,{roughness:.5}), chrome=mat(0xb8b8c0,{metalness:.8,roughness:.3});
-  [6,8,10,12].forEach(r=>{ const x=10.5,z=r+.5; cyl(.42,.42,.18,seatM,x,1.1,z); cyl(.1,.1,.9,chrome,x,.6,z,scene,false,8);
+  [6,7,9,11,13].forEach(r=>{ const x=10.5,z=r+.5; cyl(.42,.42,.18,seatM,x,1.1,z); cyl(.1,.1,.9,chrome,x,.6,z,scene,false,8);
     for(let k=0;k<3;k++){ const a=k*2.09; bx(.07,1.0,.07,woodM,x+Math.cos(a)*.28,.55,z+Math.sin(a)*.28,scene,false); }
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.3,.025,6,20),chrome); ring.rotation.x=Math.PI/2; ring.position.set(x,.45,z); scene.add(ring); }); }
 
@@ -617,7 +624,7 @@ DOORS.rest.leaves=[{g:mkLeaf(11,4.5,1),s:-1}];
   const cover=i=>ctex(128,128,(g,w,h)=>{ const c=PAL[i%8]; g.fillStyle=c[0]; g.fillRect(0,0,w,h); g.fillStyle=c[1]; g.beginPath(); g.arc(w/2,h*.46,w*.27,0,7); g.fill(); g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(0,h*.86,w,h*.14); g.strokeStyle='rgba(255,255,255,.2)'; g.lineWidth=3; g.strokeRect(1,1,w-2,h-2); });
   const shelfM=mat(0x16181a);
   const row=(x0,y,n,s,gap,k0)=>{ bx(n*gap+.1,.05,.18,shelfM,x0+(n-1)*gap/2,y-s/2-.04,5.12,scene,false); for(let i=0;i<n;i++){ const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s),new THREE.MeshBasicMaterial({map:cover(k0+i),color:0xdddddd})); m.position.set(x0+i*gap,y,5.04); scene.add(m); } };
-  [1.78,2.56,3.34].forEach((y,r)=>row(9.75,y,4,.7,.8,r*4+3));
+  [1.78,2.56,3.34].forEach((y,r)=>row(9.75,y,2,.7,.8,r*4+3));
   [1.75,2.45].forEach((y,r)=>row(4.5,y,4,.7,.88,r*4));
   // 화분·꽃병 (바닥)
   [[9.45,.5],[11.65,.4],[12.1,.55]].forEach(([x,h],k)=>{ cyl(.11,.1,h,mat(k%2?0xcfae9a:0xe8e1d4),x,h/2,5.35,scene,false,10); for(let a=0;a<6;a++){ const lf=mesh(new THREE.ConeGeometry(.04,.4,4),mat(0x4f7a4a),x+Math.cos(a)*.1,h+.18,5.35+Math.sin(a)*.1,scene); lf.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6); } });
