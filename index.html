@@ -86,6 +86,11 @@ canvas.g{display:block;margin:6px auto;width:100%;max-width:320px;background:#3b
 .stars{font-size:40px;text-align:center;color:var(--o);letter-spacing:6px;margin:10px 0;text-shadow:0 3px 0 rgba(0,0,0,.12)}
 .center{text-align:center}
 .lpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lt-paper{background:#f6efdc;color:#3a2a1c;border-radius:10px;padding:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;font-size:15px;box-shadow:inset 0 0 0 1px #d9c9a0;margin:8px 0 12px}
+textarea.lt-in{width:100%;box-sizing:border-box;min-height:120px;border-radius:10px;border:1px solid #b8893a;background:#fff9ec;color:#2a1a10;padding:10px;font-family:inherit;font-size:15px;line-height:1.6;resize:vertical}
+.lt-cnt{text-align:right;font-size:12px;opacity:.7;margin:4px 2px 8px}
+.lt-err{color:#ff9a8a;font-size:13px;min-height:18px;margin:2px 2px 8px}
+.lt-rule{font-size:12.5px;opacity:.85;line-height:1.6;margin:6px 0 12px}
 .sleeve{aspect-ratio:1;border-radius:14px;border:3px solid #fff;padding:8px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;text-shadow:0 1px 4px #0008;font-weight:bold;font-size:13px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.15)}
 .sleeve small{font-weight:normal;opacity:.9;font-size:11px}
 .keys{display:flex;gap:3px;height:170px;margin:10px 0}
@@ -201,6 +206,7 @@ const CLOUD=(()=>{
       if(!r.ok||!r.j||!r.j.access_token) return {err:errOf(r)}; setSes(r.j,nm); return {ok:true}; },
     pull, push,
     async wipe(){ const tk=await token(); if(!tk) return false; const r=await wrap(()=>call('/rest/v1/saves?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:ses.uid,data:{},updated_at:new Date().toISOString()})},tk)); return r.ok; },
+    async api(path,opt){ const tk=await token(); return await wrap(()=>call(path,opt,tk||undefined)); },
     logout(){ ses=null; store(); }
   };
 })();
@@ -325,7 +331,7 @@ block(4,1,8,3);               // 계단
 block(11,1,12,2); block(10,1,10,1); // 화장실 칸막이·세면대
 block(1,10,1,10); block(1,16,1,16); // 구조 기둥 2개
 block(1,6,2,9);               // 크리스마스 트리
-block(4,5,7,5); block(8,5,9,5); // 전신 거울 앞 자리               // LP 선반
+block(3,5,3,5); block(4,5,7,5); block(8,5,9,5); // 전신 거울 앞 자리               // LP 선반
 block(11,6,12,12);            // 바 카운터(11열) + 바텐더 자리(12열)
 block(3,20,5,21);             // 피아노
 block(6,20,7,21);             // 턴테이블 테이블
@@ -360,6 +366,7 @@ const OBJ=[
  {id:'convexMirror', name:'둥근 거울', r:[1,5,1,5], stand:[2,5], act:()=>menu('🪞 둥근 볼록 거울','볼록한 거울 속에 반짝이는 트리와 간판 불빛이 둥글게 일그러져 비쳐요. 아래에는 "NO MUSIC NO LOVE NO WHISKY" 검은 테이프가 붙어 있어요.',[['확인',closeModal,1]])},
  {id:'tree', name:'크리스마스 트리', r:[1,6,2,9], stand:[3,8], act:()=>treeMenu()},
  {id:'lp', name:'LP 선반', r:[4,5,7,5], stand:[5,6], act:()=>lpBrowser()},
+ {id:'letters', name:'교환편지통', r:[3,5,3,5], stand:[3,6], act:()=>lettersMenu()},
  {id:'turn', name:'턴테이블', r:[6,20,7,21], stand:[6,19], act:()=>turntableMenu()},
  {id:'shelf', name:'위스키 선반', r:[13,6,13,12], stand:[9,9], fromSeat:['bar'], act:()=>whiskyBook()},
  {id:'bartA', name:'Jinsu', r:[11,6,12,8], stand:[9,7], fromSeat:['bar'], act:()=>talkTo(0)},
@@ -594,14 +601,37 @@ DOORS.rest.leaves=[{g:mkLeaf(11,4.5,1),s:-1}];
     [[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]].forEach(([dx,dz])=>bx(.05,.74,.05,chrome,x+dx,.37,z+dz,scene,false)); }); }
 
 /* ── LP 선반 (홀 위쪽 벽 아래) ── */
-{ bx(4,1.5,.85,mat(0x2a1a10),6,.75,5.5); bx(4.1,.08,.95,mat(0x4a2a14),6,1.52,5.5,scene,false);
+{ bx(3.9,1.1,.8,mat(0x4a2e1d),6,.55,5.45); bx(4.0,.07,.9,mat(0x5c3a26),6,1.13,5.45,scene,false);
   const cols=[0x8a2a2a,0x2a4a8a,0xc9892a,0x2a6a4a,0xd9c9a0,0x6a2a6a,0xe8e0d0];
-  for(let k=0;k<26;k++) bx(.1,.8,.8,mat(cols[k%7],{roughness:.6}),4.2+k*.14,1.96+.0,5.55,scene,false).rotation.z=(k%5-2)*.03;
-  for(let k=0;k<4;k++) bx(.78,.78,.03,mat(cols[(k*2)%7],{roughness:.5}),4.6+k*.95,.75,5.96,scene,false);
+  [[4.6,0x151515],[5.5,0xe9e4d6],[6.4,0x1a1a1a],[7.1,0xc9c2b0]].forEach(([x,c],k)=>{ const s=bx(.78,.78,.04,mat(c,{roughness:.6}),x,1.55,5.3+k*.02,scene,false); s.rotation.x=-.12; s.rotation.z=(k-1.5)*.04; });
+  bx(.5,.5,.03,mat(0x7ed957,{roughness:.6}),6.4,1.45,5.35,scene,false).rotation.x=-.12;
+  [[7.5,.16],[7.75,.2]].forEach(([x,h])=>{ cyl(.05,.05,h,mat(0xf2e8d4),x,1.16+h/2,5.6,scene,false,8); ball(.035,new THREE.MeshBasicMaterial({color:0xffcf70}),x,1.2+h,5.6,scene,false); });
+  plight(7.6,1.7,5.9,0xffc880,.5,3.5);
+  for(let k=0;k<3;k++){ bx(.9,.28,.03,mat(0x5a3a26),6,.85-k*.32,5.87,scene,false); bx(.12,.04,.03,mat(0xc9ae6a),6,.85-k*.32,5.9,scene,false); } bx(1.1,.9,.03,mat(0x563521),5.0,.55,5.87,scene,false); bx(1.1,.9,.03,mat(0x563521),7.0,.55,5.87,scene,false);
   bx(.8,.04,.5,mat(0x1a1210),8.6,.3,5.5,scene,false);
   const neon=ctex(512,96,(g,w,h)=>{ g.fillStyle='rgba(20,8,8,.9)'; g.fillRect(0,0,w,h); g.strokeStyle='#ffb04a'; g.lineWidth=6; g.strokeRect(6,6,w-12,h-12); g.fillStyle='#ffd48a'; g.shadowColor='#ff9a30'; g.shadowBlur=14; g.font='bold 48px sans-serif'; g.textAlign='center'; g.fillText('NO WHISKY · 노위스키',w/2,64); });
   const nm=new THREE.Mesh(new THREE.PlaneGeometry(5.2,.98),new THREE.MeshBasicMaterial({map:neon})); nm.position.set(6.5,3.3,5.02); scene.add(nm); }
 
+/* ── LP 벽 · 교환편지통 (사진 속 벽을 재현) ── */
+{ const PAL=[['#e9d8a6','#a6492f'],['#2b2b30','#d9a432'],['#d8d2c4','#7a2f2f'],['#3a5a8c','#e8e1cf'],['#c9b7a0','#3a3a3a'],['#111','#e8aa3a'],['#7a8f6a','#f0ece0'],['#cfd8e0','#22313f']];
+  const cover=i=>ctex(128,128,(g,w,h)=>{ const c=PAL[i%8]; g.fillStyle=c[0]; g.fillRect(0,0,w,h); g.fillStyle=c[1]; g.beginPath(); g.arc(w/2,h*.46,w*.27,0,7); g.fill(); g.fillStyle='rgba(0,0,0,.25)'; g.fillRect(0,h*.86,w,h*.14); g.strokeStyle='rgba(255,255,255,.2)'; g.lineWidth=3; g.strokeRect(1,1,w-2,h-2); });
+  const shelfM=mat(0x16181a);
+  const row=(x0,y,n,s,gap,k0)=>{ bx(n*gap+.1,.05,.18,shelfM,x0+(n-1)*gap/2,y-s/2-.04,5.12,scene,false); for(let i=0;i<n;i++){ const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s),new THREE.MeshBasicMaterial({map:cover(k0+i),color:0xdddddd})); m.position.set(x0+i*gap,y,5.04); scene.add(m); } };
+  [1.0,1.78,2.56,3.34].forEach((y,r)=>row(9.75,y,4,.7,.8,r*4+3));
+  [1.75,2.45].forEach((y,r)=>row(4.5,y,4,.7,.88,r*4));
+  // 화분·꽃병 (바닥)
+  [[9.3,.5],[9.75,.4],[10.2,.55]].forEach(([x,h],k)=>{ cyl(.11,.1,h,mat(k%2?0xcfae9a:0xe8e1d4),x,h/2,5.35,scene,false,10); for(let a=0;a<6;a++){ const lf=mesh(new THREE.ConeGeometry(.04,.4,4),mat(0x4f7a4a),x+Math.cos(a)*.1,h+.18,5.35+Math.sin(a)*.1,scene); lf.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6); } });
+  // ── 교환편지통(촛불 서랍장) ──
+  const wood=mat(0x2c211a), wood2=mat(0x3d2e24), gold=mat(0xb8893a,{roughness:.35,emissive:0x3a2208,emissiveIntensity:.4});
+  const cg=new THREE.Group(); cg.position.set(3.5,0,5.38); scene.add(cg);
+  bx(.95,.95,.6,wood,0,.48,0,cg); bx(1.0,.07,.65,wood2,0,.97,0,cg);
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){ bx(.34,.32,.03,wood2,-.2+i*.4,.28+j*.4,.31,cg,false); ball(.03,gold,-.2+i*.4,.28+j*.4,.34,cg,false); }
+  bx(.42,.025,.05,mat(0x0b0806),0,1.015,.08,cg,false);
+  const env=bx(.2,.13,.012,mat(0xf6efdc),.22,1.05,-.08,cg,false); env.rotation.set(-.5,.2,.25);
+  [[-.3,.2],[-.18,.14]].forEach(([x,h])=>{ cyl(.04,.04,h,mat(0xf2e8d4),x,1.0+h/2,-.05,cg,false,8); ball(.03,new THREE.MeshBasicMaterial({color:0xffcf70}),x,1.02+h,-.05,cg,false); });
+  const plq=ctex(256,64,(g,w,h)=>{ g.fillStyle='#2c211a'; g.fillRect(0,0,w,h); g.strokeStyle='#b8893a'; g.lineWidth=4; g.strokeRect(4,4,w-8,h-8); g.fillStyle='#f1dfae'; g.font='bold 30px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('✉ 교환편지통',w/2,h/2+2); });
+  const pm=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.25),new THREE.MeshBasicMaterial({map:plq})); pm.position.set(3.5,1.75,5.04); scene.add(pm);
+  plight(3.5,1.5,5.8,0xffc880,.55,3.2); }
 /* ── 전신 거울 (노위스키 간판 아래) — 실제로 비치는 거울 ── */
 const MIRROR={x:8.7,y:1.42,z:5.03,w:1.05,h:2.5,mesh:null,rt:null,vc:null,tm:new THREE.Matrix4(),fr:new THREE.Frustum(),pm:new THREE.Matrix4()};
 renderer.clippingPlanes=[new THREE.Plane(new THREE.Vector3(0,0,1),1e6)];   // 거울 반사 때만 벽 뒤쪽을 잘라 내요
@@ -1032,7 +1062,7 @@ const tmpC=new THREE.Color(); let isDay=true, lightK=.5, nightK=0;
 /* ── 클릭 영역 · 표시 마커 ── */
 const pick=new THREE.Group(); scene.add(pick);
 function hitbox(th,x,y,z,w,h,d){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})); m.position.set(x,y,z); m.userData.thing=th; pick.add(m); }
-const MARK_Y={convexMirror:3.9,fullMirror:2.9,door:3.3,door2:3.3,mirror:2.8,shopClothes:3.2,shopFood:4.0,panel:3.9,tree:4.9,lp:2.6,turn:3.4,shelf:4.4,bartA:3.6,bartB:3.6,bartC:3.6};
+const MARK_Y={convexMirror:3.9,fullMirror:2.9,door:3.3,door2:3.3,mirror:2.8,shopClothes:3.2,shopFood:4.0,panel:3.9,tree:4.9,lp:2.6,letters:2.4,turn:3.4,shelf:4.4,bartA:3.6,bartB:3.6,bartC:3.6};
 const markerTex=ctex(64,64,g=>{ g.strokeStyle='#ffcf7a'; g.lineWidth=5; g.beginPath(); g.arc(32,32,18,0,7); g.stroke(); g.fillStyle='#ffcf7a'; g.beginPath(); g.arc(32,32,6,0,7); g.fill(); });
 OBJ.forEach(o=>{ const cx=(o.r[0]+o.r[2]+1)/2, cz=(o.r[1]+o.r[3]+1)/2;
   hitbox(o,cx,1.6,cz,o.r[2]-o.r[0]+1,3.2,o.r[3]-o.r[1]+1);
@@ -1429,6 +1459,49 @@ function menu(title,sub,btns,extra=''){
   bindX(); document.querySelectorAll('#card [data-i]').forEach(el=>el.onclick=()=>{ const i=+el.dataset.i; btns[i][1](); });
 }
 
+/* ── 교환편지통: 익명 편지 (연락처·SNS 아이디·욕설·비방·성적 내용은 남길 수 없어요) ── */
+const LT_RE={ contact:/인스타|insta|ig아이디|카톡|카카오|kakao|오픈채팅|오픈카톡|라인아이디|라인id|텔레그램|telegram|디엠|연락처|연락줘|연락주|연락해|전화번호|핸드폰번호|휴대폰번호|폰번호|번호알려|번호줘|번호남|문자주|페이스북|페북|트위터|스냅챗|snapchat|위챗|wechat/, abuse:/시발|씨발|씨팔|시팔|ㅅㅂ|ㅆㅂ|병신|븅신|ㅂㅅ|ㅄ|좆|존나|졸라|지랄|ㅈㄹ|개새끼|개새|애미|느금|엿먹|꺼져|닥쳐|뒤져|죽어라|죽어버|죽일|죽여|미친놈|미친년|미친새|또라이|쓰레기같|쓰레기새|한심한|찌질|맘충|김치녀|한남|틀딱|fuck|shit|bitch|asshole|bastard|nigg|retard/, sexual:/섹스|야동|성관계|자위|좆|꼬추|딸딸|떡치|따먹|원나잇|조건만남|ㅅㅅ|야설|porn|sex|dick|pussy|cock|boob|nude|누드|애무|오르가|발정|젖꼭|유두|음경|음란/ };
+function ltCheck(raw){ const r=String(raw||'').normalize('NFKC').toLowerCase(), n=r.replace(/[\s\p{P}\p{S}·ㆍ_~]+/gu,'');
+  if(/@|:\/\/|www\.|\.(com|kr|net|me|io|co|app|link|gg)([^a-z]|$)/.test(r)) return '연락처·링크';
+  if(/[0-9]{7,}/.test(n)||/공일공|영일영/.test(n)) return '전화번호';
+  const n2=n.replace(/[0-9]/g,'');
+  if(LT_RE.contact.test(n)||LT_RE.contact.test(n2)||/(^|[^a-z])dm([^a-z]|$)/.test(r)) return '연락처·SNS 아이디';
+  if(LT_RE.abuse.test(n)||LT_RE.abuse.test(n2)) return '욕설이나 비방';
+  if(LT_RE.sexual.test(n)||LT_RE.sexual.test(n2)) return '성적인 표현';
+  return ''; }
+const LT_ERR=(r)=>{ const m=((r&&r.j&&(r.j.message||r.j.hint||r.j.error))||'')+''; const c=((r&&r.j&&r.j.code)||'')+'';
+  if(/letter_blocked/.test(m)) return '남길 수 없는 내용이 들어 있어요';
+  if(/letter_rate/.test(m)) return '조금 뒤에 다시 써 주세요 (1분에 한 통)';
+  if(/letter_limit/.test(m)) return '오늘은 더 쓸 수 없어요 (하루 10통)';
+  if(/need_write/.test(m)) return '먼저 편지를 한 통 써 주세요. 써야 받을 수 있어요';
+  if(/need_login/.test(m)||r.status===401) return '로그인이 필요해요';
+  if(r.status===404||/PGRST20[0-9]/.test(c)||/relation|function/.test(m)) return '편지통이 아직 준비 중이에요';
+  if(r.status===0) return '서버에 연결하지 못했어요';
+  return '문제가 생겼어요. 잠시 후 다시 시도해 주세요'; };
+function lettersMenu(){
+  if(!CLOUD.on){ menu('✉️ 교환편지통','편지는 로그인한 손님만 쓰고 받을 수 있어요. 메뉴에서 로그인한 뒤 다시 와 주세요.',[['확인',closeModal,1]]); return; }
+  menu('✉️ 교환편지통','익명으로 편지를 한 통 남기면, 다른 손님이 남긴 편지를 받아 볼 수 있어요. 이름은 보이지 않아요.',[['✍️ 편지 쓰기',ltWrite],['📬 편지 받기',ltRead],['닫기',closeModal,1]],
+    '<div class="lt-rule">🚫 연락처·전화번호·SNS 아이디, 욕설·비방, 성적인 내용은 남길 수 없어요.<br>불편한 편지는 받은 뒤 🚩 신고할 수 있어요.</div>'); }
+function ltWrite(){
+  openModal(`${xbtn()}<h2>✍️ 편지 쓰기</h2><p class="sub">오늘 하고 싶은 말을 적어 주세요. 누가 썼는지는 아무도 몰라요.</p><textarea class="lt-in" id="ltT" maxlength="200" placeholder="예) 오늘 비가 와서 LP를 오래 들었어요. 이 편지를 받는 분도 따뜻한 밤이길."></textarea><div class="lt-cnt" id="ltC">0 / 200</div><div class="lt-err" id="ltE"></div><button class="b" id="ltS">보내기</button><button class="b alt" id="ltB">뒤로</button>`);
+  bindX(); const ta=$('#ltT'), er=$('#ltE'); ta.oninput=()=>{ $('#ltC').textContent=ta.value.length+' / 200'; er.textContent=''; };
+  $('#ltB').onclick=lettersMenu;
+  $('#ltS').onclick=async()=>{ const t=ta.value.trim(); if(t.length<2){ er.textContent='조금만 더 써 주세요'; return; }
+    const bad=ltCheck(t); if(bad){ er.textContent='남길 수 없는 내용이 있어요 ('+bad+'). 고쳐서 다시 보내 주세요.'; return; }
+    const b=$('#ltS'); b.disabled=true; b.textContent='보내는 중…';
+    const r=await CLOUD.api('/rest/v1/letters',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({body:t})});
+    if(!r.ok){ b.disabled=false; b.textContent='보내기'; er.textContent=LT_ERR(r); return; }
+    try{ chord([660,880],.6); }catch(e){}
+    menu('✉️ 편지를 넣었어요','편지가 통에 들어갔어요. 이제 다른 손님이 남긴 편지를 한 통 받아 볼 수 있어요.',[['📬 편지 받기',ltRead],['닫기',closeModal,1]]); }; }
+async function ltRead(){
+  openModal(`${xbtn()}<h2>📬 편지 받기</h2><p class="sub">편지를 꺼내는 중…</p>`); bindX();
+  const r=await CLOUD.api('/rest/v1/rpc/random_letter',{method:'POST',body:'{}'});
+  if(!r.ok){ menu('📬 편지 받기',LT_ERR(r),[['✍️ 편지 쓰기',ltWrite],['닫기',closeModal,1]]); return; }
+  const L=Array.isArray(r.j)&&r.j[0]; if(!L){ menu('📬 편지 받기','아직 받을 수 있는 편지가 없어요. 조금 뒤에 다시 와 보세요.',[['확인',closeModal,1]]); return; }
+  openModal(`${xbtn()}<h2>📬 도착한 편지</h2><p class="sub" id="ltD"></p><div class="lt-paper" id="ltP"></div><button class="b" id="ltN">📬 다른 편지 받기</button><button class="b alt" id="ltR">🚩 이 편지 신고</button><button class="b alt" id="ltX">닫기</button>`);
+  bindX(); $('#ltP').textContent=L.body; $('#ltD').textContent=(L.created_at||'').slice(0,10)+' · 익명의 손님';
+  $('#ltN').onclick=ltRead; $('#ltX').onclick=closeModal;
+  $('#ltR').onclick=async()=>{ const b=$('#ltR'); b.disabled=true; const x=await CLOUD.api('/rest/v1/rpc/report_letter',{method:'POST',body:JSON.stringify({p_id:L.id})}); b.textContent=x.ok?'신고했어요. 고마워요':LT_ERR(x); }; }
 /* ---- 문 ---- */
 function useDoor(d){
   const north=p.y<4*TS; // 계단실·화장실 쪽에 있는지
