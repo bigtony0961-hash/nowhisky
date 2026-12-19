@@ -334,7 +334,7 @@ block(13,1,14,1); block(15,1,15,1); block(16,1,16,1); // 변기 칸 · 세면대
 for(let y=5;y<=6;y++) for(let x=13;x<=16;x++) solid[y][x]=false; block(16,5,16,6); block(11,7,17,7); // 바 옆 화장실 복도: 동쪽으로 뻗어요 · 끝 테이블 · 남쪽 벽
 block(1,10,1,10); block(1,16,1,16); // 구조 기둥 2개
 block(1,6,2,9);               // 크리스마스 트리
-block(10,5,10,5); block(4,5,7,5); block(8,5,9,5); // 전신 거울 앞 자리               // LP 선반
+block(10,5,10,5); block(4,5,9,5); // 전신 거울 앞 자리               // LP 선반
 block(11,8,12,12);            // 바 카운터(11열) + 바텐더 자리(12열)
 block(3,20,5,21);             // 피아노
 block(6,20,7,21);             // 턴테이블 테이블
@@ -368,8 +368,8 @@ const OBJ=[
  {id:'fullMirror', name:'전신 거울', r:[8,5,9,5], stand:[8,6], act:()=>menu('🪞 전신 거울','노위스키 간판 아래 큰 거울이에요. 오늘의 내 모습이 비쳐요.',[['옷장 열어서 옷 갈아입기',wardrobe],['이름·성별·머리·피부 바꾸기',()=>creator(()=>{},false)]])},
  {id:'convexMirror', name:'둥근 거울', r:[1,5,1,5], stand:[2,5], act:()=>menu('🪞 둥근 볼록 거울','볼록한 거울 속에 반짝이는 트리와 간판 불빛이 둥글게 일그러져 비쳐요. 아래에는 "NO MUSIC NO LOVE NO WHISKY" 검은 테이프가 붙어 있어요.',[['확인',closeModal,1]])},
  {id:'tree', name:'크리스마스 트리', r:[1,6,2,9], stand:[3,8], act:()=>treeMenu()},
- {id:'lp', name:'LP 선반', r:[4,5,7,5], stand:[5,6], act:()=>lpBrowser()},
- {id:'letters', name:'교환편지통', r:[10,5,10,5], stand:[10,6], act:()=>lettersMenu()},
+ {id:'lp', name:'LP 선반', r:[5,5,8,5], stand:[6,6], act:()=>lpBrowser()},
+ {id:'letters', name:'교환편지통', r:[4,5,4,5], stand:[4,6], act:()=>lettersMenu()},
  {id:'turn', name:'턴테이블', r:[6,20,7,21], stand:[6,19], act:()=>turntableMenu()},
  {id:'shelf', name:'위스키 선반', r:[13,8,13,12], stand:[9,10], fromSeat:['bar'], act:()=>whiskyBook()},
  {id:'bartA', name:'Jinsu', r:[11,8,12,9], stand:[9,9], fromSeat:['bar'], act:()=>talkTo(0)},
@@ -621,7 +621,7 @@ DOORS.rest.leaves=[{g:mkLeaf(14,4.5,1,true),s:-1}];
     [[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]].forEach(([dx,dz])=>bx(.05,.74,.05,chrome,x+dx,.37,z+dz,scene,false)); }); }
 
 /* ── LP 선반 (홀 위쪽 벽 아래) ── */
-{ bx(3.9,1.1,.8,mat(0x4a2e1d),6,.55,5.45); bx(4.0,.07,.9,mat(0x5c3a26),6,1.13,5.45,scene,false);
+{ const _n0=scene.children.length; bx(3.9,1.1,.8,mat(0x4a2e1d),6,.55,5.45); bx(4.0,.07,.9,mat(0x5c3a26),6,1.13,5.45,scene,false);
   const cols=[0x8a2a2a,0x2a4a8a,0xc9892a,0x2a6a4a,0xd9c9a0,0x6a2a6a,0xe8e0d0];
   [[4.6,0x151515],[5.5,0xe9e4d6],[6.4,0x1a1a1a],[7.1,0xc9c2b0]].forEach(([x,c],k)=>{ const s=bx(.78,.78,.04,mat(c,{roughness:.6}),x,1.55,5.3+k*.02,scene,false); s.rotation.x=-.12; s.rotation.z=(k-1.5)*.04; });
   bx(.5,.5,.03,mat(0x7ed957,{roughness:.6}),6.4,1.45,5.35,scene,false).rotation.x=-.12;
@@ -629,6 +629,7 @@ DOORS.rest.leaves=[{g:mkLeaf(14,4.5,1,true),s:-1}];
   plight(7.6,1.7,5.9,0xffc880,.16,3.5);
   for(let k=0;k<3;k++){ bx(.9,.28,.03,mat(0x5a3a26),6,.85-k*.32,5.87,scene,false); bx(.12,.04,.03,mat(0xc9ae6a),6,.85-k*.32,5.9,scene,false); } bx(1.1,.9,.03,mat(0x563521),5.0,.55,5.87,scene,false); bx(1.1,.9,.03,mat(0x563521),7.0,.55,5.87,scene,false);
   bx(.8,.04,.5,mat(0x1a1210),8.6,.3,5.5,scene,false);
+  for(let i=_n0;i<scene.children.length;i++){ const o=scene.children[i]; o.position.x=6.75+(o.position.x-6)*.85; if(o.geometry&&o.geometry.parameters&&o.geometry.parameters.width>3) o.scale.x=.85; }   // 왼쪽에 교환편지통 자리를 내요
   const neon=ctex(512,96,(g,w,h)=>{ g.fillStyle='rgba(20,8,8,.9)'; g.fillRect(0,0,w,h); g.strokeStyle='#ffb04a'; g.lineWidth=6; g.strokeRect(6,6,w-12,h-12); g.fillStyle='#ffd48a'; g.shadowColor='#ff9a30'; g.shadowBlur=14; g.font='bold 48px sans-serif'; g.textAlign='center'; g.fillText('NO WHISKY · 노위스키',w/2,64); });
   const nm=new THREE.Mesh(new THREE.PlaneGeometry(5.2,.98),new THREE.MeshBasicMaterial({map:neon})); nm.position.set(6.5,3.3,5.02); scene.add(nm); }
 
@@ -645,15 +646,15 @@ DOORS.rest.leaves=[{g:mkLeaf(14,4.5,1,true),s:-1}];
   [[9.3,.5],[9.7,.42]].forEach(([x,h],k)=>{ cyl(.11,.1,h,mat(k%2?0xcfae9a:0xe8e1d4),x,h/2,5.35,scene,false,10); for(let a=0;a<6;a++){ const lf=mesh(new THREE.ConeGeometry(.04,.4,4),mat(0x4f7a4a),x+Math.cos(a)*.1,h+.18,5.35+Math.sin(a)*.1,scene); lf.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6); } });
   // ── 교환편지통(촛불 서랍장) ──
   const wood=mat(0x2c211a), wood2=mat(0x3d2e24), gold=mat(0xb8893a,{roughness:.35,emissive:0x3a2208,emissiveIntensity:.4});
-  const cg=new THREE.Group(); cg.position.set(10.52,0,5.38); scene.add(cg);
+  const cg=new THREE.Group(); cg.position.set(4.45,0,5.38); scene.add(cg);
   bx(.95,.95,.6,wood,0,.48,0,cg); bx(1.0,.07,.65,wood2,0,.97,0,cg);
   for(let i=0;i<2;i++)for(let j=0;j<2;j++){ bx(.34,.32,.03,wood2,-.2+i*.4,.28+j*.4,.31,cg,false); ball(.03,gold,-.2+i*.4,.28+j*.4,.34,cg,false); }
   bx(.42,.025,.05,mat(0x0b0806),0,1.015,.08,cg,false);
   const env=bx(.2,.13,.012,mat(0xf6efdc),.22,1.05,-.08,cg,false); env.rotation.set(-.5,.2,.25);
   [[-.3,.2],[-.18,.14]].forEach(([x,h])=>{ cyl(.04,.04,h,mat(0xf2e8d4),x,1.0+h/2,-.05,cg,false,8); ball(.03,new THREE.MeshBasicMaterial({color:0xffcf70}),x,1.02+h,-.05,cg,false); });
   const plq=ctex(256,64,(g,w,h)=>{ g.fillStyle='#2c211a'; g.fillRect(0,0,w,h); g.strokeStyle='#b8893a'; g.lineWidth=4; g.strokeRect(4,4,w-8,h-8); g.fillStyle='#f1dfae'; g.font='bold 30px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('✉ 교환편지통',w/2,h/2+2); });
-  const pm=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.25),new THREE.MeshBasicMaterial({map:plq})); pm.position.set(10.52,1.3,5.04); scene.add(pm);
-  plight(10.5,1.5,5.8,0xffc880,.16,3.2); }
+  const pm=new THREE.Mesh(new THREE.PlaneGeometry(.62,.155),new THREE.MeshBasicMaterial({map:plq})); pm.position.set(4.63,1.13,5.6); pm.rotation.x=-.3; scene.add(pm);
+  plight(4.5,1.5,5.8,0xffc880,.16,3.2); }
 /* ── 전신 거울 (노위스키 간판 아래) — 실제로 비치는 거울 ── */
 const MIRROR={x:8.7,y:1.42,z:5.03,w:1.05,h:2.5,mesh:null,rt:null,vc:null,tm:new THREE.Matrix4(),fr:new THREE.Frustum(),pm:new THREE.Matrix4()};
 renderer.clippingPlanes=[new THREE.Plane(new THREE.Vector3(0,0,1),1e6)];   // 거울 반사 때만 벽 뒤쪽을 잘라 내요
