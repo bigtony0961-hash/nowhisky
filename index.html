@@ -1361,7 +1361,7 @@ function drinkPose(ch,dt){ const P=ch.parts; DRINK.t+=dt; const t=DRINK.t, T=3.8
   else { const onStage=wz>=18&&wz<22&&wx>=3&&wx<10; gy=onStage?STAGE_Y:0; const mv=Math.hypot(wx-lastX,wz-lastZ); if(mv>.004){ moving=true; const ta=Math.atan2(wx-lastX,wz-lastZ); let d=ta-faceAng; d=Math.atan2(Math.sin(d),Math.cos(d)); faceAng+=d*Math.min(1,dt*14); } lastX=wx; lastZ=wz; }
   gyNow+=(gy-gyNow)*Math.min(1,dt*12);
   pChar.group.position.set(px,p.seat?gy:gyNow,pz); pChar.group.rotation.y=photo?photo.ang:faceAng;
-  animChar(pChar,t,{moving,seated:!!p.seat,pose:p.pose,glass:!!drink&&!!p.seat}); if(DRINK.on) drinkPose(pChar,dt); netFrame(t,dt);
+  animChar(pChar,t,{moving,seated:!!p.seat,pose:p.pose,glass:!!drink&&!!p.seat}); if(DRINK.on) drinkPose(pChar,dt); if(DANCE.on) danceStep(t,moving); netFrame(t,dt);
   BT.forEach((b,i)=>{ if(wanderStep(b,i,dt,t)) return; const ph=t*.35+i*2.3, dz=Math.sin(ph)*.7, vz=Math.cos(ph), mv=Math.abs(vz)>.35; b.off=(b.off||0)*Math.exp(-dt*3); b.ch.group.position.z=b.z+dz+b.off; b.ch.group.position.x=12.42;
     let ta; if(mv) ta=vz>0?0:Math.PI; else { const px=p.x/TS-12.42, pz=p.y/TS-(b.z+dz); ta=Math.hypot(px,pz)<9?Math.atan2(px,pz):-Math.PI/2; ta=-Math.PI/2+Math.max(-1.1,Math.min(1.1,Math.atan2(Math.sin(ta+Math.PI/2),Math.cos(ta+Math.PI/2)))); }
     let d=ta-b.fy; d=Math.atan2(Math.sin(d),Math.cos(d)); b.fy+=d*Math.min(1,dt*5); b.ch.group.rotation.y=b.fy;
@@ -1554,6 +1554,29 @@ body.night #radar{border-color:#D4A853}`;
   jb.addEventListener('pointerup',jend); jb.addEventListener('pointercancel',jend);
   eb.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(!near.o){ toast('가까이 다가가서 눌러 주세요 (문·바텐더·LP·의자)'); return; } interact(); });
 })();
+/* ── 액션(춤) 3종 · 3초 ── */
+const DANCE={on:false,id:0,t0:0}, DANCES=[['💃','웨이브'],['🕺','디스코'],['🙌','점프 파티']];
+function danceStop(){ if(!DANCE.on) return; DANCE.on=false; const b=$('#actbar'); if(b) b.style.display='none'; }
+function danceStep(t,moving){
+  if(moving||p.seat||modalOn||DRINK.on||t-DANCE.t0>3){ danceStop(); return; }
+  const P=pChar.parts, x=t-DANCE.t0, g=pChar.group; if(!P||!P.armL||!P.armR) return;
+  if(DANCE.id===0){ const w=Math.sin(x*6); P.armL.rotation.set(0,0,-2.2+w*.5); P.armR.rotation.set(0,0,2.2-w*.5); if(P.G) P.G.rotation.z=w*.12; P.legL.rotation.x=w*.3; P.legR.rotation.x=-w*.3; }
+  else if(DANCE.id===1){ const w=Math.sin(x*7); P.armR.rotation.set(w*.6,0,2.5+(w>0?.2:0)); P.armL.rotation.set(0,0,-.5); if(P.G) P.G.rotation.z=w*.15; P.legL.rotation.x=w*.5; P.legR.rotation.x=-w*.5; g.rotation.y+=Math.sin(x*3.5)*.5; }
+  else { const j=Math.abs(Math.sin(x*6)); P.armL.rotation.set(0,0,-2.8); P.armR.rotation.set(0,0,2.8); g.position.y+=j*.35; g.rotation.y+=x*4; P.legL.rotation.x=-j*.5; P.legR.rotation.x=j*.5; } }
+function danceStart(i){ if(!started||modalOn||p.seat) { toast('서 있을 때만 쓸 수 있어요'); return; } ac(); DANCE.id=i; DANCE.t0=performance.now()/1000; DANCE.on=true; const b=$('#actbar'); if(b){ b.textContent=DANCES[i][0]+' '+DANCES[i][1]+' · 3초'; b.style.display='block'; } try{ chord([392,523,659],.5); }catch(e){} }
+{ const css=document.createElement('style'); css.textContent=`#actb{position:absolute;right:46px;bottom:136px;width:44px;height:44px;border-radius:50%;background:rgba(20,12,8,.72);border:2px solid #ffd23a;font-size:22px;z-index:4;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;padding:0}
+@media (min-width:821px) and (pointer:fine){ #actb{right:14px;bottom:16px} #actt{right:66px;bottom:12px} }
+#actt{position:absolute;right:98px;bottom:132px;display:none;gap:6px;z-index:5;background:rgba(20,12,8,.82);border:2px solid #d4a853;border-radius:26px;padding:5px 8px}
+#actt.on{display:flex}
+#actt button{width:52px;height:52px;border-radius:50%;border:2px solid #ffd23a;background:#2a1a10;color:#fff;font-size:22px;line-height:1;padding:0;cursor:pointer}
+#actt button small{display:block;font-size:9px;margin-top:1px;color:#ffe9b0}
+#actbar{position:absolute;left:50%;transform:translateX(-50%);top:50px;background:rgba(20,12,8,.78);border:1.5px solid #ffcf7a;border-radius:16px;padding:3px 14px;color:#ffe9b0;font-size:13px;font-weight:700;z-index:5;display:none;pointer-events:none}`; document.head.appendChild(css);
+  const app=document.querySelector('#app')||document.body;
+  const b=document.createElement('button'); b.id='actb'; b.textContent='💃'; b.title='액션'; app.appendChild(b);
+  const tr=document.createElement('div'); tr.id='actt'; tr.innerHTML=DANCES.map((d,i)=>`<button data-i="${i}">${d[0]}<small>${d[1]}</small></button>`).join(''); app.appendChild(tr);
+  const bar=document.createElement('div'); bar.id='actbar'; app.appendChild(bar);
+  b.addEventListener('pointerdown',e=>{ e.stopPropagation(); tr.classList.toggle('on'); });
+  tr.addEventListener('pointerdown',e=>{ e.stopPropagation(); const i=e.target.closest('button'); if(!i) return; tr.classList.remove('on'); danceStart(+i.dataset.i); }); }
 const near={o:null};
 function rectOf(o){ return o.r||[o.x,o.y,o.x,o.y]; }
 function nearestThing(){
