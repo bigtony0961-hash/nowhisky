@@ -1232,8 +1232,8 @@ function perfFx(){
   const curG=new THREE.Group(); curG.visible=false; scene.add(curG);
   const cL=new THREE.Mesh(new THREE.PlaneGeometry(3.3,3.4,24,1),vm), cR=new THREE.Mesh(new THREE.PlaneGeometry(3.3,3.4,24,1),vm); cL.position.y=cR.position.y=STAGE_Y+1.7; cL.position.z=cR.position.z=18.2;
   const rod=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,6.8,8),new THREE.MeshStandardMaterial({color:0xd4a853,metalness:.8,roughness:.3})); rod.rotation.z=Math.PI/2; rod.position.set(6.5,STAGE_Y+3.45,18.2); curG.add(cL,cR,rod);
-  const bar=document.createElement('div'); bar.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);background:rgba(20,12,8,.88);border:2px solid #d4a853;color:#f7ebd3;padding:6px 8px 6px 16px;border-radius:24px;font:bold 14px "Malgun Gothic",sans-serif;z-index:60;display:none;align-items:center;gap:10px';
-  bar.innerHTML='<span>🎤 Dana의 무대 · ♪ 춤추는 중</span><button style="background:#d4a853;border:0;border-radius:16px;padding:4px 12px;font:bold 13px inherit;cursor:pointer">끝내기</button>'; bar.querySelector('button').onclick=()=>{ if(PERF.st==='dance'||PERF.st==='jplay') PERF.t=1e9; };
+  const bar=document.createElement('div'); bar.style.cssText='position:fixed;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(20,12,8,.55);border:1px solid rgba(212,168,83,.6);color:rgba(247,235,211,.9);padding:2px 4px 2px 10px;border-radius:14px;font:12px "Malgun Gothic",sans-serif;z-index:60;display:none;align-items:center;gap:8px;opacity:.85';
+  bar.innerHTML='<span>🎤 Dana의 무대 · ♪ 춤추는 중</span><button style="background:rgba(212,168,83,.85);border:0;border-radius:10px;padding:2px 9px;font:bold 11px inherit;cursor:pointer">끝내기</button>'; bar.querySelector('button').onclick=()=>{ if(PERF.st==='dance'||PERF.st==='jplay') PERF.t=1e9; };
   document.body.appendChild(bar); const fx={lights,notes,bar,ballG,balls,curG,cL,cR}; curtainK(fx,0); return PERF.fx=fx;
 }
 function curtainK(fx,k){ fx.cL.scale.x=fx.cR.scale.x=.22+.78*k; fx.cL.position.x=3.35+1.5*k; fx.cR.position.x=9.65-1.5*k; }
@@ -3341,7 +3341,7 @@ const enterGame=(nmIn)=>{ const nm=(typeof nmIn==='string'?nmIn:lgNick()); if(!n
   ac(); tone(392,.2); if(matchMedia('(pointer:coarse)').matches) goLandscape();
   const had=!!(SAVE.char&&SAVE.char.name); SAVE.char=Object.assign({gender:'f',hair:'#2a1a14',skin:'#f0c8a0'},SAVE.char||{},{name:nm}); save();
   $('#login').style.display='none';
-  const begin=()=>introScreen(()=>{ started=true; closeModal(); restorePos(); storyIntro(); netStart(); });
+  const begin=()=>introScreen(()=>{ started=true; closeModal(); storyIntro(); netStart(); });
   if(had) begin(); else creator(begin,true); };
 /* ── 시작 화면: 가게 소개 → 시작하기 ── */
 { const st=document.createElement('style'); st.textContent=`
