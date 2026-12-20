@@ -1686,6 +1686,19 @@ function ltCheck(raw){ const r=String(raw||'').normalize('NFKC').toLowerCase(), 
   if(LT_RE.abuse.test(n)||LT_RE.abuse.test(n2)) return '욕설이나 비방';
   if(LT_RE.sexual.test(n)||LT_RE.sexual.test(n2)) return '성적인 표현';
   return ''; }
+{ const st=document.createElement('style'); st.textContent=`
+#modal.on:has(.ltp){padding:0!important;background:#120c08!important}
+#modal.on:has(.ltp) .card{max-width:none!important;width:min(100vw,calc(100vh*1.775))!important;height:min(100vh,calc(100vw/1.775))!important;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;background:url(img/letter_paper.png) center/100% 100% no-repeat!important;box-shadow:0 0 30px #000!important;position:relative;overflow:hidden;color:#3a2412}
+.ltp .tx,.ltp textarea{text-align:left;position:absolute;left:30%;top:17%;width:60%;bottom:19%;font-family:"Nanum Pen Script","Noto Serif KR",serif;font-size:clamp(14px,4.4vh,22px);line-height:1.55;color:#3a2412;white-space:pre-wrap;word-break:break-word;overflow:auto}
+.ltp textarea{background:transparent!important;border:0!important;outline:0;box-shadow:none!important;resize:none;padding:0!important;min-height:0!important;height:auto;max-width:none}
+.ltp textarea::placeholder{color:#3a241255}
+.ltp .ttl{position:absolute;left:50%;transform:translateX(-50%);top:6%;font:700 clamp(12px,3.6vh,15px) "Noto Serif KR",serif;color:#6a3a22}
+.ltp .cnt{position:absolute;left:24%;bottom:11%;font-size:11px;color:#6a3a22aa}
+.ltp .lt-err{color:#a8362a;margin-left:6px}
+.ltp .acts{position:absolute;right:7%;bottom:5%;display:flex;gap:6px}
+.ltp .acts button{padding:4px 14px;border-radius:14px;border:1.5px solid #7a3a22;background:#f4e6c8cc;color:#5a2a18;font:700 12px "Noto Serif KR",serif;cursor:pointer}
+.ltp .acts button.go{background:#a8362a;color:#fff;border-color:#7a1f18}
+#modal.on:has(.ltp) .x{position:absolute!important;right:8px!important;top:6px!important;z-index:5}`; document.head.appendChild(st); }
 const LT_ERR=(r)=>{ const m=((r&&r.j&&(r.j.message||r.j.hint||r.j.error))||'')+''; const c=((r&&r.j&&r.j.code)||'')+'';
   if(/letter_blocked/.test(m)) return '남길 수 없는 내용이 들어 있어요';
   if(/letter_rate/.test(m)) return '조금 뒤에 다시 써 주세요 (1분에 한 통)';
@@ -1700,7 +1713,7 @@ function lettersMenu(){
   menu('✉️ 교환편지통','익명으로 편지를 한 통 남기면, 다른 손님이 남긴 편지를 받아 볼 수 있어요. 이름은 보이지 않아요.',[['✍️ 편지 쓰기',ltWrite],['📬 편지 받기',ltRead],['닫기',closeModal,1]],
     '<div class="lt-rule">🚫 연락처·전화번호·SNS 아이디, 욕설·비방, 성적인 내용은 남길 수 없어요.<br>불편한 편지는 받은 뒤 🚩 신고할 수 있어요.</div>'); }
 function ltWrite(){
-  openModal(`${xbtn()}<h2>✍️ 편지 쓰기</h2><p class="sub">오늘 하고 싶은 말을 적어 주세요. 누가 썼는지는 아무도 몰라요.</p><textarea class="lt-in" id="ltT" maxlength="200" placeholder="예) 오늘 비가 와서 LP를 오래 들었어요. 이 편지를 받는 분도 따뜻한 밤이길."></textarea><div class="lt-cnt" id="ltC">0 / 200</div><div class="lt-err" id="ltE"></div><button class="b" id="ltS">보내기</button><button class="b alt" id="ltB">뒤로</button>`);
+  openModal(`${xbtn()}<div class="ltp"><div class="ttl">✍️ 편지 쓰기</div><textarea id="ltT" maxlength="200" placeholder="오늘 하고 싶은 말을 적어 주세요. 누가 썼는지는 아무도 몰라요."></textarea><div class="cnt"><span id="ltC">0 / 200</span> <span class="lt-err" id="ltE"></span></div><div class="acts"><button id="ltB">뒤로</button><button class="go" id="ltS">보내기</button></div></div>`); $('#modal').classList.add('ltm');
   bindX(); const ta=$('#ltT'), er=$('#ltE'); ta.oninput=()=>{ $('#ltC').textContent=ta.value.length+' / 200'; er.textContent=''; };
   $('#ltB').onclick=lettersMenu;
   $('#ltS').onclick=async()=>{ const t=ta.value.trim(); if(t.length<2){ er.textContent='조금만 더 써 주세요'; return; }
@@ -1715,7 +1728,7 @@ async function ltRead(){
   const r=await CLOUD.api('/rest/v1/rpc/random_letter',{method:'POST',body:'{}'});
   if(!r.ok){ menu('📬 편지 받기',LT_ERR(r),[['✍️ 편지 쓰기',ltWrite],['닫기',closeModal,1]]); return; }
   const L=Array.isArray(r.j)&&r.j[0]; if(!L){ menu('📬 편지 받기','아직 받을 수 있는 편지가 없어요. 조금 뒤에 다시 와 보세요.',[['확인',closeModal,1]]); return; }
-  openModal(`${xbtn()}<h2>📬 도착한 편지</h2><p class="sub" id="ltD"></p><div class="lt-paper" id="ltP"></div><button class="b" id="ltN">📬 다른 편지 받기</button><button class="b alt" id="ltR">🚩 이 편지 신고</button><button class="b alt" id="ltX">닫기</button>`);
+  openModal(`${xbtn()}<div class="ltp"><div class="ttl">📬 도착한 편지</div><div class="tx" id="ltP"></div><div class="cnt" id="ltD"></div><div class="acts"><button id="ltR">🚩 신고</button><button class="go" id="ltN">📬 다른 편지 받기</button></div></div>`);
   bindX(); $('#ltP').textContent=L.body; $('#ltD').textContent=(L.created_at||'').slice(0,10)+' · 익명의 손님';
   $('#ltN').onclick=ltRead; $('#ltX').onclick=closeModal;
   $('#ltR').onclick=async()=>{ const b=$('#ltR'); b.disabled=true; const x=await CLOUD.api('/rest/v1/rpc/report_letter',{method:'POST',body:JSON.stringify({p_id:L.id})}); b.textContent=x.ok?'신고했어요. 고마워요':LT_ERR(x); }; }

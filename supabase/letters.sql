@@ -77,3 +77,12 @@ revoke all on function public.random_letter() from public, anon;
 revoke all on function public.report_letter(bigint) from public, anon;
 grant execute on function public.random_letter() to authenticated;
 grant execute on function public.report_letter(bigint) to authenticated;
+-- 통에는 최신 50통만 남겨요 (새 편지가 들어오면 가장 오래된 편지부터 지워져요).
+create or replace function public.letters_trim() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.letters where id in (select id from public.letters order by created_at desc, id desc offset 50);
+  return null;
+end $$;
+drop trigger if exists letters_trim on public.letters;
+create trigger letters_trim after insert on public.letters for each statement execute function public.letters_trim();
