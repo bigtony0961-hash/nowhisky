@@ -1306,13 +1306,13 @@ function sendChat(text){ text=String(text||'').trim().slice(0,40); if(!text) ret
   if(NET.host){ d.id=NET.id; netCast(d,null); } else if(NET.hc&&NET.ready){ try{ NET.hc.send(d); }catch(_){} } }
 (function buildChatUi(){ const st=$('#stage'); const css=document.createElement('style'); css.textContent=`
 #chb{position:absolute;right:8px;top:56px;z-index:5;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(0,0,0,.55);font-size:22px;cursor:pointer;color:#fff}
-#chlog{position:absolute;left:8px;top:112px;z-index:4;max-width:min(46vw,300px);pointer-events:none;font-size:12px;line-height:1.45;color:#fff;text-shadow:0 1px 3px #000}
+#chlog{position:absolute;left:66px;top:104px;z-index:4;max-width:min(40vw,260px);pointer-events:none;font-size:11px;line-height:1.45;color:#fff;text-shadow:0 1px 3px #000}
 #chlog div{background:rgba(0,0,0,.45);border-radius:10px;padding:2px 9px;margin-top:3px;width:fit-content;max-width:100%;word-break:break-all}
 #chlog b{color:#ffcf7a}
-#chbar{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:6;width:min(78vw,440px);display:none;background:rgba(20,12,8,.88);border:2px solid #ffcf7a;border-radius:16px;padding:8px}
-#chbar .em{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
-#chbar .em button{font-size:22px;background:rgba(255,255,255,.12);border:0;border-radius:12px;padding:4px 8px;cursor:pointer}
-#chbar .row2{display:flex;gap:6px} #chbar input{flex:1;min-width:0;border:0;border-radius:12px;padding:9px 11px;font-size:15px;font-family:inherit} #chbar .snd{border:0;border-radius:12px;background:#e89a2e;color:#2a1608;font-weight:700;padding:0 14px;cursor:pointer;font-family:inherit}`;
+#chbar{position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:6;width:min(52vw,320px);display:none;background:#1a100a;border:1.5px solid #ffcf7a;border-radius:12px;padding:5px}
+#chbar .em{display:flex;gap:3px;justify-content:center;margin-bottom:4px}
+#chbar .em button{font-size:15px;background:rgba(255,255,255,.12);border:0;border-radius:9px;padding:2px 6px;cursor:pointer}
+#chbar .row2{display:flex;gap:6px} #chbar input{flex:1;min-width:0;border:0;border-radius:9px;padding:5px 9px;font-size:13px;font-family:inherit;background:#fff} #chbar .snd{border:0;border-radius:9px;background:#e89a2e;color:#2a1608;font-weight:700;padding:0 10px;font-size:12px;cursor:pointer;font-family:inherit}`;
   document.head.appendChild(css);
   const lg=document.createElement('div'); lg.id='chlog'; st.appendChild(lg);
   const b=document.createElement('button'); b.id='chb'; b.innerHTML=ui('u_chat',30); b.title='채팅'; st.appendChild(b);
