@@ -1191,6 +1191,7 @@ function makeCharReal(o){
   const tp=fem?[[.0,1.46],[.27,1.5],[.285,1.6],[.215,1.8],[.2,1.9],[.245,2.15],[.255,2.3],[.19,2.46],[.085,2.54],[0,2.56]]
              :[[.0,1.46],[.26,1.5],[.275,1.6],[.245,1.8],[.24,1.9],[.28,2.15],[.29,2.3],[.21,2.46],[.09,2.54],[0,2.56]];
   const torso=new THREE.Mesh(new THREE.LatheGeometry(tp.map(a=>new THREE.Vector2(a[0],a[1])),28),top); torso.scale.set(fem?1.2:1.42,1,.74); torso.castShadow=true; G.add(torso);
+  if(o.deco){ const dm=new THREE.MeshStandardMaterial({map:decoTex(o.deco),transparent:true,roughness:.85,polygonOffset:true,polygonOffsetFactor:-2}); const dc=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.44,32,1,true,-1.05,2.1),dm); dc.scale.set(fem?.305:.405,1,fem?.192:.212); dc.position.y=2.12; dc.userData.noOutline=true; G.add(dc); }
   const shW=fem?.37:.45, tx=fem?1.2:1.42;
   const wrap=(m,rx,rz,h,y,arc)=>{ const g=new THREE.CylinderGeometry(1,1,h,28,1,true,-arc/2,arc); const w=new THREE.Mesh(g,m); w.scale.set(rx,1,rz); w.position.y=y; w.castShadow=true; G.add(w); return w; };
   if(o.open){ bx(.14,.3,.03,skin,0,2.36,.2,G,false); [-1,1].forEach(s=>{ const c=bx(.16,.05,.22,top,s*.1,2.5,.1,G,false); c.rotation.z=-s*.5; }); }
@@ -3678,6 +3679,8 @@ const ITEMS=[
  {id:'t3',slot:'top',name:'올리브 카디건',price:80,c:'#5a6a3a'},
  {id:'t4',slot:'top',name:'노랑 후디',price:90,c:'#e8b020'},
  {id:'t5',slot:'top',name:'블랙 자켓',price:150,c:'#1c1c1c'},
+ {id:'t6',slot:'top',name:'한라산 티셔츠',price:80,c:'#f2efe6',deco:'halla',rar:'희귀',desc:'한라산 백록담이 그려진 기념 티셔츠예요.'},
+ {id:'t7',slot:'top',name:'돌하르방 티셔츠',price:70,c:'#cfc8ba',deco:'dol',rar:'일반',desc:'귀여운 돌하르방이 그려진 티셔츠예요.'},
  {id:'b0',slot:'bottom',name:'검정 슬랙스',price:0,c:'#22222e'},
  {id:'b1',slot:'bottom',name:'청바지',price:50,c:'#2a4a7a'},
  {id:'b2',slot:'bottom',name:'베이지 치노',price:60,c:'#b89a6a'},
@@ -3692,12 +3695,12 @@ const ITEMS=[
  {id:'g2',slot:'face',name:'선글라스',price:70,c:'#111111',dark:true},
  {id:'n1',slot:'neck',name:'빨간 목도리',price:50,c:'#c0282a'},
  {id:'n2',slot:'neck',name:'회색 머플러',price:50,c:'#8a8a92'},
- {id:'j1',slot:'top',name:'감귤 니트',price:70,c:'#e8872a',rar:'일반',ic:0,desc:'감귤 자수가 놓인 포근한 오렌지 니트예요.'},
- {id:'j2',slot:'top',name:'동백 카디건',price:90,c:'#b02a34',rar:'희귀',ic:1,desc:'동백꽃 자수가 곱게 핀 빨간 카디건이에요.'},
- {id:'j3',slot:'top',name:'현무암 셔츠',price:60,c:'#4a4c50',rar:'일반',ic:2,desc:'제주 현무암처럼 거뭇한 무늬의 튼튼한 셔츠예요.'},
+ {id:'j1',slot:'top',name:'감귤 니트',price:70,c:'#e8872a',deco:'orange',rar:'일반',ic:0,desc:'감귤 자수가 놓인 포근한 오렌지 니트예요.'},
+ {id:'j2',slot:'top',name:'동백 카디건',price:90,c:'#b02a34',deco:'camellia',rar:'희귀',ic:1,desc:'동백꽃 자수가 곱게 핀 빨간 카디건이에요.'},
+ {id:'j3',slot:'top',name:'현무암 셔츠',price:60,c:'#4a4c50',deco:'basalt',rar:'일반',ic:2,desc:'제주 현무암처럼 거뭇한 무늬의 튼튼한 셔츠예요.'},
  {id:'j4',slot:'top',name:'오름 바람막이',price:110,c:'#4a8a3a',rar:'희귀',ic:3,desc:'오름 꼭대기 바람에도 끄떡없는 초록 바람막이예요.'},
- {id:'j5',slot:'top',name:'해녀 상의',price:140,c:'#1c1c20',rar:'희귀',ic:4,desc:'해녀의 잠수복에서 영감을 얻은 검은 상의예요.'},
- {id:'j6',slot:'top',name:'제주 바다 셔츠',price:100,c:'#3f7ac0',rar:'일반',ic:5,desc:'파도 무늬가 시원한 여름 셔츠예요.'},
+ {id:'j5',slot:'top',name:'해녀 상의',price:140,c:'#1c1c20',deco:'haenyeo',rar:'희귀',ic:4,desc:'해녀의 잠수복에서 영감을 얻은 검은 상의예요.'},
+ {id:'j6',slot:'top',name:'제주 바다 셔츠',price:100,c:'#3f7ac0',deco:'wave',rar:'일반',ic:5,desc:'파도 무늬가 시원한 여름 셔츠예요.'},
  {id:'j7',slot:'bottom',name:'유채꽃 스커트',price:90,c:'#f0cc3a',skirt:true,rar:'희귀',ic:6,desc:'봄 유채꽃밭처럼 노란 플리츠 스커트예요.'},
  {id:'j8',slot:'bottom',name:'곶자왈 카고팬츠',price:70,c:'#5f6a3a',rar:'일반',ic:7,desc:'숲길을 걷기 좋은 주머니 많은 카고팬츠예요.'},
  {id:'j9',slot:'bottom',name:'해변 린넨팬츠',price:60,c:'#d8c8a4',rar:'일반',ic:8,desc:'바닷바람에 살랑이는 가벼운 린넨 바지예요.'},
@@ -3724,7 +3727,7 @@ function fixWorn(){ const n=normWorn(SAVE.worn,true); let ch=false; WSLOTS.forEa
 function outfit(w,ch){
   w=w||SAVE.worn; ch=ch||SAVE.char||{gender:'f',hair:'#2a1a14',skin:'#f0c8a0'};
   w=normWorn(w); const t=itemById(w.top)||itemById('t0'), bt=itemById(w.bottom)||itemById('b0');
-  return {ids:{top:t.id,bottom:bt.id,hat:w.hat||null,face:w.face||null,neck:w.neck||null},body:t.c,bottom:bt.c,skirt:!!bt.skirt,hat:w.hat?itemById(w.hat):null,glass:w.face?itemById(w.face):null,neck:w.neck?itemById(w.neck).c:null,gender:ch.gender,hair:ch.hair,skin:ch.skin,boots:true,cuff:!bt.skirt};
+  return {deco:t.deco||null,ids:{top:t.id,bottom:bt.id,hat:w.hat||null,face:w.face||null,neck:w.neck||null},body:t.c,bottom:bt.c,skirt:!!bt.skirt,hat:w.hat?itemById(w.hat):null,glass:w.face?itemById(w.face):null,neck:w.neck?itemById(w.neck).c:null,gender:ch.gender,hair:ch.hair,skin:ch.skin,boots:true,cuff:!bt.skirt};
 }
 function previewChar(cvs,over,ch){
   const g=cvs.getContext('2d'); g.clearRect(0,0,cvs.width,cvs.height); g.save(); g.scale(4,4);
@@ -3773,7 +3776,92 @@ function wardrobe(){
   document.querySelectorAll('.wgrid .wt[data-id]').forEach(b=>b.onclick=()=>{ const id=b.dataset.id; WD.sel=id||null; SAVE.worn[S]=id||null; save(); syncChar(); wardrobe(); });
   const q=$('#wq'); if(q) q.onclick=()=>{ if(!it) return; if(S==='top'||S==='bottom'){ SAVE.worn[S]=it.id; } else SAVE.worn[S]=w?null:it.id; save(); syncChar(); wardrobe(); };
   $('#ap').onclick=()=>creator(wardrobe,false); $('#wsl').onclick=()=>openShop('wardrobe');
-}/* ── 옷가게 방: 구매 → 내 옷장에 보관, 옷장에서 되팔기 ── */
+}
+/* ── 옷장 v2: 실제 3D 캐릭터 미리보기 + 장비 칸 + 등급 테두리 + 옷마다 다른 무늬 ── */
+const DECO_NAMES={halla:'한라산',dol:'돌하르방',haenyeo:'해녀',orange:'감귤',camellia:'동백',wave:'파도',basalt:'현무암'};
+function drawDeco(g,id,W,H){ g.clearRect(0,0,W,H); g.save(); g.translate(W/2,H/2); const s=H/128;
+  const T=(txt,y,sz,col,w)=>{ g.fillStyle=col; g.font=`${w||800} ${sz*s}px "Noto Sans KR",sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,0,y*s); };
+  if(id==='halla'){ g.fillStyle='#2f6f8f'; g.beginPath(); g.moveTo(-52*s,26*s); g.lineTo(-8*s,-34*s); g.lineTo(6*s,-34*s); g.lineTo(52*s,26*s); g.closePath(); g.fill();
+    g.fillStyle='#fff'; g.beginPath(); g.moveTo(-8*s,-34*s); g.lineTo(6*s,-34*s); g.lineTo(18*s,-14*s); g.lineTo(8*s,-9*s); g.lineTo(0*s,-17*s); g.lineTo(-9*s,-8*s); g.lineTo(-18*s,-15*s); g.closePath(); g.fill();
+    g.fillStyle='#f4c542'; g.beginPath(); g.arc(30*s,-30*s,7*s,0,7); g.fill(); T('HALLASAN',40,15,'#fff'); T('한라산',56,10,'#ffe9a8',700); }
+  else if(id==='dol'){ g.fillStyle='#6b6b70'; g.beginPath(); g.ellipse(0,-6*s,26*s,32*s,0,0,7); g.fill(); g.fillStyle='#4b4b50'; g.beginPath(); g.ellipse(0,-34*s,30*s,12*s,0,0,7); g.fill(); g.fillRect(-18*s,-34*s,36*s,10*s);
+    g.fillStyle='#1d1d20'; [[-10,-14],[10,-14]].forEach(([x,y])=>{ g.beginPath(); g.ellipse(x*s,y*s,4*s,5*s,0,0,7); g.fill(); }); g.fillRect(-3*s,-6*s,6*s,14*s); g.fillRect(-9*s,16*s,18*s,3*s);
+    T('DOLHARUBANG',48,12,'#fff'); T('돌하르방',62,9,'#ffe9a8',700); }
+  else if(id==='haenyeo'){ g.strokeStyle='#e8e8ee'; g.lineWidth=3*s; [[-40,-36,40,-36],[-40,-28,40,-28]].forEach(([a,b,c,d])=>{ g.beginPath(); g.moveTo(a*s,b*s); g.lineTo(c*s,d*s); g.stroke(); });
+    g.fillStyle='#ee8a24'; g.beginPath(); g.arc(0,0,22*s,0,7); g.fill(); g.fillStyle='#fff3'; g.beginPath(); g.arc(-7*s,-8*s,6*s,0,7); g.fill(); g.strokeStyle='#8a4a10'; g.lineWidth=2*s; g.beginPath(); g.arc(0,0,22*s,0,7); g.stroke();
+    g.fillStyle='#2f8a4a'; g.beginPath(); g.ellipse(0,-24*s,5*s,3*s,0,0,7); g.fill(); T('해녀',44,14,'#ffd9a0'); T('HAENYEO · JEJU',60,8,'#cfd8e0',700); }
+  else if(id==='orange'){ const pts=[[-46,-34],[-14,-40],[22,-30],[50,-38],[-30,-4],[4,-10],[40,0],[-50,28],[-16,24],[22,30],[52,26],[-4,50],[32,54],[-38,54]];
+    pts.forEach(([x,y])=>{ g.fillStyle='#f58a1f'; g.beginPath(); g.arc(x*s,y*s,9*s,0,7); g.fill(); g.fillStyle='#ffd08a'; g.beginPath(); g.arc((x-3)*s,(y-3)*s,3*s,0,7); g.fill(); g.fillStyle='#3b8a3a'; g.beginPath(); g.ellipse((x+4)*s,(y-9)*s,6*s,3*s,-.5,0,7); g.fill(); }); }
+  else if(id==='camellia'){ [[-34,-20],[30,-24],[-4,12],[40,30],[-44,38]].forEach(([x,y],k)=>{ g.fillStyle='#2f7a3a'; for(let a=0;a<3;a++){ g.beginPath(); g.ellipse((x+Math.cos(a*2.1+1)*16)*s,(y+Math.sin(a*2.1+1)*14)*s,10*s,5*s,a*2.1+1,0,7); g.fill(); }
+      g.fillStyle='#e03a4a'; for(let a=0;a<5;a++){ g.beginPath(); g.arc((x+Math.cos(a*1.257)*7)*s,(y+Math.sin(a*1.257)*7)*s,7*s,0,7); g.fill(); } g.fillStyle='#ffd34a'; g.beginPath(); g.arc(x*s,y*s,4*s,0,7); g.fill(); }); }
+  else if(id==='wave'){ g.strokeStyle='#fff'; g.lineWidth=3*s; for(let r=0;r<4;r++){ g.beginPath(); for(let x=-60;x<=60;x+=4){ const y=(-36+r*22)+Math.sin((x+r*14)/9)*6; if(x===-60) g.moveTo(x*s,y*s); else g.lineTo(x*s,y*s); } g.stroke(); } T('JEJU SEA',52,11,'#fff'); }
+  else if(id==='basalt'){ g.strokeStyle='#8c8f96'; g.lineWidth=2*s; for(let r=0;r<4;r++) for(let c=-3;c<=3;c++){ const x=c*22+(r%2?11:0), y=-40+r*24; g.beginPath(); for(let k=0;k<6;k++){ const a=k*Math.PI/3+Math.PI/6; g.lineTo((x+Math.cos(a)*11)*s,(y+Math.sin(a)*11)*s); } g.closePath(); g.stroke(); } }
+  g.restore(); }
+function decoTex(id){ const cv=document.createElement('canvas'); cv.width=512; cv.height=256; drawDeco(cv.getContext('2d'),id,512,256); const t=new THREE.CanvasTexture(cv); t.anisotropy=4; return t; }
+function teeIcon(it,px){ const cv=document.createElement('canvas'); cv.width=cv.height=96; const g=cv.getContext('2d'); g.fillStyle=it.c; g.strokeStyle='#0006'; g.lineWidth=2;
+  if(it.slot==='top'){ g.beginPath(); g.moveTo(26,12); g.lineTo(38,8); g.quadraticCurveTo(48,18,58,8); g.lineTo(70,12); g.lineTo(88,30); g.lineTo(76,42); g.lineTo(68,36); g.lineTo(68,86); g.lineTo(28,86); g.lineTo(28,36); g.lineTo(20,42); g.lineTo(8,30); g.closePath(); g.fill(); g.stroke(); }
+  else { g.beginPath(); if(it.skirt){ g.moveTo(30,10); g.lineTo(66,10); g.lineTo(84,86); g.lineTo(12,86); } else { g.moveTo(26,8); g.lineTo(70,8); g.lineTo(74,88); g.lineTo(52,88); g.lineTo(48,36); g.lineTo(44,88); g.lineTo(22,88); } g.closePath(); g.fill(); g.stroke(); }
+  if(it.deco){ const d=document.createElement('canvas'); d.width=256; d.height=128; drawDeco(d.getContext('2d'),it.deco,256,128); g.drawImage(d,24,22,48,24); }
+  return `<img src="${cv.toDataURL()}" width="${px}" height="${px}" style="display:block">`; }
+const tileIco=(it,px)=>(it.deco||((it.slot==='top'||it.slot==='bottom')&&it.ic===undefined))?teeIcon(it,px):slotIco(it,px);
+function wardrobe(){
+  const S=WD.slot, owned=ITEMS.filter(i=>SAVE.owned.includes(i.id)), list=owned.filter(i=>i.slot===S), cur=SAVE.worn;
+  if(!WD.sel||!list.some(i=>i.id===WD.sel)) WD.sel=(cur[S]&&list.some(i=>i.id===cur[S]))?cur[S]:(list[0]||{}).id||null;
+  const rc=i=>RARC[rarOf(i)];
+  const slotBtn=s=>{ const it=itemById(cur[s]); return `<button class="ws${S===s?' on':''}" data-s="${s}" title="${SLOT_NAME[s]}" style="${it?'border-color:'+rc(it):''}">${it?tileIco(it,34):'<span class="ph">'+SLOT_ICON[s]+'</span>'}<em>${SLOT_NAME[s]}</em></button>`; };
+  const tile=i=>`<button class="wt2${WD.sel===i.id?' on':''}" data-id="${i.id}" style="border-color:${rc(i)}"><span class="ic">${tileIco(i,40)}</span><span class="nm">${i.name}</span>${cur[S]===i.id?'<i>착용</i>':''}${rarOf(i)!=='일반'?`<b style="background:${rc(i)}"></b>`:''}</button>`;
+  const none=(S==='top'||S==='bottom')?'':`<button class="wt2${!cur[S]?' on':''}" data-id=""><span class="ic" style="font-size:26px;opacity:.6">∅</span><span class="nm">없음</span></button>`;
+  const it=itemById(WD.sel), w=it&&cur[S]===it.id;
+  const det=it?`<b>${it.name}</b> <span style="color:${rc(it)};font-size:11px">[${rarOf(it)}]</span> ${it.deco?`<span class="dk">✦ ${DECO_NAMES[it.deco]} 무늬</span>`:''}<br><span class="ds">${descOf(it)}</span>`:'<span class="ds">아이콘을 눌러 입어 보세요.</span>';
+  openModal(`${xbtn()}<div class="wd2"><div class="wd2c"><canvas id="wprv" width="520" height="640"></canvas><div class="wpd"></div><div class="wnm">${esc(myName()||'')}</div></div>
+    <div class="wd2l">${['hat','face','neck','top','bottom'].map(slotBtn).join('')}</div>
+    <div class="wd2r"><div class="wttl">👚 내 옷장 <span class="wcoin">💰 ${SAVE.coins}</span></div><div class="wgrid2">${none}${list.map(tile).join('')||'<div class="wemp">이 칸에 가진 옷이 없어요</div>'}</div>
+    <div class="wdet2"><div class="wdt">${det}</div>${it&&S!=='top'&&S!=='bottom'?`<button class="wq2" id="wq">${w?'벗기':'입기'}</button>`:''}</div>
+    <div class="wbt"><button id="ap">외모 바꾸기</button><button id="wbuy">🛍 옷 사러 가기</button><button id="wsl">💰 팔기</button></div></div></div>`);
+  bindX(); $('#modal').classList.add('wd2m');
+  document.querySelectorAll('.ws').forEach(b=>b.onclick=()=>{ WD.slot=b.dataset.s; WD.sel=null; wardrobe(); });
+  document.querySelectorAll('.wt2[data-id]').forEach(b=>b.onclick=()=>{ const id=b.dataset.id; WD.sel=id||null; SAVE.worn[S]=id||null; save(); syncChar(); wardrobe(); });
+  const q=$('#wq'); if(q) q.onclick=()=>{ SAVE.worn[S]=w?null:it.id; save(); syncChar(); wardrobe(); };
+  $('#ap').onclick=()=>creator(wardrobe,false); $('#wsl').onclick=()=>openShop('wardrobe'); document.getElementById('wbuy').onclick=()=>{ SH.sel=null; openShop('shopClothes'); };
+  wardrobe3D($('#wprv'));
+}
+let WRY=0.35;
+function wardrobe3D(cvs,over){
+  let rd; try{ rd=new THREE.WebGLRenderer({canvas:cvs,alpha:true,antialias:true}); }catch(e){ return; }
+  rd.setPixelRatio(Math.min(devicePixelRatio||1,2)); rd.setSize(cvs.width/ (Math.min(devicePixelRatio||1,2)) , cvs.height/(Math.min(devicePixelRatio||1,2)),false);
+  const sc=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(30,cvs.width/cvs.height,.1,50); cam.position.set(0,1.2,7.4); cam.lookAt(0,1.05,0);
+  sc.add(new THREE.HemisphereLight(0xffe6c8,0x2a1a10,.5)); const dl=new THREE.DirectionalLight(0xffd9a8,.7); dl.position.set(2.5,4,4); sc.add(dl); const rl=new THREE.DirectionalLight(0x8ab8ff,.3); rl.position.set(-3,2,-3); sc.add(rl);
+  const ch=makeChar(outfit(over?{...SAVE.worn,...over}:undefined)); sc.add(ch.group); ch.group.position.y=.08;
+  const ped=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.2,.12,40),new THREE.MeshStandardMaterial({color:0x3a2a1a,roughness:.6,metalness:.2})); ped.position.y=-.02; sc.add(ped);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.03,8,48),new THREE.MeshStandardMaterial({color:0xd4a853,emissive:0x6a4a10,metalness:.7,roughness:.3})); ring.rotation.x=Math.PI/2; ring.position.y=.05; sc.add(ring);
+  let alive=true, drag=null; cvs.style.touchAction='none';
+  cvs.onpointerdown=e=>{ drag={x:e.clientX}; try{ cvs.setPointerCapture(e.pointerId); }catch(_){} }; cvs.onpointermove=e=>{ if(drag){ WRY+=(e.clientX-drag.x)*.012; drag.x=e.clientX; } }; cvs.onpointerup=cvs.onpointercancel=()=>{ drag=null; };
+  const loop=()=>{ if(!alive) return; ch.group.rotation.y=WRY; ring.rotation.z+=.01; rd.render(sc,cam); requestAnimationFrame(loop); }; loop();
+  cleanup=()=>{ alive=false; try{ disposeChar(sc); rd.dispose(); rd.forceContextLoss(); }catch(_){} $('#modal').classList.remove('wd2m'); };
+}
+{ const st=document.createElement('style'); st.textContent=`
+#modal.on.wd2m{padding:0!important;background:#0a0604!important}
+#modal.on.wd2m .card{max-width:none!important;width:100vw!important;height:100vh!important;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 28% 45%,#5a3a1c 0%,#2a180c 55%,#120a05 100%)!important;position:relative;overflow:hidden;color:#f7ebd3}
+.wd2{position:absolute;inset:0;display:flex}
+.wd2c{position:relative;flex:0 0 36%;display:flex;align-items:flex-end;justify-content:center}
+.wd2c canvas{height:100%;max-width:100%;aspect-ratio:520/640;object-fit:contain}
+#modal.on.wd2m .card>.x,#modal.on.wd2m #cx{position:fixed!important;top:6px!important;right:8px!important;width:32px!important;height:32px!important;z-index:5;font-size:20px!important;line-height:30px!important;padding:0!important}
+.wd2c .wnm{position:absolute;top:8px;left:0;right:0;text-align:center;font-weight:800;font-size:clamp(13px,3.6vh,18px);color:#ffd9a0;text-shadow:0 2px 6px #000}
+.wd2l{flex:0 0 66px;margin-left:max(0px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:center;gap:6px;padding:6px 0}
+.ws{position:relative;width:58px;height:calc((100vh - 30px)/5 - 6px);max-height:62px;border:2px solid #7a5a30;border-radius:12px;background:linear-gradient(#4a3320,#2a1a0e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;color:#f1dcb4;padding:2px}
+.ws.on{box-shadow:0 0 10px #ffd23a;outline:2px solid #ffd23a}.ws em{font:700 9px inherit;font-style:normal;opacity:.9}.ws .ph{font-size:20px;opacity:.5}
+.wd2r{flex:1;min-width:0;margin:max(8px,env(safe-area-inset-top)) max(46px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) 4px;padding:8px 10px;background:rgba(20,10,6,.72);border:2px solid #7a5a30;border-radius:16px;display:flex;flex-direction:column;gap:6px}
+.wttl{font-weight:800;font-size:clamp(13px,3.6vh,17px);color:#ffd9a0;display:flex;justify-content:space-between;align-items:center}.wcoin{font-size:12px;font-weight:700;color:#f7ebd3}
+.wgrid2{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;align-content:start;padding:3px}
+.wt2{position:relative;border:2px solid #cfc6b8;border-radius:10px;background:linear-gradient(#3e2a18,#26170c);color:#f7ebd3;font:600 10px inherit;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px 3px;cursor:pointer}
+.wt2.on{box-shadow:0 0 9px #ffd23a;background:linear-gradient(#5a4020,#38240f)}.wt2 .nm{line-height:1.15;text-align:center;word-break:keep-all}
+.wt2 i{position:absolute;top:-5px;right:-4px;background:#5DCAA5;color:#06281d;font:700 9px inherit;font-style:normal;border-radius:8px;padding:1px 5px}.wt2 b{position:absolute;top:3px;left:3px;width:8px;height:8px;border-radius:50%}
+.wemp{grid-column:1/-1;opacity:.6;text-align:center;padding:14px}
+.wdet2{display:flex;gap:8px;align-items:center;background:#0006;border-radius:10px;padding:5px 8px;font-size:12px;min-height:38px}.wdt{flex:1;line-height:1.35}.ds{opacity:.85;font-size:11px}.dk{font-size:10.5px;color:#9fe0c0;margin-left:4px}
+.wq2{background:#d4a853;border:0;border-radius:9px;padding:7px 14px;font:800 13px inherit;color:#2a1c10;cursor:pointer}
+.wbt{display:flex;gap:6px}.wbt button{flex:1;border:2px solid #7a5a30;background:#3a2815;color:#f1dcb4;border-radius:10px;padding:6px;font:700 12px inherit;cursor:pointer}
+`; document.head.appendChild(st); }
+/* ── 옷가게 방: 구매 → 내 옷장에 보관, 옷장에서 되팔기 ── */
 const SH={tab:'buy',slot:'all',sel:null,del:false};
 { const st=document.createElement('style'); st.textContent=`
 #shoproom{position:fixed;inset:0;z-index:9999;background:#2a1c10 url(img/shop.jpg) center/cover no-repeat;font-family:inherit;color:#fff;display:flex;flex-direction:column;user-select:none}
@@ -3790,11 +3878,24 @@ const SH={tab:'buy',slot:'all',sel:null,del:false};
 #shoproom .sl{display:flex;gap:5px;margin-bottom:5px;overflow-x:auto} #shoproom .sl button{flex:none;border:0;border-radius:10px;padding:3px 10px;font-size:12px;font-family:inherit;background:#3a2c20;color:#fff;cursor:pointer} #shoproom .sl button.on{background:#e89a2e;color:#2a1608;font-weight:700}
 #shoproom .row{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}
 #shoproom .it{flex:none;width:78px;border:2px solid #5a4838;border-radius:12px;background:#1c1713;color:#fff;padding:5px 3px;text-align:center;font-family:inherit;font-size:11px;line-height:1.3;cursor:pointer;position:relative} #shoproom .it.on{border-color:#ffd23a;background:#3a2a16} #shoproom .it .sw{display:flex;align-items:center;justify-content:center;height:42px;border-radius:8px;margin-bottom:3px} #shoproom .it .own{position:absolute;top:2px;right:3px;background:#3f9a5a;border-radius:8px;padding:0 4px;font-size:10px} #shoproom .it .pr{color:#ffd23a}
+#shoproom .mid{display:flex;gap:8px;padding:0 10px 8px;min-height:0}
+#shoproom .sv{position:relative;flex:0 0 36%;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 55%,#00000055,#0000 70%)}
+#shoproom .sv canvas{height:100%;max-width:100%;aspect-ratio:520/640}
+#shoproom .stry{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:12px;font-weight:700;color:#ffe2ac;text-shadow:0 1px 5px #000}
+#shoproom .sp{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;background:rgba(20,10,6,.84);border:2px solid #d4a853;border-radius:16px;padding:8px}
+#shoproom .sp .sl{margin:0}
+#shoproom .sg{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:7px;align-content:start;padding:3px}
+#shoproom .it2{position:relative;border:2px solid #cfc6b8;border-radius:11px;background:linear-gradient(#3e2a18,#26170c);color:#fff;font:600 11px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 4px;cursor:pointer}
+#shoproom .it2.on{box-shadow:0 0 10px #ffd23a;background:linear-gradient(#5a4020,#38240f)}#shoproom .it2 .nm{line-height:1.15;text-align:center;word-break:keep-all}#shoproom .it2 .pr{color:#ffd23a;font-size:11px}
+#shoproom .it2 i{position:absolute;top:-5px;right:-4px;background:#3f9a5a;font:700 9px inherit;font-style:normal;border-radius:8px;padding:1px 5px}
+#shoproom .sp .det{position:static;width:auto;display:flex;align-items:center;gap:8px;background:#0006;border:0;border-radius:10px;padding:6px 8px}
+#shoproom .sp .det .dtx{flex:1;min-width:0;line-height:1.3;font-size:11.5px}#shoproom .sp .det .bt{margin:0;flex:0 0 92px}#shoproom .sp .det b{font-size:13px}
+@media (max-height:380px){#shoproom .ttl{font-size:12px;padding:2px 10px}#shoproom .tabs button{padding:4px 12px;font-size:13px}#shoproom .xb{width:30px;height:30px}#shoproom .sp{padding:6px}#shoproom .sg{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:5px}#shoproom .it2{padding:3px 2px}}
 #shoproom .empty{padding:14px;font-size:13px;color:#d8c8b0}
 @media (orientation:landscape) and (max-height:480px){ #shoproom .top{padding:4px 8px} #shoproom .ttl{font-size:13px} #shoproom .it{width:68px} #shoproom .it .sw{height:34px} #shoproom .det{font-size:12px;padding:6px 8px} }`; document.head.appendChild(st); }
 const sellPrice=it=>Math.floor(it.price*.5);
 const RARC={'일반':'#cfc6b8','희귀':'#6ab4ff','한정':'#ffb340'}, rarOf=i=>i.rar||'일반', descOf=i=>i.desc||(SLOT_NAME[i.slot]+' 아이템이에요.');
-function closeShop(){ const r=$('#shoproom'); if(r) r.remove(); SH.id=null; SH.sel=null; SH.slot='all'; modalOn=false; p.pose='stand'; hud(); }
+function closeShop(){ if(cleanup){ cleanup(); cleanup=null } const r=$('#shoproom'); if(r) r.remove(); SH.id=null; SH.sel=null; SH.slot='all'; modalOn=false; p.pose='stand'; hud(); }
 function openShop(id,sel){
   if(id==='wardrobe') SH.tab='sell'; else if(id!==SH.id&&!sel) SH.tab='buy'; SH.id=id; if(sel!==undefined&&sel!==null) SH.sel=sel; else if(!$('#shoproom')) SH.sel=null; SH.del=false;
   if(cleanup){ cleanup(); cleanup=null } $('#modal').classList.remove('on'); modalOn=true;
@@ -3804,15 +3905,16 @@ function openShop(id,sel){
   if(SH.slot!=='all') items=items.filter(i=>i.slot===SH.slot);
   const it=ITEMS.find(i=>i.id===SH.sel)||null;
   const det=()=>{ if(!it) return `<b>${SH.tab==='buy'?'🛍 옷을 골라 보세요':'👚 내 옷장'}</b><br>${SH.tab==='buy'?'아래 선반에서 옷을 누르면 입어 볼 수 있어요.':'팔고 싶은 옷을 눌러 보세요. 산 가격의 절반을 받아요.'}`;
-    const nm=`<b>${slotIco(it,22)} ${it.name}</b> <span style="opacity:.7">· ${SLOT_NAME[it.slot]}</span> <span style="color:${RARC[rarOf(it)]};font-size:11px">[${rarOf(it)}]</span><br><span style="font-size:11px;opacity:.85">${descOf(it)}</span><br>`;
+    const nm=`<b>${tileIco(it,22)} ${it.name}</b> <span style="opacity:.7">· ${SLOT_NAME[it.slot]}</span> <span style="color:${RARC[rarOf(it)]};font-size:11px">[${rarOf(it)}]</span><br><span style="font-size:11px;opacity:.85">${descOf(it)}</span><br>`;
     if(!owned(it)) return nm+`💰 ${it.price} 코인${SAVE.coins<it.price?' <span style="color:#ff9a8a">(코인 부족)</span>':''}<div class="bt"><button id="shby">구매하기</button></div>`;
     const base=it.price<=0;
     return nm+(worn(it)?'지금 입고 있어요.':'내 옷장에 있어요.')+`<div class="bt"><button class="alt" id="sheq">${worn(it)?'벗기':'입기'}</button>${base?'':`<button class="red" id="shsl">${SH.del?'정말 팔기?':'팔기 +'+sellPrice(it)}</button>`}</div>${base?'<div style="opacity:.7;font-size:11px;margin-top:4px">기본 옷은 팔 수 없어요.</div>':''}`; };
   r.innerHTML=`<div class="top"><div class="ttl">🧺 제주 옷가게</div><div class="tabs"><button data-t="buy" class="${SH.tab==='buy'?'on':''}">🛍 구매</button><button data-t="sell" class="${SH.tab==='sell'?'on':''}">👚 내 옷장 · 판매</button></div><div class="coin">💰 ${SAVE.coins}</div><button class="xb" id="shx">✕</button></div>
-    <div class="mid"><canvas class="pv" id="shpv" width="160" height="180"></canvas><div class="det">${det()}</div></div>
-    <div class="bot"><div class="sl">${[['all','전체'],...Object.entries(SLOT_NAME)].map(([k,l])=>`<button data-s="${k}" class="${SH.slot===k?'on':''}">${l}</button>`).join('')}</div>
-    <div class="row">${items.length?items.map(i=>`<button class="it${SH.sel===i.id?' on':''}" data-id="${i.id}"><div class="sw" style="background:${i.c}">${slotIco(i,36)}</div><span style="color:${RARC[rarOf(i)]}">●</span> ${i.name}<br>${SH.tab==='buy'?(owned(i)?'':`<span class="pr">💰${i.price}</span>`):`<span class="pr">${i.price>0?'💰'+sellPrice(i):'기본'}</span>`}${owned(i)?`<span class="own">${worn(i)?'착용':'보유'}</span>`:''}</button>`).join(''):`<div class="empty">${SH.tab==='buy'?'이 분류의 옷이 없어요.':'옷장에 이 분류의 옷이 없어요. 옷가게에서 사서 모아 보세요!'}</div>`}</div></div>`;
-  previewChar($('#shpv'),it?{[it.slot]:it.id}:null);
+    <div class="mid"><div class="sv"><canvas id="shpv" width="520" height="640"></canvas><div class="stry">${it?'👗 입어 보는 중 · '+it.name:'👗 옷을 누르면 입어 볼 수 있어요'}</div></div>
+    <div class="sp"><div class="sl">${[['all','전체'],...Object.entries(SLOT_NAME)].map(([k,l])=>`<button data-s="${k}" class="${SH.slot===k?'on':''}">${l}</button>`).join('')}</div>
+    <div class="sg">${items.length?items.map(i=>`<button class="it2${SH.sel===i.id?' on':''}" data-id="${i.id}" style="border-color:${RARC[rarOf(i)]}"><span class="ic">${tileIco(i,44)}</span><span class="nm">${i.name}</span>${SH.tab==='buy'?(owned(i)?'':`<span class="pr">💰 ${i.price}</span>`):`<span class="pr">${i.price>0?'💰 '+sellPrice(i):'기본'}</span>`}${owned(i)?`<i>${worn(i)?'착용':'보유'}</i>`:''}</button>`).join(''):`<div class="empty">${SH.tab==='buy'?'이 분류의 옷이 없어요.':'옷장에 이 분류의 옷이 없어요. 옷가게에서 사서 모아 보세요!'}</div>`}</div>
+    <div class="det">${(()=>{ const dh=det(), k=dh.indexOf('<div class="bt">'); return '<div class="dtx">'+(k<0?dh:dh.slice(0,k))+'</div>'+(k<0?'':dh.slice(k)); })()}</div></div></div>`;
+  wardrobe3D($('#shpv'),it?{[it.slot]:it.id}:null);
   $('#shx').onclick=closeShop;
   r.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ SH.tab=b.dataset.t; SH.sel=null; openShop(id); });
   r.querySelectorAll('.sl button').forEach(b=>b.onclick=()=>{ SH.slot=b.dataset.s; openShop(id); });
