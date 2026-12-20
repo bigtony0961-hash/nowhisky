@@ -1890,7 +1890,7 @@ const LEAD={bartA:a=>[a+'. 일단 들을게요.','음. '+a+'.'],bartB:a=>['어�
 const REACT={bartA:['그렇군요.','알겠어요. 정리가 되네요.','음, 이해했어요.'],bartB:['아~ 그랬구나!','헐, 그럴 만했네요!','맞아요 맞아, 그럴 수 있어요~'],bartC:['오, 그렇게 이어지네요.','흥미로운 전개예요.','그럴 수도 있겠네요. 반대로 보면요,']};
 const QPRE={bartA:'',bartB:'궁금한 게 있는데, ',bartC:'하나만 물어볼게요. '};
 const QS={tired:['언제부터 그렇게 피곤했어요?','요즘 잠은 잘 자요?','쉬는 날엔 보통 뭐 해요?'],work:['제일 힘든 게 사람이에요, 일 자체예요?','그게 얼마나 됐어요?','옆에서 도와주는 사람은 있어요?'],love:['그 사람은 어떤 사람이에요?','상대는 마음을 알고 있어요?','본인은 어떻게 하고 싶어요?'],lonely:['요즘 자주 연락하는 사람 있어요?','혼자 있을 땐 뭐 해요?','제일 외로운 시간이 언제예요?'],anxious:['제일 걱정되는 게 정확히 뭐예요?','밤에 더 심해져요?','최악이 오면 어떻게 될 것 같아요?'],sad:['무슨 일이 있었어요?','울고 싶을 만큼이에요?','누구한테 말해 본 적 있어요?'],angry:['누가 그랬어요?','지금도 화가 안 가라앉아요?','그 사람한테 말해 봤어요?'],happy:['무슨 일이에요? 자세히 말해 줘요!','누구랑 제일 먼저 나누고 싶어요?','그 기분을 맛으로 치면 어떤 맛이에요?'],other:['조금 더 자세히 얘기해 줄래요?','그때 기분이 어땠어요?','지금은 좀 어때요?']};
-const QMORE=['그 외에 마음에 걸리는 건 없어요?','지금 제일 필요한 게 뭐 같아요?','그 얘기 들으니 더 궁금해지네요. 좀 더 말해 줄래요?','그때 제일 기억에 남는 장면이 뭐예요?','그 일이 없었다면 오늘은 어땠을 것 같아요?','요즘 나를 웃게 하는 건 뭐예요?','그 마음, 누구한테 제일 먼저 알려 주고 싶어요?','내일은 어떤 하루였으면 좋겠어요?','지금 이 순간 기분을 한 단어로 하면요?','좋아하는 음악이나 노래 중에 요즘 자주 듣는 거 있어요?','제주에서 가장 좋아하는 장소가 있다면 어디예요?','하고 싶은데 미뤄 둔 일이 있어요?'];
+const QMORE=['그 외에 마음에 걸리는 건 없어요?','지금 제일 필요한 게 뭐 같아요?'];
 const DPOOL={tired:['유채꿀 핫 토디','감귤 핫 토디','녹차 허니 토닉 (무알콜)'],work:['청귤 진저 하이볼','오메기 뮬','녹차 위스키 하이볼','한라봉 허브 스매시'],love:['백년초 사워','백년초 하이볼','유채꽃 위스키 사워'],lonely:['제주 갓파더','유채꿀 핫 토디','오메기 토닉'],anxious:['녹차 허니 토닉 (무알콜)','한라봉 허브 스매시','감귤 핫 토디'],sad:['감귤 핫 토디','제주 갓파더','백년초 사워'],angry:['청귤 진저 하이볼','오메기 뮬','백년초 하이볼'],happy:['한라봉 허브 스매시','오메기 토닉','백년초 하이볼','유채꽃 위스키 사워'],other:['오메기 토닉','녹차 위스키 하이볼','청귤 진저 하이볼','유채꿀 핫 토디']};
 const DWHY={'유채꿀 핫 토디':'꿀이 달큰하게 풀어 줄 거예요','감귤 핫 토디':'따뜻한 감귤 향이 몸부터 녹여요','녹차 허니 토닉 (무알콜)':'술 없이도 깔끔하게 머리가 맑아져요','청귤 진저 하이볼':'알싸한 생강이 답답함을 뚫어 줘요','오메기 뮬':'시원하고 알싸해서 기분 전환에 좋아요','녹차 위스키 하이볼':'은은한 쌉싸름함이 차분하게 해 줘요','한라봉 허브 스매시':'한라봉과 허브 향이 기분을 가볍게 해요','백년초 사워':'새콤한 끝맛이 마음을 환기해 줘요','백년초 하이볼':'분홍빛이 보는 것만으로도 기분 좋아요','유채꽃 위스키 사워':'부드러운 단맛과 고운 거품이 위로가 돼요','제주 갓파더':'고소하고 묵직해서 천천히 곱씹기 좋아요','오메기 토닉':'가볍고 산뜻해서 부담이 없어요'};
 const DSAY={bartA:(d,w)=>`지금은 "${d}" 한 잔 내줄게요. ${w}.`,bartB:(d,w)=>`그럼 그럼~ 오늘은 "${d}" 어때요? ${w}!`,bartC:(d,w)=>`처방전입니다. "${d}". ${w}.`};
@@ -1922,14 +1922,13 @@ function chatReply(b,text,forced){
   if(!t){ for(const [k,re] of TOPIC_RE){ const mm=text.match(re); if(mm){ t=k; kw=mm[0]; break; } } }
   const changed=t&&t!==CS.topic; if(!t) t=CS.turn>0?CS.topic:'other'; CS.topic=t;
   const wantD=/추천|한 ?잔|술 ?(줘|주세요|마시)|마실래/.test(text);
-  const ask=()=>{ const u=CS.usedQ[t]||(CS.usedQ[t]=[]); let c=QS[t].filter(q=>!u.includes(q)); if(!c.length) c=QMORE.filter(q=>!u.includes(q)); if(!c.length){ CS.usedQ[t]=[]; return QPRE[id]+rpick(QMORE); } const q=rpick(c); u.push(q); return QPRE[id]+q; };
+  const ask=()=>{ const u=CS.usedQ[t]||(CS.usedQ[t]=[]); let c=QS[t].filter(q=>!u.includes(q)); if(!c.length) c=QMORE.filter(q=>!u.includes(q)); if(!c.length) return ''; const q=rpick(c); u.push(q); return QPRE[id]+q; };
   const parts=[]; let first=CS.turn===0||changed&&CS.turn<2;
   if(first){ parts.push((kw?`"${kw}"라니, `:'')+rpick(LEAD[id](ACK[t]))); parts.push(ask()); }
   else{
     parts.push(rpick(REACT[id]));
     if(CS.turn===1&&!wantD){ parts.push(ADV[t][keyOf()]); parts.push(ask()); }
-    else if(wantD||CS.turn===2||(CS.turn>=3&&(CS.turn-2)%4===0)){ if(CS.turn===2&&!wantD) parts.push(ADV[t][keyOf()]); const d=pickDrink(t,text); CS.usedD.push(d); CS.lastD=d; CS.rec=true; parts.push(DSAY[id](d,DWHY[d])); parts.push(ask()); }
-    else{ if(CS.turn%2===1) parts.push(ADV[t][keyOf()]); parts.push(ask()); }
+    else{ if(CS.turn===2&&!wantD) parts.push(ADV[t][keyOf()]); const d=pickDrink(t,text); CS.usedD.push(d); CS.lastD=d; CS.rec=true; parts.push(DSAY[id](d,DWHY[d])); if(CS.turn>=3) parts.push(rpick(CLOSE[id])); else parts.push(ask()); }
   }
   if(!CS.lastD) CS.lastD=pickDrink(t,text);
   CS.turn++; return ret(parts);
