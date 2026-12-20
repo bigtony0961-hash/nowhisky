@@ -1186,7 +1186,7 @@ function wanderStep(b,i,dt,t){
   animChar(b.ch,t,{moving:true,seated:false,pose:'stand',glass:false}); return true; }
 /* ── 공연: 무대 카펫을 누르면 "공연 보기" 목록 · 1번 Dana 댄스 ── */
 const PERF={on:false,who:1,st:'',k:0,t:0,path:null,back:null,fx:null,dim:0,dimK:0,sw:null,_hk:0,_sk:0,_lk:0};
-const PERF_LIST=[{n:'Dana · 댄스',ic:'💃',sec:40,go:()=>danaShow()},{n:'Jinsu · 드럼',ic:'🥁',sec:15,go:()=>jinsuShow()}];
+const PERF_LIST=[{n:'Dana · 댄스',ic:'💃',sec:10,go:()=>danaShow()},{n:'Jinsu · 드럼',ic:'🥁',sec:15,go:()=>jinsuShow()}];
 function perfMenu(){
   menu('🎪 공연 보기','무대 위 공연을 골라 보세요. 새 공연자가 계속 추가될 예정이에요.',
     PERF_LIST.map((s,i)=>[`${s.ic} ${i+1}. ${s.n} (약 ${s.sec}초)`,()=>{ closeModal(); s.go(); },0]).concat([['🔒 곧 추가돼요',()=>toast('준비 중이에요'),0],['닫기',closeModal,1]]));
@@ -1333,7 +1333,7 @@ function jinsuStep(b,dt,t){
       const dz0=Math.sin(t*.35+1*2.3)*.7; b.off=g.position.z-(b.z+dz0); g.position.x=12.42; g.position.y=.6; b.wanT=50+Math.random()*50; PERF.on=false; PERF.st=''; return false; } }
   else { g.position.x+=dx/d*sp; g.position.z+=dz/d*sp; let df=Math.atan2(dx,dz)-b.fy; df=Math.atan2(Math.sin(df),Math.cos(df)); b.fy+=df*Math.min(1,dt*8); g.rotation.y=b.fy; }
   const onBar=g.position.x>12&&g.position.z<13.3, onStage=g.position.z>18.9; g.position.y+=((onBar?.6:onStage?STAGE_Y:0)-g.position.y)*Math.min(1,dt*8);
-  animChar(b.ch,t,{moving:true,seated:false,pose:'stand',glass:false}); return true; }const BT_PERF_SEC=40;
+  animChar(b.ch,t,{moving:true,seated:false,pose:'stand',glass:false}); return true; }const BT_PERF_SEC=10;
 let curB=BT[0];
 BT[0].helloDay='좋은 아침이에요! 오늘은 한라봉이 아주 달아요. 브런치부터 시작해 볼까요?';
 BT[1].helloDay='어서 오세요. 갓 구운 빵 냄새 나시죠? 창가 자리에서 브런치 드셔 보세요.';
