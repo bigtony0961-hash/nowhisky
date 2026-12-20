@@ -1179,7 +1179,7 @@ function wanderStep(b,i,dt,t){
   const onBar=g.position.x>12&&g.position.z<13.3; g.position.y+=((onBar?.6:0)-g.position.y)*Math.min(1,dt*8);
   animChar(b.ch,t,{moving:true,seated:false,pose:'stand',glass:false}); return true; }
 /* ── 공연: 무대 카펫을 누르면 "공연 보기" 목록 · 1번 Dana 댄스 ── */
-const PERF={on:false,st:'',k:0,t:0,path:null,back:null,fx:null};
+const PERF={on:false,st:'',k:0,t:0,path:null,back:null,fx:null,dim:0,dimK:0,sw:null,_hk:0,_sk:0,_lk:0};
 const PERF_LIST=[{n:'Dana · 댄스',ic:'💃',sec:40,go:()=>danaShow()}];
 function perfMenu(){
   menu('🎪 공연 보기','무대 위 공연을 골라 보세요. 새 공연자가 계속 추가될 예정이에요.',
@@ -1187,12 +1187,53 @@ function perfMenu(){
 }
 function perfFx(){
   if(PERF.fx) return PERF.fx;
-  const lights=[0xff4f9a,0x4fa8ff,0xffc24a].map((c,i)=>{ const l=new THREE.PointLight(c,0,6,1.4); l.position.set(4.5+i*2,3.2,18.6); scene.add(l); return l; });
+  const lights=[0xff2f9a,0x3f8fff,0xffd23a,0x7a3fff,0x2fffd0].map(c=>{ const l=new THREE.PointLight(c,0,5,1.2); l.position.set(6.5,3,18.8); scene.add(l); return l; });
   const notes=['♪','♫','♩','♬','♪','♫'].map((ch,i)=>{ const c=document.createElement('canvas'); c.width=64; c.height=64; const g=c.getContext('2d'); g.fillStyle=['#ffd24a','#ff7aa8','#8ad0ff'][i%3]; g.font='bold 52px sans-serif'; g.textAlign='center'; g.fillText(ch,32,52);
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false})); sp.scale.set(.5,.5,1); sp.renderOrder=10; sp.visible=false; scene.add(sp); return sp; });
+  /* 미러볼 3개 */
+  const cols=['#ffffff','#cfd8e8','#ff9ad0','#9ad0ff','#ffe28a','#b6ffd8','#e0e0e0'];
+  const ballG=new THREE.Group(); ballG.visible=false; scene.add(ballG);
+  const balls=[[4.6,3.2,19.4,.42],[6.5,3.5,19.2,.55],[8.4,3.2,19.4,.42]].map(([x,y,z,r])=>{
+    const c=document.createElement('canvas'); c.width=256; c.height=128; const g=c.getContext('2d'); for(let yy=0;yy<16;yy++) for(let xx=0;xx<32;xx++){ g.fillStyle=cols[Math.floor(Math.random()*cols.length)]; g.fillRect(xx*8,yy*8,7,7); }
+    const tx=new THREE.CanvasTexture(c); tx.wrapS=THREE.RepeatWrapping;
+    const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),new THREE.MeshBasicMaterial({map:tx})); m.position.set(x,y,z);
+    const ch=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,2,6),new THREE.MeshBasicMaterial({color:0x888888})); ch.position.set(x,y+r+1,z); ballG.add(m,ch); return m; });
+  /* 벨벳 커튼 */
+  const vc=document.createElement('canvas'); vc.width=256; vc.height=256; const vg=vc.getContext('2d');
+  for(let x=0;x<256;x++){ const f=(Math.sin(x/256*Math.PI*2*7)+1)/2; vg.fillStyle=`rgb(${Math.round(70+f*110)},${Math.round(4+f*10)},${Math.round(14+f*14)})`; vg.fillRect(x,0,1,256); }
+  const sh=vg.createLinearGradient(0,0,0,256); sh.addColorStop(0,'rgba(0,0,0,0)'); sh.addColorStop(1,'rgba(0,0,0,.45)'); vg.fillStyle=sh; vg.fillRect(0,0,256,256);
+  const vt=new THREE.CanvasTexture(vc); vt.wrapS=THREE.RepeatWrapping; vt.repeat.set(2,1);
+  const vm=new THREE.MeshStandardMaterial({map:vt,roughness:.9,metalness:0,side:THREE.DoubleSide,emissive:0x330008,emissiveIntensity:.5});
+  const curG=new THREE.Group(); curG.visible=false; scene.add(curG);
+  const cL=new THREE.Mesh(new THREE.PlaneGeometry(3.3,3.4,24,1),vm), cR=new THREE.Mesh(new THREE.PlaneGeometry(3.3,3.4,24,1),vm); cL.position.y=cR.position.y=STAGE_Y+1.7; cL.position.z=cR.position.z=18.2;
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,6.8,8),new THREE.MeshStandardMaterial({color:0xd4a853,metalness:.8,roughness:.3})); rod.rotation.z=Math.PI/2; rod.position.set(6.5,STAGE_Y+3.45,18.2); curG.add(cL,cR,rod);
   const bar=document.createElement('div'); bar.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);background:rgba(20,12,8,.88);border:2px solid #d4a853;color:#f7ebd3;padding:6px 8px 6px 16px;border-radius:24px;font:bold 14px "Malgun Gothic",sans-serif;z-index:60;display:none;align-items:center;gap:10px';
   bar.innerHTML='<span>🎤 Dana의 무대 · ♪ 춤추는 중</span><button style="background:#d4a853;border:0;border-radius:16px;padding:4px 12px;font:bold 13px inherit;cursor:pointer">끝내기</button>'; bar.querySelector('button').onclick=()=>{ if(PERF.st==='dance') PERF.t=1e9; };
-  document.body.appendChild(bar); return PERF.fx={lights,notes,bar};
+  document.body.appendChild(bar); const fx={lights,notes,bar,ballG,balls,curG,cL,cR}; curtainK(fx,0); return PERF.fx=fx;
+}
+function curtainK(fx,k){ fx.cL.scale.x=fx.cR.scale.x=.22+.78*k; fx.cL.position.x=3.35+1.5*k; fx.cR.position.x=9.65-1.5*k; }
+/* 화려한 무대 의상: 재질만 복제해서 바꾸고, 끝나면 원래 재질로 되돌려요 */
+function danaOutfit(b,on){
+  if(on){ if(PERF.sw) return; PERF.sw=[]; let i=0;
+    b.ch.group.traverse(o=>{ if(!o.isMesh) return; const k=i++, m=o.material; if(!m||Array.isArray(m)||!m.color) return; const h=m.color.getHexString(), gt=o.geometry.type; let n=null;
+      if(gt==='CylinderGeometry'&&h==='cfc8b8') n=[0xd4145a,0x600020]; else if(gt==='TorusGeometry'&&h==='d9d3c6') n=[0xffd24a,0x805a00]; else if(h==='ffffff'&&gt==='BufferGeometry'&&k<30) n=[k%2?0xc2185b:0x7b1fa2,0x2a0030];
+      if(n){ const c=m.clone(); c.map=null; c.color.set(n[0]); c.emissive=new THREE.Color(n[1]); c.needsUpdate=true; PERF.sw.push([o,m,c]); o.material=c; } }); }
+  else if(PERF.sw){ PERF.sw.forEach(([o,m,c])=>{ o.material=m; c.dispose(); }); PERF.sw=null; }
+}
+/* 디스코 음악: 코드로 만든 124BPM 리듬 (킥·클랩·하이햇·베이스·코드 스탭) */
+const DISCO={on:false,id:0,next:0,step:0};
+function discoOn(){ try{ const a=ac(); if(DISCO.on) return; DISCO.on=true; DISCO.next=a.currentTime+.1; DISCO.step=0; DISCO.id=setInterval(discoTick,40); }catch(e){} }
+function discoOff(){ DISCO.on=false; clearInterval(DISCO.id); }
+function discoTick(){ if(!AC||!DISCO.on) return; const sp=60/124/4; while(DISCO.next<AC.currentTime+.2){ try{ discoStep(DISCO.step++,DISCO.next); }catch(e){} DISCO.next+=sp; } }
+function discoStep(s,t){
+  const a=AC, i=s%16, bar=Math.floor(s/16)%4;
+  const osc=(type,f0,f1,dur,vol)=>{ const o=a.createOscillator(),g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1!==f0) o.frequency.exponentialRampToValueAtTime(f1,t+dur); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); o.connect(g).connect(MUSIC); o.start(t); o.stop(t+dur+.02); };
+  const nz=(hp,dur,vol)=>{ const n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(); n.buffer=NB; f.type='highpass'; f.frequency.value=hp; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur); n.connect(f).connect(g).connect(MUSIC); n.start(t,Math.random()*.5); n.stop(t+dur+.02); };
+  if(i%4===0) osc('sine',160,45,.18,.55);
+  if(i===4||i===12) nz(1500,.13,.28);
+  if(i%4===2) nz(7000,.09,.16); else if(i%2===1) nz(8000,.03,.06);
+  const root=[110,146.8,98,130.8][bar]; osc('triangle',i%4===2?root*2:root,i%4===2?root*2:root,.14,.22);
+  if([3,6,10,14].includes(i)){ const ch=[[220,261.6,329.6,392],[293.7,349.2,440,523.3],[196,246.9,293.7,392],[261.6,329.6,392,493.9]][bar]; ch.forEach(f=>osc('sawtooth',f,f,.12,.035)); }
 }
 function danaShow(){
   const b=BT[1]; if(PERF.on) return; if(b.wan){ toast('Dana님은 잠깐 바 밖으로 나가 있어요 🌿'); return; }
@@ -1200,24 +1241,34 @@ function danaShow(){
   PERF.path=[[12.42,12.9],[11.4,13.8],[9.3,13.8],[8.6,16.8],[6.5,18.5],[6.5,19.2]]; PERF.back=PERF.path.slice(0,-1).reverse().concat([[12.42,b.z]]);
   cam.yaw=Math.PI; cam.pitch=.2; cam.dist=8; toast('🎤 Dana가 무대로 올라가요!'); }
 function perfStep(b,dt,t){
-  const g=b.ch.group, fx=perfFx(), T=performance.now()/1000;
-  if(PERF.st==='dance'){
-    PERF.t+=dt; const e=PERF.t, s=Math.sin(T*5), c=Math.cos(T*5), spin=(e%8)>6.3;
-    g.position.set(6.5,STAGE_Y+Math.abs(s)*.1,19.2); g.rotation.y=Math.PI+(spin?T*5:Math.sin(T*2.5)*.35);
-    animChar(b.ch,t,{moving:false,seated:false,pose:'stand',glass:false}); const P=b.ch.parts;
-    P.armL.rotation.set(0,0,-1.5-s*1.1); P.armR.rotation.set(0,0,1.5-c*1.1); P.legL.rotation.x=s*.5; P.legR.rotation.x=-s*.5; if(P.G) P.G.rotation.z=s*.08; if(P.head) P.head.rotation.z=c*.15;
-    fx.lights.forEach((l,i)=>{ l.intensity=1.2+Math.sin(T*6+i*2)*.7; }); fx.bar.style.display='flex';
-    fx.notes.forEach((n,i)=>{ n.visible=true; const u=(T*.5+i/6)%1; n.position.set(6.5+Math.sin(i*2.1)*1.6+Math.sin(T*2+i)*.2,STAGE_Y+1.8+u*2.2,19.0); n.material.opacity=1-u; });
-    if(e>=BT_PERF_SEC){ PERF.st='back'; PERF.k=0; PERF.path=PERF.back; fx.lights.forEach(l=>l.intensity=0); fx.notes.forEach(n=>n.visible=false); fx.bar.style.display='none'; toast('👏 공연이 끝났어요!'); chord([392,523,659],.6); }
+  const g=b.ch.group, fx=perfFx(), T=performance.now()/1000, S=PERF.st;
+  if(S==='cclose'||S==='cchg'||S==='copen'||S==='dance'||S==='cclose2'||S==='copen2'){
+    PERF.t+=dt; const e=PERF.t; PERF.dim=(S!=='copen2')?1:0; fx.curG.visible=true; fx.ballG.visible=(S==='copen'||S==='dance'||S==='cclose2');
+    fx.ballG.children.forEach((m,i)=>{ if(i%2===0) m.rotation.y=T*(.6+i*.1); });
+    const dancing=S==='dance', s=Math.sin(T*5), c=Math.cos(T*5), spin=(e%8)>6.3;
+    g.position.set(6.5,STAGE_Y+(dancing?Math.abs(s)*.1:0),19.2); g.rotation.y=Math.PI+(dancing?(spin?T*5:Math.sin(T*2.5)*.35):0);
+    animChar(b.ch,t,{moving:false,seated:false,pose:'stand',glass:false});
+    const k=S==='cclose'||S==='cclose2'?Math.min(1,e/1.4):S==='copen'||S==='copen2'?1-Math.min(1,e/1.6):S==='cchg'?1:0; curtainK(fx,k);
+    if(dancing){ const P=b.ch.parts;
+      P.armL.rotation.set(0,0,-1.5-s*1.1); P.armR.rotation.set(0,0,1.5-c*1.1); P.legL.rotation.x=s*.5; P.legR.rotation.x=-s*.5; if(P.G) P.G.rotation.z=s*.08; if(P.head) P.head.rotation.z=c*.15;
+      fx.lights.forEach((l,i)=>{ l.position.x=6.5+Math.sin(T*1.5+i*1.3)*2.8; l.intensity=1.6+Math.sin(T*5+i)*.8; }); fx.bar.style.display='flex';
+      fx.notes.forEach((n,i)=>{ n.visible=true; const u=(T*.5+i/6)%1; n.position.set(6.5+Math.sin(i*2.1)*1.6+Math.sin(T*2+i)*.2,STAGE_Y+1.8+u*2.2,19.0); n.material.opacity=1-u; });
+      if(PERF.sw) PERF.sw.forEach(([o,m,cm],i)=>{ cm.emissiveIntensity=.7+.5*Math.sin(T*6+i); }); }
+    if(S==='cclose'&&e>=1.5){ PERF.st='cchg'; PERF.t=0; danaOutfit(b,true); }
+    else if(S==='cchg'&&e>=.9){ PERF.st='copen'; PERF.t=0; }
+    else if(S==='copen'&&e>=1.7){ PERF.st='dance'; PERF.t=0; discoOn(); }
+    else if(dancing&&e>=BT_PERF_SEC){ PERF.st='cclose2'; PERF.t=0; discoOff(); fx.lights.forEach(l=>l.intensity=0); fx.notes.forEach(n=>n.visible=false); fx.bar.style.display='none'; toast('👏 공연이 끝났어요!'); chord([392,523,659],.6); }
+    else if(S==='cclose2'&&e>=1.5&&PERF.sw){ danaOutfit(b,false); }
+    else if(S==='cclose2'&&e>=2.4){ PERF.st='copen2'; PERF.t=0; }
+    else if(S==='copen2'&&e>=1.7){ PERF.st='back'; PERF.k=0; PERF.path=PERF.back; fx.curG.visible=false; PERF.dim=0; }
     return true; }
   const tg=PERF.path[PERF.k], dx=tg[0]-g.position.x, dz=tg[1]-g.position.z, d=Math.hypot(dx,dz), sp=1.7*dt;
   if(d<=sp){ g.position.x=tg[0]; g.position.z=tg[1]; PERF.k++;
-    if(PERF.k>=PERF.path.length){ if(PERF.st==='go'){ PERF.st='dance'; PERF.t=0; return true; }
+    if(PERF.k>=PERF.path.length){ if(PERF.st==='go'){ PERF.st='cclose'; PERF.t=0; return true; }
       const dz0=Math.sin(t*.35+1*2.3)*.7; b.off=g.position.z-(b.z+dz0); g.position.x=12.42; g.position.y=.6; b.wanT=50+Math.random()*50; PERF.on=false; PERF.st=''; return false; } }
   else { g.position.x+=dx/d*sp; g.position.z+=dz/d*sp; let df=Math.atan2(dx,dz)-b.fy; df=Math.atan2(Math.sin(df),Math.cos(df)); b.fy+=df*Math.min(1,dt*8); g.rotation.y=b.fy; }
   const onBar=g.position.x>12&&g.position.z<13.3, onStage=g.position.z>18.9; g.position.y+=((onBar?.6:onStage?STAGE_Y:0)-g.position.y)*Math.min(1,dt*8);
-  animChar(b.ch,t,{moving:true,seated:false,pose:'stand',glass:false}); return true; }
-const BT_PERF_SEC=40;
+  animChar(b.ch,t,{moving:true,seated:false,pose:'stand',glass:false}); return true; }const BT_PERF_SEC=40;
 let curB=BT[0];
 BT[0].helloDay='좋은 아침이에요! 오늘은 한라봉이 아주 달아요. 브런치부터 시작해 볼까요?';
 BT[1].helloDay='어서 오세요. 갓 구운 빵 냄새 나시죠? 창가 자리에서 브런치 드셔 보세요.';
@@ -1372,9 +1423,9 @@ function drinkPose(ch,dt){ const P=ch.parts; DRINK.t+=dt; const t=DRINK.t, T=3.8
   // 불빛 애니메이션
   flames.forEach((f,i)=>{ f.scale.set(1+.1*Math.sin(t*7+i),1.5+.4*Math.sin(t*9+i*2),1+.1*Math.sin(t*7+i)); });
   bulbs.forEach((b0,i)=>{ b0.scale.setScalar(.75+.5*Math.abs(Math.sin(t*2.4+i*1.3))); });
-  { const e=ENV[isDay?'day':'night'], a=Math.min(1,dt*3); scene.background.lerp(tmpC.set(e.sky),a); scene.fog.color.copy(scene.background);
+  { if(PERF._hk){ hemi.intensity/=PERF._hk; sun.intensity/=PERF._sk; lightK/=PERF._lk; PERF._hk=0; } const e=ENV[isDay?'day':'night'], a=Math.min(1,dt*3); scene.background.lerp(tmpC.set(e.sky),a); scene.fog.color.copy(scene.background);
     hemi.intensity+=(e.hemi-hemi.intensity)*a; hemi.color.lerp(tmpC.set(e.hc),a); hemi.groundColor.lerp(tmpC.set(e.hg),a);
-    sun.intensity+=(e.sun-sun.intensity)*a; sun.color.lerp(tmpC.set(e.sc),a); lightK+=(e.k-lightK)*a; nightK+=((isDay?0:1)-nightK)*a; applyNight(); }
+    sun.intensity+=(e.sun-sun.intensity)*a; sun.color.lerp(tmpC.set(e.sc),a); lightK+=(e.k-lightK)*a; nightK+=((isDay?0:1)-nightK)*a; PERF.dimK+=((PERF.dim?1:0)-PERF.dimK)*Math.min(1,dt*2.5); if(PERF.dimK>.02){ PERF._hk=1-.75*PERF.dimK; PERF._sk=1-.9*PERF.dimK; PERF._lk=1-.65*PERF.dimK; hemi.intensity*=PERF._hk; sun.intensity*=PERF._sk; lightK*=PERF._lk; } applyNight(); }
   flickLights.forEach(([l,i0],k)=>{ l.intensity=i0*lightK*(1+.06*Math.sin(t*6+k*2)); });
   if(platter){ if(nowLP) platter.rotation.y=t*3.5; tonearm.rotation.y=nowLP?-.35:0; }
   // 카메라
