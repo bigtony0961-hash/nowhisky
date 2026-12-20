@@ -371,10 +371,11 @@ const OBJ=[
  {id:'tree', name:'크리스마스 트리', r:[1,6,2,9], stand:[3,8], act:()=>treeMenu()},
  {id:'lp', name:'LP 선반', r:[5,5,8,5], stand:[6,6], act:()=>lpBrowser()},
  {id:'letters', name:'교환편지통', r:[4,5,4,5], stand:[4,6], act:()=>lettersMenu()},
+ {id:'stageRug', name:'무대 · 공연 보기', r:[5,18,7,19], stand:[6,17], act:()=>perfMenu()},
  {id:'turn', name:'턴테이블', r:[6,20,7,21], stand:[6,19], act:()=>turntableMenu()},
  {id:'shelf', name:'위스키 선반', r:[13,8,13,12], stand:[9,10], fromSeat:['bar'], act:()=>whiskyBook()},
  {id:'bartA', name:'Jinsu', r:[11,8,12,9], stand:[9,9], fromSeat:['bar'], act:()=>talkTo(0)},
- {id:'bartB', name:'Dana', r:[11,10,12,10], stand:[9,10], fromSeat:['bar'], act:()=>BT[1].wan?toast('Dana님은 잠깐 바 밖으로 나가 있어요 🌿'):talkTo(1)},
+ {id:'bartB', name:'Dana', r:[11,10,12,10], stand:[9,10], fromSeat:['bar'], act:()=>PERF.on?toast('Dana님은 지금 공연 중이에요 🎤'):BT[1].wan?toast('Dana님은 잠깐 바 밖으로 나가 있어요 🌿'):talkTo(1)},
  {id:'bartC', name:'Rebecca', r:[11,11,12,12], stand:[9,11], fromSeat:['bar'], act:()=>BT[2].wan?toast('Rebecca님은 잠깐 바 밖으로 나가 있어요 🌿'):talkTo(2)},
 ];
 const things=[...SEATS,...OBJ];
@@ -806,7 +807,7 @@ const STAGE_Y=.3; let platter=null, tonearm=null;
   cyl(.62,.62,.03,mat(0xe0b050,{metalness:.8,roughness:.25}),9.85,STAGE_Y+2.85,20.95,scene,false,24).rotation.z=.1; cyl(.025,.025,2.8,rim,9.85,STAGE_Y+1.4,20.95,scene,false,6);
   cyl(.42,.42,.16,mat(0x3a1a1a),8.5,STAGE_Y+.78,19.5,scene,true,16); cyl(.07,.07,.7,rim,8.5,STAGE_Y+.35,19.5,scene,false,8);
   // 마이크·보면대·촛불·커튼
-  cyl(.025,.025,2.7,mat(0x888888,{metalness:.8}),6.5,STAGE_Y+1.35,18.6,scene,false,6); ball(.09,mat(0x222222),6.5,STAGE_Y+2.75,18.65,scene,false);
+  cyl(.025,.025,2.7,mat(0x888888,{metalness:.8}),5.2,STAGE_Y+1.35,18.6,scene,false,6); ball(.09,mat(0x222222),5.2,STAGE_Y+2.75,18.65,scene,false);
   cyl(.025,.025,2.0,mat(0x222222),9.6,STAGE_Y+1,18.6,scene,false,6); bx(.9,.6,.04,mat(0x111111),9.6,STAGE_Y+2.1,18.6,scene,false).rotation.x=-.3;
   [[3.4,18.4],[9.7,18.3],[6.5,18.2]].forEach(([x,z])=>candle(x,STAGE_Y,z));
 }
@@ -1166,6 +1167,7 @@ function startWander(b){ const sp=SPOTS_OUT[Math.floor(Math.random()*SPOTS_OUT.l
   const out=head.concat(sp.pts), back=out.slice().reverse().concat([[12.42,b.z]]); back.shift();
   b.wan={st:'go',k:0,t:0,face:sp.face==null?Math.random()*6.28:sp.face,fixed:sp.face!=null,path:out,back}; awayCnt++; }function endWander(b,i,t){ const dz=Math.sin(t*.35+i*2.3)*.7; b.off=b.ch.group.position.z-(b.z+dz); b.wan=null; awayCnt--; b.wanT=50+Math.random()*50; b.ch.group.position.x=12.42; }
 function wanderStep(b,i,dt,t){
+  if(PERF.on&&i===1) return perfStep(b,dt,t);
   if(!b.wan){ if(i===0||!started) return false; b.wanT-=dt; if(b.wanT<=0&&!modalOn&&awayCnt===0) startWander(b); else return false; }
   const w=b.wan, g=b.ch.group;
   if(w.st==='stay'){ w.t-=dt; b.fy=w.face+Math.sin(t*.5)*(w.fixed?.25:.9); g.rotation.y=b.fy; g.position.y+=(0-g.position.y)*Math.min(1,dt*8);
@@ -1176,6 +1178,46 @@ function wanderStep(b,i,dt,t){
   else { g.position.x+=dx/d*sp; g.position.z+=dz/d*sp; let df=Math.atan2(dx,dz)-b.fy; df=Math.atan2(Math.sin(df),Math.cos(df)); b.fy+=df*Math.min(1,dt*8); g.rotation.y=b.fy; }
   const onBar=g.position.x>12&&g.position.z<13.3; g.position.y+=((onBar?.6:0)-g.position.y)*Math.min(1,dt*8);
   animChar(b.ch,t,{moving:true,seated:false,pose:'stand',glass:false}); return true; }
+/* ── 공연: 무대 카펫을 누르면 "공연 보기" 목록 · 1번 Dana 댄스 ── */
+const PERF={on:false,st:'',k:0,t:0,path:null,back:null,fx:null};
+const PERF_LIST=[{n:'Dana · 댄스',ic:'💃',sec:40,go:()=>danaShow()}];
+function perfMenu(){
+  menu('🎪 공연 보기','무대 위 공연을 골라 보세요. 새 공연자가 계속 추가될 예정이에요.',
+    PERF_LIST.map((s,i)=>[`${s.ic} ${i+1}. ${s.n} (약 ${s.sec}초)`,()=>{ closeModal(); s.go(); },0]).concat([['🔒 곧 추가돼요',()=>toast('준비 중이에요'),0],['닫기',closeModal,1]]));
+}
+function perfFx(){
+  if(PERF.fx) return PERF.fx;
+  const lights=[0xff4f9a,0x4fa8ff,0xffc24a].map((c,i)=>{ const l=new THREE.PointLight(c,0,6,1.4); l.position.set(4.5+i*2,3.2,18.6); scene.add(l); return l; });
+  const notes=['♪','♫','♩','♬','♪','♫'].map((ch,i)=>{ const c=document.createElement('canvas'); c.width=64; c.height=64; const g=c.getContext('2d'); g.fillStyle=['#ffd24a','#ff7aa8','#8ad0ff'][i%3]; g.font='bold 52px sans-serif'; g.textAlign='center'; g.fillText(ch,32,52);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false})); sp.scale.set(.5,.5,1); sp.renderOrder=10; sp.visible=false; scene.add(sp); return sp; });
+  const bar=document.createElement('div'); bar.style.cssText='position:fixed;left:50%;top:64px;transform:translateX(-50%);background:rgba(20,12,8,.88);border:2px solid #d4a853;color:#f7ebd3;padding:6px 8px 6px 16px;border-radius:24px;font:bold 14px "Malgun Gothic",sans-serif;z-index:60;display:none;align-items:center;gap:10px';
+  bar.innerHTML='<span>🎤 Dana의 무대 · ♪ 춤추는 중</span><button style="background:#d4a853;border:0;border-radius:16px;padding:4px 12px;font:bold 13px inherit;cursor:pointer">끝내기</button>'; bar.querySelector('button').onclick=()=>{ if(PERF.st==='dance') PERF.t=1e9; };
+  document.body.appendChild(bar); return PERF.fx={lights,notes,bar};
+}
+function danaShow(){
+  const b=BT[1]; if(PERF.on) return; if(b.wan){ toast('Dana님은 잠깐 바 밖으로 나가 있어요 🌿'); return; }
+  perfFx(); PERF.on=true; PERF.st='go'; PERF.k=0; PERF.t=0;
+  PERF.path=[[12.42,12.9],[11.4,13.8],[9.3,13.8],[8.6,16.8],[6.5,18.5],[6.5,19.2]]; PERF.back=PERF.path.slice(0,-1).reverse().concat([[12.42,b.z]]);
+  cam.yaw=Math.PI; cam.pitch=.2; cam.dist=8; toast('🎤 Dana가 무대로 올라가요!'); }
+function perfStep(b,dt,t){
+  const g=b.ch.group, fx=perfFx(), T=performance.now()/1000;
+  if(PERF.st==='dance'){
+    PERF.t+=dt; const e=PERF.t, s=Math.sin(T*5), c=Math.cos(T*5), spin=(e%8)>6.3;
+    g.position.set(6.5,STAGE_Y+Math.abs(s)*.1,19.2); g.rotation.y=Math.PI+(spin?T*5:Math.sin(T*2.5)*.35);
+    animChar(b.ch,t,{moving:false,seated:false,pose:'stand',glass:false}); const P=b.ch.parts;
+    P.armL.rotation.set(0,0,-1.5-s*1.1); P.armR.rotation.set(0,0,1.5-c*1.1); P.legL.rotation.x=s*.5; P.legR.rotation.x=-s*.5; if(P.G) P.G.rotation.z=s*.08; if(P.head) P.head.rotation.z=c*.15;
+    fx.lights.forEach((l,i)=>{ l.intensity=1.2+Math.sin(T*6+i*2)*.7; }); fx.bar.style.display='flex';
+    fx.notes.forEach((n,i)=>{ n.visible=true; const u=(T*.5+i/6)%1; n.position.set(6.5+Math.sin(i*2.1)*1.6+Math.sin(T*2+i)*.2,STAGE_Y+1.8+u*2.2,19.0); n.material.opacity=1-u; });
+    if(e>=BT_PERF_SEC){ PERF.st='back'; PERF.k=0; PERF.path=PERF.back; fx.lights.forEach(l=>l.intensity=0); fx.notes.forEach(n=>n.visible=false); fx.bar.style.display='none'; toast('👏 공연이 끝났어요!'); chord([392,523,659],.6); }
+    return true; }
+  const tg=PERF.path[PERF.k], dx=tg[0]-g.position.x, dz=tg[1]-g.position.z, d=Math.hypot(dx,dz), sp=1.7*dt;
+  if(d<=sp){ g.position.x=tg[0]; g.position.z=tg[1]; PERF.k++;
+    if(PERF.k>=PERF.path.length){ if(PERF.st==='go'){ PERF.st='dance'; PERF.t=0; return true; }
+      const dz0=Math.sin(t*.35+1*2.3)*.7; b.off=g.position.z-(b.z+dz0); g.position.x=12.42; g.position.y=.6; b.wanT=50+Math.random()*50; PERF.on=false; PERF.st=''; return false; } }
+  else { g.position.x+=dx/d*sp; g.position.z+=dz/d*sp; let df=Math.atan2(dx,dz)-b.fy; df=Math.atan2(Math.sin(df),Math.cos(df)); b.fy+=df*Math.min(1,dt*8); g.rotation.y=b.fy; }
+  const onBar=g.position.x>12&&g.position.z<13.3, onStage=g.position.z>18.9; g.position.y+=((onBar?.6:onStage?STAGE_Y:0)-g.position.y)*Math.min(1,dt*8);
+  animChar(b.ch,t,{moving:true,seated:false,pose:'stand',glass:false}); return true; }
+const BT_PERF_SEC=40;
 let curB=BT[0];
 BT[0].helloDay='좋은 아침이에요! 오늘은 한라봉이 아주 달아요. 브런치부터 시작해 볼까요?';
 BT[1].helloDay='어서 오세요. 갓 구운 빵 냄새 나시죠? 창가 자리에서 브런치 드셔 보세요.';
@@ -1187,7 +1229,7 @@ const tmpC=new THREE.Color(); let isDay=true, lightK=.5, nightK=0;
 /* ── 클릭 영역 · 표시 마커 ── */
 const pick=new THREE.Group(); scene.add(pick);
 function hitbox(th,x,y,z,w,h,d){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})); m.position.set(x,y,z); m.userData.thing=th; pick.add(m); }
-const MARK_Y={convexMirror:3.9,fullMirror:2.9,door:3.3,door2:3.3,mirror:2.8,shopClothes:3.2,shopFood:4.0,panel:3.9,tree:4.9,lp:2.6,letters:2.4,turn:3.4,shelf:4.4,bartA:3.6,bartB:3.6,bartC:3.6};
+const MARK_Y={stageRug:2.4,convexMirror:3.9,fullMirror:2.9,door:3.3,door2:3.3,mirror:2.8,shopClothes:3.2,shopFood:4.0,panel:3.9,tree:4.9,lp:2.6,letters:2.4,turn:3.4,shelf:4.4,bartA:3.6,bartB:3.6,bartC:3.6};
 const markerTex=ctex(64,64,g=>{ g.strokeStyle='#ffcf7a'; g.lineWidth=5; g.beginPath(); g.arc(32,32,18,0,7); g.stroke(); g.fillStyle='#ffcf7a'; g.beginPath(); g.arc(32,32,6,0,7); g.fill(); });
 OBJ.forEach(o=>{ const cx=(o.r[0]+o.r[2]+1)/2, cz=(o.r[1]+o.r[3]+1)/2;
   hitbox(o,cx,1.6,cz,o.r[2]-o.r[0]+1,3.2,o.r[3]-o.r[1]+1);
