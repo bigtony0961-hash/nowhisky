@@ -411,7 +411,7 @@ const things=[...SEATS,...OBJ];
 SEATS.forEach(s=>{ s.name=s.type==='bar'?'바 의자':s.type==='piano'?'피아노 의자':s.type==='drums'?'드럼 의자':'의자'; s.act=()=>sit(s); });
 
 /* 플레이어 — 계단실에서 시작 */
-const P0=[4,34];
+const P0=[3,3];   // 시작 위치: 2층 노위스키 문 앞
 const p={x:P0[0]*TS+TS/2,y:P0[1]*TS+TS/2,path:[],then:null,face:'d',seat:null,walk:0,pose:'stand'};
 const pt=()=>[Math.floor(p.x/TS),Math.floor(p.y/TS)];
 const inb=(x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS;
