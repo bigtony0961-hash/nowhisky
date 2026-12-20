@@ -2293,6 +2293,34 @@ function drawCocktail(g,r,ctx,t,nobg,nogar){ const W=320,H=200; if(!nobg){ g.cle
 }
 const CK_NAME={ice:'얼음 고르기',build:'빌드 · 비율 맞추기',pour:'따르기',stir:'스터 · 젓기',shake:'쉐이크',garnish:'가니쉬'};
 const CK_JUDGE=['보통','좋음','완벽'];
+{ const st=document.createElement('style'); st.textContent=`
+#modal.on:has(.bart){padding:0!important}
+#modal.on:has(.bart) .card{max-width:none!important;width:100vw!important;height:100vh!important;max-height:none!important;padding:6px 10px!important;border:0!important;border-radius:0!important;overflow:hidden!important;position:relative}
+#modal.on:has(.bart) .card h2{font-size:14px!important;margin:0 0 3px!important;padding-right:44px}
+#modal.on:has(.bart) .ckt{margin:0 0 3px!important}
+#modal.on:has(.bart) .ckt div{padding:2px 3px!important;font-size:10px!important}
+#modal.on:has(.bart) .ckt div span{transform:scale(.7)}
+#modal.on:has(.bart) #stg{display:grid;grid-template-columns:34% 1fr;grid-template-rows:auto auto 1fr auto;gap:2px 10px}
+#modal.on:has(.bart) .ckr{display:none}
+#modal.on:has(.bart) .need{grid-column:1/3;font-size:10px!important;margin:0!important;text-align:left}
+#modal.on:has(.bart) .bart{grid-column:1;grid-row:2/4;align-items:center;justify-content:center}
+#modal.on:has(.bart) .bart .glassbox{transform:scale(.85)}
+#modal.on:has(.bart) #bgz{grid-column:1;grid-row:4}
+#modal.on:has(.bart) #m{grid-column:2;grid-row:2;font-size:10px!important;margin:0!important;text-align:left}
+#modal.on:has(.bart) .ings{grid-column:2;grid-row:3;display:grid!important;grid-template-columns:repeat(7,1fr);gap:3px}
+#modal.on:has(.bart) .ing{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:1px;padding:3px 0!important;font-size:9.5px!important;min-height:0!important;line-height:1.1}
+#modal.on:has(.bart) .ing i{zoom:.62;height:auto!important;margin:0!important}
+#modal.on:has(.bart) .ing b{position:absolute;right:3px;top:0}
+#modal.on:has(.bart) .ing small{font-size:8px!important}
+#modal.on:has(.bart) .row{grid-column:2;grid-row:4;margin:0!important}
+#modal.on:has(.bart) .row .b{padding:4px 10px!important;font-size:12px!important}
+#modal.on:has(.bart) .x{right:8px!important;top:6px!important;width:30px!important;height:30px!important}
+#modal.on:has(.lrw) .card{max-width:none!important;width:100vw!important;height:100vh!important;max-height:none!important;padding:6px 10px!important;border:0!important;border-radius:0!important;overflow:hidden!important;position:relative}
+.lrw{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;height:calc(100vh - 100px)}
+.lrw canvas{height:min(56vh,230px);width:min(56vh,230px);touch-action:none;margin:auto}
+.lrw .tp{height:min(26vh,96px);border-radius:48px;font-size:34px;font-weight:700;color:#fff;border:3px solid #ffd7a0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none;user-select:none;font-family:inherit;cursor:pointer}
+.lrw .tp small{font-size:11px;margin-top:4px}
+.lrw .tp.on{background:linear-gradient(#ff9a4a,#e4572e);box-shadow:0 0 14px #ff9a4a88}.lrw .tp.off{background:#2a2018;border-color:#6a4a28;color:#8a7a68}`; document.head.appendChild(st); }
 const CK_CUT=['🙂 무난해요. 다음엔 더 근사하게 만들어 봐요.','👍 좋아요! 손님이 한 모금에 미소를 지었어요.','✨ 완벽해요! 바텐더가 엄지를 치켜세웠어요. 메뉴판에 올려도 되겠어요!'];
 { const st=document.createElement('style'); st.textContent=`.cutin{font-size:17px;font-weight:700;color:#ffd23a;text-align:center;margin:6px 0;animation:cutf .5s ease-out} @keyframes cutf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}} .cutin.p3{color:#fff3b0;text-shadow:0 0 8px #e89a2e} .foam{height:10px;background:#fff;border-radius:6px 6px 0 0;opacity:.9} .ckbtn{touch-action:none;user-select:none}.ckart{background-repeat:no-repeat!important;border-radius:12px;border:2px solid #6a4a28;flex:none}.ckart.shake{animation:shk .25s}@keyframes shk{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-5px,6px) rotate(-4deg)}50%{transform:translate(5px,-6px) rotate(4deg)}100%{transform:none}}.shk{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0}.shM{text-align:center}.shR{text-align:center;font-size:10px;color:#cfd8e0}.shR small{display:block}.shb{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}.tmr{flex:0 0 120px;font-size:10px}.tmr small{display:block;white-space:nowrap}.bar2{height:9px;background:#fff3;border-radius:6px;overflow:hidden}.bar2 i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4aa8ff,#9fe0ff)}.dragbox{width:64px;height:54px;border:2px solid #7a8ca0;border-radius:10px;background:#1d2a38;color:#cfd8e0;text-align:center;font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:ns-resize}.ckb{display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding:4px 10px;background:#1d2a38;border:2px solid #3a4c60;border-radius:10px;font-size:12px;color:#ffe9a8}.bart{display:flex;justify-content:center;align-items:flex-end;gap:8px}.bart small{display:block;font-size:9px;text-align:center;color:#cfd8e0}.ckt{display:flex;gap:3px;margin:2px 0 4px}.ckt div{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 3px;background:#1d2a38;border:2px solid #3a4c60;color:#9fb0c2;font:700 11px inherit;clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%,8% 50%)}.ckt div.on{background:#4a3a1a;border-color:#ffb340;color:#ffe9a8;box-shadow:0 0 8px #ffb34088}.ckt div.dn{color:#5DCAA5;border-color:#2f6b58}.ckr{text-align:center;font-size:12px;margin:2px 0}.ckbtn.big{background:linear-gradient(#ff9a4a,#e4572e);color:#fff;border:3px solid #ffd7a0;border-radius:26px;font-size:18px;padding:10px 26px;box-shadow:0 0 12px #ff9a4a88}`; document.head.appendChild(st); }
 const ckColor=r=>{ const ks=Object.keys(r.ing).filter(k=>!['ice','soda','hot'].includes(k)).sort((a,b)=>r.ing[b]-r.ing[a]); return ING[ks[0]||'whisky'][2]; };
@@ -2306,7 +2334,7 @@ function ckIce(st,r,ctx,done){
 function ckBuild(st,r,ctx,done){
   const have={}, order=[]; const total=Object.values(r.ing).reduce((a,b)=>a+b,0), scale=total+4;
   st.innerHTML=`<div class="need">레시피: ${Object.entries(r.ing).map(([k,n])=>`${ING[k][1]}${ING[k][0]} ${n}`).join(' · ')}</div>
-    <div class="bart">${ckArt('bottle',64)}<div class="glassbox"><div class="glass" id="gl"></div></div><div>${ckArt('ice',46)}<small>${ctx.basalt?'현무암 아이스'/*선택*/:'얼음'}</small></div><div>${gar(GARIDX[r.id]!==undefined?GARIDX[r.id]:3,52)}<small>가니쉬</small></div></div><div class="bar" id="bgz"><div class="zone" style="left:${(total-.5)/scale*100}%;width:${100/scale}%"></div><div class="mark" id="bmk" style="left:0"></div></div><div class="msg" id="m">재료를 눌러 한 번에 1칸씩 부어요 · 초록 칸이 딱 맞는 양이에요</div>
+    <div class="bart"><div class="glassbox"><div class="glass" id="gl"></div></div></div><div class="bar" id="bgz"><div class="zone" style="left:${(total-.5)/scale*100}%;width:${100/scale}%"></div><div class="mark" id="bmk" style="left:0"></div></div><div class="msg" id="m">재료를 눌러 한 번에 1칸씩 부어요 · 초록 칸이 딱 맞는 양이에요</div>
     <div class="ings">${Object.keys(ING).map(k=>`<button class="ing" data-k="${k}"><i>${ico(k,38)}</i>${ING[k][0]}<b id="c_${k}"></b><small id="s_${k}" style="display:block;font-size:10px;opacity:.7"></small></button>`).join('')}</div>
     <div class="row"><button class="b alt" id="rs">비우기</button><button class="b" id="dn">다 부었어요 ▶</button></div>`;
   const draw=()=>{ const sum=order.reduce((a,k)=>a+have[k],0), foam=sum>total+1; $('#gl').innerHTML=(foam?'<div class="foam"></div>':'')+order.map(k=>`<div style="height:${Math.min(100,have[k]/Math.max(total,sum)*100)}%;background:${ING[k][2]}"></div>`).join('');
@@ -2338,23 +2366,26 @@ function ckPour(st,r,ctx,done,reg){
     gt(res||`수위 ${Math.round(level*100)}%`); });
 }
 function ckStir(st,r,ctx,done,reg){
-  const {c,g,pos}=gcanvas(st,'잔 위에서 원을 그리듯 드래그해서 저어요. (버튼 탭 · 스페이스로도 저을 수 있어요)','#2a1c12');
-  st.insertAdjacentHTML('beforeend',`<button class="b ckbtn big" id="stp">${ui('t_stir',26)} STIR 저어요 (탭)</button>`);
-  const A=ckColor(r), B=ckColor2(r), need=Math.PI*2*3; let total=0,last=null,T=10,ended=false,rot=0;
+  st.innerHTML=`<p class="sub" style="margin:2px;text-align:center;font-size:11px">켜진 쪽 버튼을 번갈아 눌러 저어요! (잔을 손가락으로 빙글 돌려도 돼요 · 스페이스 키도 가능) <b id="lrs"></b></p><div class="lrw"><button class="tp on" id="lb">◀<small>왼쪽</small></button><canvas id="lc" width="230" height="230"></canvas><button class="tp off" id="rb">▶<small>오른쪽</small></button></div>`;
+  const c=$('#lc'), g=c.getContext('2d'), lb=$('#lb'), rb=$('#rb');
+  const A=ckColor(r), B=ckColor2(r), need=Math.PI*2*3; let total=0,last=null,T=10,ended=false,rot=0,side=0;
   const fin=()=>{ if(ended) return; ended=true; const sc=Math.min(1,total/need); chord([392,494],.4); setTimeout(()=>done(sc),700); };
-  c.addEventListener('pointerdown',e=>{ last=ckAng(pos(e)); }); c.addEventListener('pointermove',e=>{ if(last==null) return; const p=pos(e), a=ckAng(p), d=Math.hypot(p[0]-160,p[1]-100); let da=a-last; while(da>Math.PI) da-=Math.PI*2; while(da<-Math.PI) da+=Math.PI*2; if(d>20&&d<115) total+=Math.abs(da); last=a; });
+  const setSide=()=>{ lb.className='tp '+(side===0?'on':'off'); rb.className='tp '+(side===1?'on':'off'); };
+  const hit=s=>{ if(ended) return; if(s===side){ total+=.8; side=1-side; setSide(); tone(side?420:520,.05,'sine',.06); } else tone(150,.05,'square',.04); };
+  lb.addEventListener('pointerdown',e=>{ e.preventDefault(); hit(0); }); rb.addEventListener('pointerdown',e=>{ e.preventDefault(); hit(1); });
+  const kd=e=>{ if(e.repeat) return; if(e.code==='Space'){ e.preventDefault(); hit(side); } else if(e.code==='ArrowLeft') hit(0); else if(e.code==='ArrowRight') hit(1); }; window.addEventListener('keydown',kd);
+  const ang=e=>{ const q=c.getBoundingClientRect(); return Math.atan2(e.clientY-q.top-q.height/2,e.clientX-q.left-q.width/2); };
+  c.addEventListener('pointerdown',e=>{ last=ang(e); }); c.addEventListener('pointermove',e=>{ if(last==null) return; const a=ang(e); let da=a-last; while(da>Math.PI) da-=Math.PI*2; while(da<-Math.PI) da+=Math.PI*2; total+=Math.abs(da); last=a; });
   const up=()=>{ last=null; }; window.addEventListener('pointerup',up);
-  $('#stp').addEventListener('pointerdown',()=>{ total+=.9; tone(400+Math.random()*100,.04,'sine',.05); });
-  const kd=e=>{ if(e.code==='Space'){ e.preventDefault(); if(!e.repeat){ total+=.9; tone(400,.04,'sine',.05); } } }; window.addEventListener('keydown',kd);
   reg(()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('keydown',kd); });
   gLoop(reg,dt=>{ if(ended) return; T-=dt; const pr=Math.min(1,total/need); rot+=dt*(1+pr*5);
-    g.clearRect(0,0,320,200); g.fillStyle=A; g.beginPath(); g.arc(160,100,80,0,7); g.fill();
+    g.clearRect(0,0,230,230); g.save(); g.translate(115,115); g.scale(230/320,230/320); g.translate(-160,-100);
+    g.fillStyle=A; g.beginPath(); g.arc(160,100,80,0,7); g.fill();
     g.save(); g.beginPath(); g.arc(160,100,80,0,7); g.clip(); g.fillStyle=B; g.globalAlpha=.25+pr*.65; for(let i=0;i<4;i++){ g.beginPath(); g.moveTo(160,100); g.arc(160,100,90,rot+i*Math.PI/2,rot+i*Math.PI/2+Math.PI/4+pr*.5); g.fill(); } g.restore();
     g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=4; g.beginPath(); g.arc(160,100,80,0,7); g.stroke();
-    g.font='30px sans-serif'; g.textAlign='center'; g.fillText('🥄',160+Math.cos(rot*2)*40,108+Math.sin(rot*2)*40);
-    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 섞임 ${Math.round(pr*100)}%`); if(pr>=1||T<=0) fin(); });
-}
-/* 시안 이미지(img/ckui.webp 1344x756)에서 잘라 쓰는 일러스트 */
+    g.font='30px sans-serif'; g.textAlign='center'; g.fillText('🥄',160+Math.cos(rot*2)*40,108+Math.sin(rot*2)*40); g.restore();
+    $('#lrs').textContent=` ⏱ ${Math.max(0,Math.ceil(T))}초 · 섞임 ${Math.round(pr*100)}%`; if(pr>=1||T<=0) fin(); });
+}/* 시안 이미지(img/ckui.webp 1344x756)에서 잘라 쓰는 일러스트 */
 const CKART={shaker:[350,250,230,340],ice:[760,462,130,160],bottle:[895,305,110,265],board:[915,470,260,175]};
 function ckArt(n,h,id){ const d=CKART[n], s=h/d[3], w=d[2]*s; return `<div ${id?`id="${id}" `:''}class="ckart" style="width:${w.toFixed(0)}px;height:${h}px;background:url(img/ckui.webp) -${(d[0]*s).toFixed(1)}px -${(d[1]*s).toFixed(1)}px/${(1344*s).toFixed(1)}px ${(756*s).toFixed(1)}px"></div>`; }
 function ckShake(st,r,ctx,done,reg){
