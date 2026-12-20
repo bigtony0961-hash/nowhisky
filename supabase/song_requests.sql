@@ -64,3 +64,12 @@ revoke all on function public.random_song_requests(int) from public;
 revoke all on function public.report_song_request(bigint) from public;
 grant execute on function public.random_song_requests(int) to anon, authenticated;
 grant execute on function public.report_song_request(bigint) to authenticated;
+-- 벽에는 최근 신청곡 200개만 남겨요. 200개가 넘으면 가장 오래된 것부터 지워요. (한 번에 보이는 건 12장씩, 버튼으로 다시 섞어요)
+create or replace function public.song_requests_trim() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.song_requests where id in (select id from public.song_requests order by created_at desc, id desc offset 200);
+  return null;
+end $$;
+drop trigger if exists song_requests_trim on public.song_requests;
+create trigger song_requests_trim after insert on public.song_requests for each statement execute function public.song_requests_trim();
