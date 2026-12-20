@@ -125,7 +125,19 @@ textarea.lt-in{width:100%;box-sizing:border-box;min-height:120px;border-radius:1
 </style>
 </head>
 <body>
-<div id="app">
+<div id="splash"><div class="spv"><div class="spk">LP CAFÉ &amp; BAR · JEJU</div><div class="spt">NO WHISKY</div><div class="spl"></div><div class="sps">제주의 밤으로 들어가는 중…</div><div class="spb"><i></i></div></div></div>
+<style>
+html{background:#0c0a09}
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,rgba(10,6,4,.35),rgba(10,6,4,.55) 55%,rgba(10,6,4,.8)),#0c0a09 url(img/loading.webp) center/cover no-repeat;display:flex;align-items:center;justify-content:center;text-align:center;color:#f4ecd8;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;transition:opacity .5s}
+#splash.off{opacity:0;pointer-events:none}
+#splash .spk{font-size:11px;letter-spacing:4px;color:#d4a853;margin-bottom:6px}
+#splash .spt{font:700 44px/1 Jua,"Noto Sans KR",sans-serif;letter-spacing:3px;text-shadow:0 2px 18px rgba(0,0,0,.7)}
+#splash .spl{width:120px;height:2px;background:#d4a853;margin:12px auto}
+#splash .sps{font-size:13px;opacity:.9}
+#splash .spb{margin:14px auto 0;width:150px;height:4px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+#splash .spb i{display:block;width:40%;height:100%;background:#d4a853;border-radius:3px;animation:spbar 1.3s ease-in-out infinite}
+@keyframes spbar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+</style><div id="app">
   <header><b>🥃 노위스키</b><button class="wb" id="wb">👕 옷장</button><button class="wb" id="pt" title="재료 창고">🧺</button><button class="wb" id="mp" title="제주 지도">🗺️</button><button class="wb" id="tm" title="낮/밤 바꾸기">🌙 밤으로</button><button class="wb" id="fs" title="전체화면 · 가로 모드">⛶</button><div id="hud"></div></header>
   <div id="stage"><canvas id="world"></canvas><div id="toast"></div></div>
   <div id="tip">조이스틱/WASD: 이동 · 드래그: 카메라 · E: 가까운 것과 상호작용 · 노란 마커: 임무 목표</div>
@@ -3570,5 +3582,6 @@ function missionBoard(){
     <button class="b alt" id="mbmap">🗺️ 한라산맵 열기</button>`);
   bindX(); $('#mbmap').onclick=()=>worldMap(); }
 </script>
+<script>(function(){ var s=document.getElementById('splash'); function off(){ if(!s) return; s.className='off'; setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); s=null; },600); } window.addEventListener('load',function(){ setTimeout(off,700); }); setTimeout(off,12000); })();</script>
 </body>
 </html>
