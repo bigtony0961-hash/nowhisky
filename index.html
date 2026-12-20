@@ -1982,6 +1982,14 @@ function ltCheck(raw){ const r=String(raw||'').normalize('NFKC').toLowerCase(), 
 { const st=document.createElement('style'); st.textContent=`
 #modal.on:has(.ltp){padding:0!important;background:#120c08!important}
 #modal.on:has(.ltp) .card{max-width:none!important;width:min(100vw,calc(100vh*1.775))!important;height:min(100vh,calc(100vw/1.775))!important;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;background:url(img/letter_paper.png) center/100% 100% no-repeat!important;box-shadow:0 0 30px #000!important;position:relative;overflow:hidden;color:#3a2412}
+#modal.on:has(.ltdraw){padding:0!important;background:#050302!important}
+#modal.on:has(.ltdraw) .card{max-width:none!important;width:100vw!important;height:100vh!important;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;background:#050302!important;position:relative;overflow:hidden}
+.ltdraw{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;background:#050302}
+.ltdraw img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;animation:ltpan 2.6s ease-in-out both}
+.ltdraw .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 0 14px;text-align:center;color:#f7ebd3;font-weight:700;font-size:clamp(14px,4vh,20px);background:linear-gradient(transparent,rgba(5,3,2,.88));letter-spacing:.02em}
+@keyframes ltpan{from{object-position:50% 20%;transform:scale(1)}to{object-position:50% 80%;transform:scale(1.06)}}
+@keyframes ltdrop{from{opacity:0;transform:translateY(-26px) rotate(-2deg)}to{opacity:1;transform:none}}
+.ltp.drop .tx,.ltp.drop .ttl{animation:ltdrop .55s ease-out both}
 .ltp .tx,.ltp textarea{text-align:left;position:absolute;left:30%;top:17%;width:60%;bottom:19%;font-family:"Nanum Pen Script","Noto Serif KR",serif;font-size:clamp(14px,4.4vh,22px);line-height:1.55;color:#3a2412;white-space:pre-wrap;word-break:break-word;overflow:auto}
 .ltp textarea{background:transparent!important;border:0!important;outline:0;box-shadow:none!important;resize:none;padding:0!important;min-height:0!important;height:auto;max-width:none}
 .ltp textarea::placeholder{color:#3a241255}
@@ -2017,11 +2025,11 @@ function ltWrite(){
     try{ chord([660,880],.6); }catch(e){}
     menu('✉️ 편지를 넣었어요','편지가 통에 들어갔어요. 이제 다른 손님이 남긴 편지를 한 통 받아 볼 수 있어요.',[['📬 편지 받기',ltRead],['닫기',closeModal,1]]); }; }
 async function ltRead(){
-  openModal(`${xbtn()}<h2>📬 편지 받기</h2><p class="sub">편지를 꺼내는 중…</p>`); bindX();
-  const r=await CLOUD.api('/rest/v1/rpc/random_letter',{method:'POST',body:'{}'});
+  openModal(`${xbtn()}<div class="ltdraw"><img src="img/letter_draw.jpg" alt=""><div class="cap">✉️ 편지통에서 한 통을 꺼내는 중…</div></div>`); bindX(); const t0=performance.now();
+  const r=await CLOUD.api('/rest/v1/rpc/random_letter',{method:'POST',body:'{}'}); await new Promise(res=>setTimeout(res,Math.max(0,1900-(performance.now()-t0)))); if(!modalOn) return;   // 사진을 잠깐 보여준 뒤 편지를 펼쳐요
   if(!r.ok){ menu('📬 편지 받기',LT_ERR(r),[['✍️ 편지 쓰기',ltWrite],['닫기',closeModal,1]]); return; }
   const L=Array.isArray(r.j)&&r.j[0]; if(!L){ menu('📬 편지 받기','아직 받을 수 있는 편지가 없어요. 조금 뒤에 다시 와 보세요.',[['확인',closeModal,1]]); return; }
-  openModal(`${xbtn()}<div class="ltp"><div class="ttl">📬 도착한 편지</div><div class="tx" id="ltP"></div><div class="cnt" id="ltD"></div><div class="acts"><button id="ltR">🚩 신고</button><button class="go" id="ltN">📬 다른 편지 받기</button></div></div>`);
+  openModal(`${xbtn()}<div class="ltp drop"><div class="ttl">📬 도착한 편지</div><div class="tx" id="ltP"></div><div class="cnt" id="ltD"></div><div class="acts"><button id="ltR">🚩 신고</button><button class="go" id="ltN">📬 다른 편지 받기</button></div></div>`);
   bindX(); $('#ltP').textContent=L.body; $('#ltD').textContent=(L.created_at||'').slice(0,10)+' · 익명의 손님';
   $('#ltN').onclick=ltRead; $('#ltX').onclick=closeModal;
   $('#ltR').onclick=async()=>{ const b=$('#ltR'); b.disabled=true; const x=await CLOUD.api('/rest/v1/rpc/report_letter',{method:'POST',body:JSON.stringify({p_id:L.id})}); b.textContent=x.ok?'신고했어요. 고마워요':LT_ERR(x); }; }
@@ -3568,7 +3576,7 @@ hud();
     <div class="lgrow"><button class="lgb2" id="lgsign">✨ 새로 가입</button><button class="lgb2" id="lgguest">게스트로 입장</button><button class="lgb2" id="lgout" style="display:none">로그아웃</button></div>
     <div class="lgn" id="lgn">가입하면 기록이 클라우드에 저장돼 다른 기기에서도 이어할 수 있어요. 비밀번호를 잊으면 복구할 수 없으니 꼭 기억해 두세요.</div>
     <div class="lgh">🚪 문을 열고 입장 · 🍸 바텐더와 대화 · 📀 LP 틀기 · 🎹 연주 · 🗺️ 제주에서 재료 구해 칵테일·브런치 만들기</div></div>`;
-  document.body.appendChild(lg);
+  lg.insertAdjacentHTML('beforeend','<div class="lgcr">Created by <b>Rebecca</b></div>'); document.body.appendChild(lg);
   const st=document.createElement('style'); st.textContent=`
 #login{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#140c08;overflow:hidden}
 #login .lgbg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,6,.25),rgba(20,10,6,.55)),url(img/login.webp) center/cover no-repeat;animation:lgz 24s ease-in-out infinite alternate}
@@ -3581,6 +3589,7 @@ hud();
 #login #lgerr{color:#ffb0a0;font-size:12px;min-height:16px;margin:4px 0}
 #login .lgb{width:100%;border:0;border-bottom:4px solid #8a4a10;background:#e89a2e;color:#2a1608;font-size:18px;font-weight:700;font-family:inherit;padding:13px;border-radius:999px;cursor:pointer}
 #login .lgb:active{transform:translateY(2px)}
+#login .lgcr{position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));text-align:center;font-size:12px;letter-spacing:.14em;color:#ffd9a0;opacity:.8;text-shadow:0 1px 6px #000}#login .lgcr b{font-family:"Noto Serif KR",serif;font-weight:700;color:#ffc46e;letter-spacing:.18em}
 #login .lgh{margin-top:12px;font-size:11px;line-height:1.6;opacity:.8}
 #login #lgpwrow{margin-top:8px} #login .lgb:disabled,#login .lgb2:disabled{opacity:.55;cursor:wait}
 #login .lgrow{display:flex;gap:8px;margin-top:8px} #login .lgb2{flex:1;border:1.5px solid rgba(255,196,110,.65);background:rgba(255,248,232,.1);color:#ffe2ac;font:600 14px inherit;font-family:inherit;padding:9px 6px;border-radius:999px;cursor:pointer}
