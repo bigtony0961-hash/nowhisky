@@ -592,6 +592,7 @@ wall(9,1,10,4,'part',0,0); wall(12,1,13,4,'part',0,0);
 
 /* ── 계단실 · 화장실 ── */
 { const stepM=mat(0x3a3d46,{roughness:.9});
+  window.__n0=scene.children.length;
   /* 2층 계단 복도 (실제 사진 기준): 문을 나서면 작은 참 · 맞은편(북쪽) 벽 = 신청곡 벽 · 오른쪽으로 두 계단이 나란히
      북쪽 줄 = 내려가는 계단(1.5층, 신청곡 벽·LP 옆) · 남쪽 줄 = 올라가는 계단(문이 있는 벽 쪽, 옥상으로 — 아직 닫힘) · 가운데 난간 */
   const stepG=mat(0x8d9096,{roughness:.8}); plight(5.5,3.4,2.4,0xffe2b0,.55,9); plight(2.5,3.2,2.5,0xffe2b0,.35,6); const dk=mat(0x24262c,{roughness:.9}), green=mat(0x1f3a33,{roughness:.5,metalness:.3}), oak=mat(0xb07a3e,{roughness:.55}), brass0=mat(0xb8a060,{metalness:.6,roughness:.4});
@@ -623,7 +624,7 @@ wall(9,1,10,4,'part',0,0); wall(12,1,13,4,'part',0,0);
     im.count=n; tm.count=n; im.instanceMatrix.needsUpdate=true; tm.instanceMatrix.needsUpdate=true; scene.add(im); scene.add(tm); }
   { const s1=labelSprite('▼ 1.5층','신청곡 벽','#ffd48a',1.5,.75); s1.position.set(5.5,3.6,1.6); scene.add(s1);
     const s2=labelSprite('▲ 옥상','준비 중','#ffd48a',1.5,.75); s2.position.set(7.4,4.1,3.5); scene.add(s2);
-    const s3=labelSprite('노위스키 입구',null,'#ffb04a',1.9,.6); s3.position.set(2.5,3.6,3.6); scene.add(s3); window.STRIP_LBL=[s1,s2,s3]; }  const vel=mat(0x0b0b0d,{roughness:1}), brass=mat(0x9aa0a4,{metalness:.7,roughness:.3}), wht=mat(0xeeeeee,{roughness:.3});
+    const s3=labelSprite('노위스키 입구',null,'#ffb04a',1.9,.6); s3.position.set(2.5,3.6,3.6); scene.add(s3); window.STRIP_LBL=[s1,s2,s3]; window.STRIP_OBJS=scene.children.slice(window.__n0).filter(o=>!o.isLight); }  const vel=mat(0x0b0b0d,{roughness:1}), brass=mat(0x9aa0a4,{metalness:.7,roughness:.3}), wht=mat(0xeeeeee,{roughness:.3});
   bx(.7,.9,1.7,vel,16.5,.45,6,scene,false);                                                   // 복도 끝 검은 천 테이블
   const dm=new THREE.Mesh(new THREE.CircleGeometry(.4,28),mat(0x9fb3be,{metalness:.9,roughness:.15})); dm.rotation.y=-Math.PI/2; dm.position.set(16.97,1.75,6); scene.add(dm);
   const dr=new THREE.Mesh(new THREE.TorusGeometry(.44,.06,8,28),brass); dr.rotation.y=Math.PI/2; dr.position.set(16.95,1.75,6); scene.add(dr);
@@ -1592,17 +1593,18 @@ const cam={yaw:0,pitch:1.0,dist:25,tx:p.x/TS,ty:1,tz:p.y/TS};
 function placeCamera(){ const cp=Math.cos(cam.pitch), ar=camera.aspect, D=cam.dist*(ar>1?Math.max(.72,1/Math.pow(ar,.85)):1); // 가로 화면이면 더 가까이
   let bb=null; if(cam.tz<4&&cam.tx<9) bb=[1.15,8.85,1.15,3.85]; else if(cam.tz>=33.2&&cam.tz<44&&cam.tx>3&&cam.tx<8) bb=cam.tz<37?[3.15,7.85,33.15,43.85]:cam.tx<5.5?[3.15,5.4,33.15,43.85]:cam.tz<42.05?[5.6,7.85,38.1,43.85]:[3.15,7.85,42.1,43.85];   // 좁은 계단 복도 · 로비: 카메라가 벽 뒤로 나가지 않아요
   if(bb&&window.__mv){ const vx=window.__dx||0, vz=window.__dz||0; const tg=Math.abs(vx)>Math.abs(vz)?(vx>0?Math.PI*1.5:Math.PI*.5):(vz>0?Math.PI:0); let dd=tg-cam.yaw; dd=Math.atan2(Math.sin(dd),Math.cos(dd)); cam.yaw+=dd*.06; }   // 걸어갈 때는 항상 진행 방향 뒤쪽(동서남북 중 가까운 쪽)에서 비춰요: 문으로 갈 땐 문이, 계단으로 갈 땐 신청곡 벽이 보여요
-  if(!bb){ camera.position.set(cam.tx+Math.sin(cam.yaw)*cp*D,cam.ty+Math.sin(cam.pitch)*D,cam.tz+Math.cos(cam.yaw)*cp*D); camera.lookAt(cam.tx,cam.ty,cam.tz); if(window.STRIP_LBL) STRIP_LBL.forEach(s=>{ s.visible=true; }); return; }
+  if(!bb){ camera.position.set(cam.tx+Math.sin(cam.yaw)*cp*D,cam.ty+Math.sin(cam.pitch)*D,cam.tz+Math.cos(cam.yaw)*cp*D); camera.lookAt(cam.tx,cam.ty,cam.tz); if(window.STRIP_LBL) STRIP_LBL.forEach(s=>{ s.visible=window.__stripShow!==false; }); return; }
   let best=null; const dgy=gyNow-(window.__lg===undefined?gyNow:window.__lg); window.__lg=gyNow; const nearDoor=cam.tz<4&&cam.tz>2.6&&cam.tx<4.4&&!window.__mv; const wantAsc=nearDoor?1:dgy>.003?1:(dgy<-.003||!window.__mv?0:(window.__asc||0)); window.__asc=(window.__asc||0)+(wantAsc-(window.__asc||0))*.08;   /* 올라갈 때는 낮은 시점(아래에서 위로), 내려갈 때는 45° */
   const DI=Math.min(D,5.6); for(const pt of [.78-.72*window.__asc]){ const c2=Math.cos(pt), ox=Math.sin(cam.yaw)*c2*DI, oz=Math.cos(cam.yaw)*c2*DI; let tt=1;
     if(ox>1e-4) tt=Math.min(tt,(bb[1]-cam.tx)/ox); else if(ox<-1e-4) tt=Math.min(tt,(bb[0]-cam.tx)/ox);
     if(oz>1e-4) tt=Math.min(tt,(bb[3]-cam.tz)/oz); else if(oz<-1e-4) tt=Math.min(tt,(bb[2]-cam.tz)/oz);
     tt=Math.max(.3,tt); best={pt,ox,oz,tt}; }
-  camera.position.set(cam.tx+best.ox*best.tt,cam.ty+Math.sin(best.pt)*DI*Math.max(.55,best.tt>.99?1:Math.max(.7,best.tt)),cam.tz+best.oz*best.tt); camera.lookAt(cam.tx,cam.ty,cam.tz); if(window.STRIP_LBL) STRIP_LBL.forEach(s=>{ s.visible=camera.position.distanceTo(s.position)>4.2; }); }
+  camera.position.set(cam.tx+best.ox*best.tt,cam.ty+Math.sin(best.pt)*DI*Math.max(.55,best.tt>.99?1:Math.max(.7,best.tt)),cam.tz+best.oz*best.tt); camera.lookAt(cam.tx,cam.ty,cam.tz); if(window.STRIP_LBL) STRIP_LBL.forEach(s=>{ s.visible=window.__stripShow!==false&&camera.position.distanceTo(s.position)>4.2; }); }
 
 /* ── 프레임 그리기 ── */
 let lastX=p.x/TS, lastZ=p.y/TS, faceAng=0, gyNow=0;
 function fadeWalls(){ const cp=camera.position, pz=p.y/TS, px0=p.x/TS;
+  { const showS=(pz<4.6&&px0<9.6)||(DOORS.main.open&&pz<9); if(window.STRIP_OBJS&&window.__stripShow!==showS){ window.__stripShow=showS; STRIP_OBJS.forEach(o=>{ o.visible=showS; }); } }   // 가게 안에 있을 땐 계단 복도 물건(계단·신청곡·간판)을 숨겨요
   walls.forEach(w=>{ let fade=false;
     if(w.type==='ext') fade=new THREE.Vector3().subVectors(cp,w.c).dot(w.n)>0;
     else if(w.type==='keep'||w.type==='door') fade=cp.z<38.4&&pz>38.6&&pz<44.5&&px0>5.5;
