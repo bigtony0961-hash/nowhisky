@@ -1528,9 +1528,9 @@ BT.forEach((b,i)=>{ b.ch=makeChar(b.style); if(b.ch.parts&&b.ch.parts.head&&!b.c
   const cvn=document.createElement('canvas'); cvn.width=256; cvn.height=80; const g=cvn.getContext('2d');
   g.fillStyle='rgba(20,14,10,.78)'; g.beginPath(); if(g.roundRect) g.roundRect(8,10,240,60,30); else g.rect(8,10,240,60); g.fill(); g.lineWidth=3; g.strokeStyle='#D4A853'; g.stroke();
   g.fillStyle='#F7EBD3'; g.font='bold 34px "Noto Sans KR",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(b.name,128,41);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cvn),transparent:true,depthTest:false})); sp.scale.set(1.6,.5,1); sp.position.set(0,3.6,0); sp.renderOrder=10; b.ch.group.add(sp);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cvn),transparent:true,depthTest:false})); sp.scale.set(1.6,.5,1); sp.position.set(0,b.ch.parts&&b.ch.parts.fig?b.ch.parts.topY+.5:3.6,0); sp.renderOrder=10; b.ch.group.add(sp);
   /* 머리 위 마름모: 바텐더를 따라다녀요 */
-  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.24),new THREE.MeshStandardMaterial({color:0x35e06a,emissive:0x0f8a3a,roughness:.25,flatShading:true})); gem.scale.set(1,1.55,1); gem.position.set(0,4.3,0); b.ch.group.add(gem); b.gem=gem; });
+  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.24),new THREE.MeshStandardMaterial({color:0x35e06a,emissive:0x0f8a3a,roughness:.25,flatShading:true})); gem.scale.set(1,1.55,1); gem.position.set(0,b.ch.parts&&b.ch.parts.fig?b.ch.parts.topY+1.15:4.3,0); b.ch.group.add(gem); b.gem=gem; });
 /* ── Dana · Rebecca 는 가끔 가게 밖 테라스까지 산책해요 ── */
 const SPOTS_OUT=[ {pts:[[9.3,13.8],[9,9.5],[8.7,6.8]],face:Math.PI},{pts:[[9.3,13.8],[8.6,16.8]],face:null},{pts:[[9.3,13.8],[7.5,17.2],[4.6,17.2]],face:null},{pts:[[9.3,13.8],[9,9],[8.4,7.4],[5,7.2]],face:Math.PI} ]; let awayCnt=0;
 BT.forEach((b,i)=>{ b.wanT=i===1?18+Math.random()*10:i===2?45+Math.random()*15:1e9; b.wan=null; b.off=0; });
@@ -2089,7 +2089,7 @@ function drinkPose(ch,dt){ const P=ch.parts; DRINK.t+=dt; const t=DRINK.t, T=3.8
     let d=ta-b.fy; d=Math.atan2(Math.sin(d),Math.cos(d)); b.fy+=d*Math.min(1,dt*5); b.ch.group.rotation.y=b.fy;
     const sh=!mv&&Math.sin(t*.7+i*2.1)>.8; animChar(b.ch,t,{moving:mv,seated:false,pose:'stand',glass:false}); b.ch.group.position.y=.6+(mv?0:Math.sin(t*1.6+i)*.02); if(sh) b.ch.parts.armR.rotation.x=-1.2+Math.sin(t*30)*.35; });
   pick.children.forEach(h=>{ const o=h.userData.thing; if(o&&o.id in BART){ const b=outBt(o); if(b){ h.position.x=b.ch.group.position.x; h.position.z=b.ch.group.position.z; } else h.position.set((o.r[0]+o.r[2]+1)/2,1.6,(o.r[1]+o.r[3]+1)/2); } });
-  BT.forEach((b,i)=>{ if(b.gem){ b.gem.rotation.y=t*1.8-b.ch.group.rotation.y; b.gem.position.y=4.3+Math.sin(t*2.5+i)*.09; b.gem.visible=!photo; } });
+  BT.forEach((b,i)=>{ if(b.gem){ b.gem.rotation.y=t*1.8-b.ch.group.rotation.y; b.gem.position.y=(b.ch.parts&&b.ch.parts.fig?b.ch.parts.topY+1.15:4.3)+Math.sin(t*2.5+i)*.09; b.gem.visible=!photo; } });
   if(window.TAXI){ TAXI.rotation.y=Math.max(-.6,Math.min(.6,Math.atan2(camera.position.x-TAXI.position.x,camera.position.z-TAXI.position.z))); TAXI.material.color.set(isDay?0xffffff:0xaab0cc); }
   // 문
   Object.values(DOORS).forEach(d=>{ d.anim+=((d.open?1:0)-d.anim)*Math.min(1,dt*9); d.leaves.forEach(l=>{ l.g.rotation.y=l.s*d.anim*Math.PI/2; }); });
