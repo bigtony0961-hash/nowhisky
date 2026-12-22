@@ -301,32 +301,92 @@ function drum(k){
 function pianoNote(f){ tone(f,1.1,'triangle',.22); tone(f*2,.6,'sine',.05); }
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 
-/* ---- LP 재생기(생성형 음악) ---- */
-const Q={maj7:[0,4,7,11],m7:[0,3,7,10],d7:[0,4,7,10],maj:[0,4,7],m:[0,3,7]};
+/* ---- LP 재생기: 폰이 직접 연주해요. 곡마다 장르(악기·박자)와 멜로디가 달라요 (음계 번호, - 는 쉼) ---- */
+const LP_STYLE={bar:'🥃 테마 라운지',jazz:'🎷 재즈',swing:'🎺 스윙',box:'🎐 오르골',bossa:'🌴 보사노바',waltz:'💃 왈츠',guitar:'🎸 어쿠스틱',lofi:'☕ 로파이',city:'🌃 시티팝'};
 const LPS=[
- {id:'jazz',title:'한밤의 재즈 트리오',artist:'제주 블루노트 (가상)',mood:'차분 · 깊은 밤',desc:'촛불 아래서 위스키 한 잔과 어울리는 느린 재즈 발라드. 피아노와 베이스가 천천히 대화해요.',bpm:72,prog:[[62,'m7'],[67,'d7'],[60,'maj7'],[65,'maj7']],scale:[0,2,3,5,7,9,10],c:['#1b2a4a','#0b1020']},
- {id:'bossa',title:'보사노바 라운지',artist:'오션 뷰 퀸텟 (가상)',mood:'산뜻 · 바다 바람',desc:'제주 바다가 떠오르는 가벼운 리듬. 하이볼이나 가벼운 몰트와 잘 어울려요.',bpm:92,prog:[[57,'m7'],[62,'d7'],[55,'maj7'],[60,'d7']],scale:[0,2,4,7,9],c:['#c98a2b','#6a3a10']},
- {id:'soul',title:'소울 클래식 컬렉션',artist:'미드나잇 소울 (가상)',mood:'따뜻 · 묵직',desc:'낮고 따뜻한 베이스와 느긋한 박자. 셰리 캐스크 위스키처럼 진한 분위기.',bpm:78,prog:[[60,'maj7'],[57,'m7'],[62,'m7'],[67,'d7']],scale:[0,3,5,7,10],c:['#7a1420','#2a0710']},
- {id:'city',title:'시티팝 나이트',artist:'네온 하이웨이 (가상)',mood:'반짝 · 드라이브',desc:'밤 도로를 달리는 듯한 경쾌한 시티팝. 조금 들뜬 날에 틀어요.',bpm:108,prog:[[65,'maj7'],[64,'m7'],[62,'m7'],[67,'d7']],scale:[0,2,4,7,9],c:['#d23a8a','#3a1a6a']},
- {id:'blues',title:'블루스 기타 앨범',artist:'리버사이드 블루스 (가상)',mood:'거침 · 스모키',desc:'낡은 앰프 소리가 나는 블루스. 스모키한 아일라 몰트가 생각나는 음반.',bpm:80,prog:[[57,'d7'],[57,'d7'],[62,'d7'],[57,'d7']],scale:[0,3,5,6,7,10],c:['#2a4a4a','#0a1a1a']},
- {id:'xmas',title:'겨울 캐럴 재즈',artist:'윈터 스윙 (가상)',mood:'포근 · 연말',desc:'크리스마스 트리가 켜진 밤에 딱 맞는 캐럴 재즈 편곡.',bpm:96,prog:[[60,'maj7'],[69,'m7'],[62,'m7'],[67,'d7']],scale:[0,2,4,7,9],c:['#1f6a3a','#7a1420']},
- {id:'lofi',title:'비 오는 날의 로파이',artist:'레인드롭 스튜디오 (가상)',mood:'몽글 · 혼자만의 시간',desc:'창밖에 비가 내리는 날, 혼자 앉아 듣기 좋은 느릿한 비트.',bpm:68,prog:[[64,'m7'],[60,'maj7'],[62,'m7'],[69,'m7']],scale:[0,3,5,7,10],c:['#5a6a8a','#1a2030']},
- {id:'aco',title:'어쿠스틱 제주',artist:'돌담 기타 (가상)',mood:'소박 · 따스',desc:'기타 한 대와 작은 목소리. 라이브 공연이 없는 날의 잔잔한 배경음.',bpm:86,prog:[[55,'maj'],[60,'maj'],[64,'m'],[62,'maj']],scale:[0,2,4,7,9],c:['#8a6a3a','#3a2a12']}
-];
-let musicTimers=[], step=0;
-function stopMusic(){ musicTimers.forEach(clearInterval); musicTimers=[]; nowLP=null; hud(); }
-function playLP(lp){
-  stopMusic(); ac(); nowLP=lp; step=0; hud();
-  const dt=60/lp.bpm/2*1000;
-  musicTimers.push(setInterval(()=>{
-    const [root,q]=lp.prog[Math.floor(step/8)%lp.prog.length], iv=Q[q];
-    if(step%8===0){ tone(mtof(root-24),1.2,'sine',.16,MUSIC); iv.forEach((x,i)=>setTimeout(()=>tone(mtof(root+x),1.6,'triangle',.05,MUSIC),i*40)); }
-    if(step%8===4) tone(mtof(root-24+iv[2]),.8,'sine',.1,MUSIC);
-    if(Math.random()<.5){ const s=lp.scale[Math.floor(Math.random()*lp.scale.length)]; tone(mtof(root+12+s),.7,'triangle',.09,MUSIC); }
-    step++;
-  },dt));
+['nowhisky','노위스키','노위스키 테마','bar',88,60,'bar','#7a3a1a','#1e0c08','따뜻 · 바의 온기','잔에 얼음이 닿는 소리, 돌아가는 LP, 바텐더의 인사. 가게에 들어서면 흐르는 느긋한 라운지 곡.','0-2-4---5-4-2---4-5-7---5-------4-2-1---2-4-0---2-1-0-----------7-5-4---5-7-8---7-5-4---2-------0-2-4-5-4-2-1---2-0-------------'],
+['haenyeo','해녀의 숨비소리','물질 마친 오후','jazz',70,62,'wave','#1d7a9a','#0a2a44','잔잔 · 깊은 바다','바다에서 올라와 내쉬는 숨처럼 길게 늘어지는 선율. 조용히 한 잔 할 때 어울려요.','4---2-1-0---1-2-4-5-4---2-------4---2-1-0---1-2-4-5-4---2-------5---4-2-1---2-4-2-1-0---0-------4---2-1-0---1-2-4-5-4---2-------'],
+['seongsan','성산 일출','첫 배가 뜨는 시간','swing',132,60,'sun','#f08a4a','#5a2a5a','밝음 · 새 아침','해가 봉우리 위로 오르듯 음이 차곡차곡 올라가요.','0-1-2-4-2-4-5---4-5-7-5-4-------0-1-2-4-2-4-5---4-5-7-5-4-------7-5-4-5-4-2-1---2-4-2-1-0-------0-1-2-4-2-4-5---4-5-7-5-4-------'],
+['hyeopjae','협재 에메랄드','비양도가 보이는 해변','bossa',104,65,'wave','#4ac0b0','#1a5a7a','산뜻 · 여름','맨발로 모래를 걷는 듯 통통 튀는 리듬. 청귤 하이볼과 잘 맞아요.','2-4-5-4-2---4-2-1-2-4-2-1-0-----2-4-5-4-2---4-2-1-2-4-2-1-0-----4-5-7---5-4-5-2-4---2-1-2-4-2---2-4-5-4-2---4-2-1-2-4-2-1-0-----'],
+['oreum','오름의 바람','억새가 흔들리는 길','waltz',108,57,'hill','#c8a45a','#4a5a2a','시원 · 가을','바람이 한 번 쓸고 지나가는 것처럼 선율이 오르내려요.','0--2--4--5--4--2--1--2--0-------0--2--4--5--4--2--1--2--0-------4--5--7--8--7--5--4--2--4-------0--2--4--5--4--2--1--2--0-------'],
+['gyul','감귤밭 오후','남원 돌담 너머','swing',150,67,'orange','#e8a030','#3a6a2a','경쾌 · 수확','상자에 귤을 톡톡 담는 듯한 짧고 귀여운 음들.','0-0-2-4-4-2-5-4-2-2-1-2-0-------0-0-2-4-4-2-5-4-2-2-1-2-0-------4-4-5-7-5-4-2---1-2-4-2-1-0-----0-0-2-4-4-2-5-4-2-2-1-2-0-------'],
+['doldam','돌담길 산책','저녁 마을 한 바퀴','guitar',80,59,'stone','#8a7a6a','#2a2430','소박 · 따스','천천히 걷는 발걸음 같은 기타 느낌의 곡.','2---1-0-2---4---5-4-2---1-------2---1-0-2---4---5-4-2---1-------4---2-4-5---7---5-4-2-1-0-------2---1-0-2---4---5-4-2---1-------'],
+['seogwipo','서귀포 밤항구','집어등이 켜진 바다','jazz',66,55,'moon','#2a3a7a','#0a0c22','차분 · 밤바다','멀리 고깃배 불빛이 깜빡이는 느린 밤의 노래.','4--2--1--0------2--4--5--4------4--2--1--0------2--4--5--4------7--5--4--2------4--2--1--0------4--2--1--0------2--4--5--4------'],
+['nunkkot','한라산 눈꽃','1월의 백록담','box',74,64,'snow','#a8c8e8','#4a5a8a','고요 · 겨울','눈이 내려앉듯 높은 음이 드문드문 떨어져요.','7---5---4-------5---4---2-------7---5---4-------5---4---2-------8---7---5-------4---2---0-------7---5---4-------5---4---2-------'],
+['olle','올레길 7코스','바다를 끼고 걷는 길','city',112,62,'hill','#6ab06a','#1a5a6a','가뿐 · 여행','걸음이 가벼워지는 흥겨운 박자.','0-2-4-2-4-5-4---2-4-5-7-5-4-----0-2-4-2-4-5-4---2-4-5-7-5-4-----5-7-8-7-5-4-2-4-5-4-2-1-0-------0-2-4-2-4-5-4---2-4-5-7-5-4-----'],
+['yuchae','유채꽃 봄바람','가시리의 노란 들판','box',92,69,'flower','#f0d040','#6a9a3a','화사 · 봄','꽃밭 위로 나비가 도는 것처럼 빙글빙글 도는 선율.','4-5-4-2-4---1-2-4-2-1-0-2-------4-5-4-2-4---1-2-4-2-1-0-2-------5-7-5-4-5---2-4-5-4-2-1-0-------4-5-4-2-4---1-2-4-2-1-0-2-------'],
+['jazz','한밤의 재즈 트리오','제주 블루노트 (가상)','jazz',72,62,'moon','#1b2a4a','#0b1020','차분 · 깊은 밤','촛불 아래서 위스키 한 잔과 어울리는 느린 재즈 발라드. 피아노와 베이스가 천천히 대화해요.','0---2---4-5-4---2---1---0-------4---5---7-5-4---2---4---2-------'],
+['bossa','보사노바 라운지','오션 뷰 퀸텟 (가상)','bossa',92,57,'wave','#c98a2b','#6a3a10','산뜻 · 바다 바람','제주 바다가 떠오르는 가벼운 리듬. 하이볼이나 가벼운 몰트와 잘 어울려요.','4-2---4-5-4-2---1-2-4-2-0-------5-4---5-7-5-4---2-4-2-1-0-------'],
+['soul','소울 클래식 컬렉션','미드나잇 소울 (가상)','lofi',76,60,'bar','#7a1420','#2a0710','따뜻 · 묵직','낮고 따뜻한 베이스와 느긋한 박자. 셰리 캐스크 위스키처럼 진한 분위기.','2---4---5---4-2-1-------0---1---2---1---0-------2---4---2-------'],
+['city','시티팝 나이트','네온 하이웨이 (가상)','city',108,65,'night','#d23a8a','#3a1a6a','반짝 · 드라이브','밤 도로를 달리는 듯한 경쾌한 시티팝. 조금 들뜬 날에 틀어요.','4-4-5-7-5-4---2-4-5-4-2-1-------7-7-8-7-5-4---5-7-5-4-2-4-------'],
+['blues','블루스 기타 앨범','리버사이드 블루스 (가상)','swing',80,57,'stone','#2a4a4a','#0a1a1a','거침 · 스모키','낡은 앰프 소리가 나는 블루스. 스모키한 아일라 몰트가 생각나는 음반.','0-0-1-2---1-0---2-2-4-5---4-2---1-2-1-0---------'],
+['xmas','겨울 캐럴 재즈','윈터 스윙 (가상)','swing',96,60,'snow','#1f6a3a','#7a1420','포근 · 연말','크리스마스 트리가 켜진 밤에 딱 맞는 캐럴 재즈 편곡.','2-2-2---2-2-2---2-4-0-1-2-------4-4-5-5-4-2-1---2-4-2-1-0-------'],
+['lofi','비 오는 날의 로파이','레인드롭 스튜디오 (가상)','lofi',68,64,'moon','#5a6a8a','#1a2030','몽글 · 혼자만의 시간','창밖에 비가 내리는 날, 혼자 앉아 듣기 좋은 느릿한 비트.','4---2-------1---0-------2---4-------2---1-------'],
+['aco','어쿠스틱 제주','돌담 기타 (가상)','guitar',86,55,'hill','#8a6a3a','#3a2a12','소박 · 따스','기타 한 대와 작은 목소리. 라이브 공연이 없는 날의 잔잔한 배경음.','0-2-4-2-4---5-4-2---1-2-0-------4-5-7-5-4---2-4-5---4-2-1-------']
+].map(a=>({id:a[0],title:a[1],artist:a[2],st:a[3],bpm:a[4],root:a[5],k:a[6],c:[a[7],a[8]],mood:a[9],desc:a[10],m:a[11]}));
+let musicTimers=[], musicTm=0, LPG=null;
+function stopMusic(){ musicTimers.forEach(clearInterval); musicTimers=[]; clearTimeout(musicTm); if(LPG){ try{ LPG.disconnect(); }catch(e){} LPG=null; } nowLP=null; hud(); }
+function lpTone(m,d,type,v,delay,cut){ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(delay||0); o.type=type; o.frequency.value=mtof(m); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.012); g.gain.exponentialRampToValueAtTime(.001,t+d); let n=o; if(cut){ const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=cut; o.connect(f); n=f; } n.connect(g).connect(LPG); o.start(t); o.stop(t+d+.05); }
+function lpHit(freq,d,v,type){ const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime; s.buffer=NB; f.type=type||'highpass'; f.frequency.value=freq; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); s.connect(f).connect(g).connect(LPG); s.start(t); s.stop(t+d+.02); }
+function lpKick(v){ const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime; o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(45,t+.12); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+.16); o.connect(g).connect(LPG); o.start(t); o.stop(t+.2); }
+function playLP(l){
+  stopMusic(); ac(); nowLP=l; LPG=AC.createGain(); LPG.gain.value=1.3; LPG.connect(MUSIC); hud();
+  let i=0; const sc=[0,2,4,7,9], n=d=>l.root+12*Math.floor(d/5)+sc[d%5], R=[0,-3,-5,-7], CH=[[0,4,7,11],[0,3,7,10],[0,4,7,10],[0,4,7,10]];
+  const step=()=>{ const st=l.st, len=st==='waltz'?6:8, p=i%len, bar=Math.floor(i/len)%4, r=l.root+R[bar], ch=CH[bar], c=l.m[i%l.m.length], mel=c==='-'?null:n(+c)+12, T=lpTone;
+    try{
+    if(st==='box'){ if(mel!=null){ T(mel+12,1.4,'sine',.16); T(mel+31,.35,'sine',.035); } if(p%2===0) T(r+ch[(p/2)%3]+12,1.1,'sine',.055); }
+    else if(st==='jazz'){ if(p%2===0) T(r-12+[0,ch[1],ch[2],ch[1]+7][p/2],.55,'triangle',.2,0,500); if(p===0||p===3) ch.slice(1).forEach(x=>T(r+x,.9,'triangle',.035,0,1400)); if(mel!=null){ T(mel,1,'sine',.15); T(mel,.8,'triangle',.05,.01,1800); } lpHit(6000,p%4===2?.18:.06,p%2?.02:.045); }
+    else if(st==='swing'){ if(p%2===0){ T(r-12+[0,ch[1],ch[2],ch[3]][p/2],.32,'triangle',.24,0,600); lpHit(7000,.16,.07); if(p%4===2){ lpHit(2500,.09,.09,'bandpass'); ch.forEach(x=>T(r+x,.14,'sawtooth',.025,0,2200)); } } else lpHit(7000,.05,.035); if(mel!=null) T(mel,.3,'sawtooth',.075,0,1900); if(p===0) lpKick(.18); }
+    else if(st==='bossa'){ if(p===0||p===4) T(r-12,.6,'sine',.22); if(p===3||p===7) T(r-17,.3,'sine',.18); if([0,2,3,5,6].includes(p)) ch.slice(0,3).forEach((x,k)=>T(r+x,.28,'triangle',.04,k*.008,1600)); if([0,3,6].includes(p)) lpHit(1800,.03,.1,'bandpass'); lpHit(8000,.03,.018); if(mel!=null) T(mel,.7,'sine',.14); }
+    else if(st==='waltz'){ if(p===0) T(r-12,1,'triangle',.22,0,500); if(p===2||p===4) ch.slice(0,3).forEach(x=>T(r+x,.35,'triangle',.04,0,1500)); if(mel!=null){ T(mel,.9,'triangle',.11); T(mel+12,.5,'sine',.025); } }
+    else if(st==='guitar'){ T(r+[-12,ch[2],ch[1]+12,ch[2],-5,ch[2],ch[1]+12,ch[2]][p],.7,'triangle',.085,0,1700); if(mel!=null&&p%2===0) T(mel,.9,'triangle',.12,0,2400); }
+    else if(st==='lofi'){ if(p===0){ ch.forEach((x,k)=>T(r+x,2,'sine',.05,k*.03)); T(r-12,1.2,'sine',.2); } if(p===0||p===5) lpKick(.3); if(p===2||p===6) lpHit(1400,.12,.11,'bandpass'); lpHit(5000,.03,.012); if(mel!=null) T(mel,.6,'triangle',.1,0,900); }
+    else if(st==='bar'){ if(p%2===0) T(r-12+[0,ch[1],ch[2],ch[3]][p/2],.5,'triangle',.22,0,550); if(p===0||p===3) ch.forEach((x,k)=>T(r+x,1.1,'sine',.04,k*.012)); lpHit(6500,p%4===2?.14:.04,p%2?.018:.035); if(p===2||p===6) lpHit(1600,.05,.05,'bandpass'); if(mel!=null){ T(mel,.9,'triangle',.11,0,1800); T(mel-12,.7,'sine',.05); } if(p===7&&bar===3){ T(103,.5,'sine',.025); T(108,.4,'sine',.02,.09); } }
+    else { if(p%2===0) lpKick(.25); if(p===2||p===6) lpHit(2000,.1,.12,'bandpass'); lpHit(8000,.03,p%2?.04:.02); T(r-12+(p%2?12:0),.22,'square',.06,0,700); if(p===1||p===4||p===7) ch.forEach(x=>T(r+x+12,.2,'sawtooth',.02,0,2600)); if(mel!=null) T(mel,.4,'square',.045,0,2800); }
+    }catch(e){}
+    let dur=60000/l.bpm/2; if(st==='swing'||st==='jazz'||st==='bar') dur*=p%2?2/3:4/3; i++; musicTm=setTimeout(step,dur); };
+  step();
   musicTimers.push(setInterval(()=>{ if(Math.random()<.6) noise(.012,3000,.025,MUSIC) },160)); // 바이닐 지직
 }
+/* 앨범 그림 */
+function lpCover(c,l){ c.width=c.height=240; const g=c.getContext('2d'), q=g.createLinearGradient(0,0,0,240); q.addColorStop(0,l.c[0]); q.addColorStop(1,l.c[1]); g.fillStyle=q; g.fillRect(0,0,240,240);
+  const dot=(x,y,r,f)=>{ g.fillStyle=f; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }, hill=(y,f,a)=>{ g.fillStyle=f; g.beginPath(); g.moveTo(0,240); g.lineTo(0,y+a); g.quadraticCurveTo(120,y-a*1.6,240,y+a*.6); g.lineTo(240,240); g.fill(); }, poly=(f,p)=>{ g.fillStyle=f; g.beginPath(); p.forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1])); g.fill(); };
+  if(l.k==='sun'){ dot(120,120,52,'#ffe08a'); poly('#2a1a3a',[[20,240],[70,140],[100,150],[130,128],[175,145],[225,240]]); }
+  else if(l.k==='wave'){ dot(176,70,26,'#fff0c0'); for(let i=0;i<4;i++){ g.strokeStyle=`rgba(255,255,255,${.7-i*.13})`; g.lineWidth=7; g.beginPath(); for(let x=0;x<=240;x+=6){ const y=130+i*28+Math.sin(x/24+i*1.7)*10; x?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); } }
+  else if(l.k==='hill'){ dot(60,70,24,'#fff0c0'); hill(150,'rgba(30,60,30,.55)',26); hill(188,'rgba(20,40,20,.75)',14); g.strokeStyle='#f6e7c8'; g.lineWidth=2; for(let i=0;i<22;i++){ const x=8+i*11; g.beginPath(); g.moveTo(x,240); g.quadraticCurveTo(x+4,214,x+16,200+(i%3)*8); g.stroke(); } }
+  else if(l.k==='orange'){ [[80,110,46],[158,140,54],[110,185,38]].forEach(p=>{ dot(p[0],p[1],p[2],'#ff9a1e'); dot(p[0]-p[2]*.3,p[1]-p[2]*.3,p[2]*.18,'#ffd07a'); g.fillStyle='#3a7a2a'; g.beginPath(); g.ellipse(p[0]+8,p[1]-p[2],18,8,-.5,0,7); g.fill(); }); }
+  else if(l.k==='stone'){ dot(180,66,22,'#ffd58a'); for(let r=0;r<4;r++) for(let i=0;i<7;i++){ g.fillStyle=['#4a4448','#5a5258','#3a363c'][(i+r)%3]; g.beginPath(); g.ellipse(i*42+(r%2)*20,148+r*26,22,14,(i%3-1)*.2,0,7); g.fill(); } }
+  else if(l.k==='moon'){ dot(168,74,30,'#fff6d0'); dot(154,66,27,l.c[0]); for(let i=0;i<30;i++) dot((i*67)%240,44+(i*41)%90,1.4,'#fff'); for(let i=0;i<5;i++){ dot(28+i*46,168,6,'#ffd04a'); g.fillStyle='rgba(255,208,74,.35)'; g.fillRect(25+i*46,174,6,30+(i%3)*14); } }
+  else if(l.k==='snow'){ poly('#3a5a6a',[[0,240],[90,100],[150,100],[240,240]]); poly('#fff',[[63,142],[90,100],[150,100],[177,142],[150,130],[125,148],[95,128]]); for(let i=0;i<40;i++) dot((i*53)%240,40+(i*29)%150,2.2,'#fff'); }
+  else if(l.k==='night'){ for(let i=0;i<40;i++) dot((i*71)%240,40+(i*37)%90,1+(i%3)*.4,'#fff'); for(let i=0;i<8;i++){ const h=50+(i*37)%80; g.fillStyle='#140a2a'; g.fillRect(i*30,240-h,26,h); g.fillStyle='#ffd04a'; for(let y=240-h+8;y<232;y+=16) g.fillRect(i*30+6+(y%3)*4,y,6,6); } }
+  else if(l.k==='bar'){ dot(172,150,72,'#111'); g.strokeStyle='#2a2a2a'; g.lineWidth=2; for(let r=62;r>28;r-=9){ g.beginPath(); g.arc(172,150,r,0,7); g.stroke(); } dot(172,150,23,'#f0a63a'); dot(172,150,4,'#111');
+    g.shadowColor='#ffb03a'; g.shadowBlur=18; g.fillStyle='#ffd98a'; g.font='italic 700 32px serif'; g.textAlign='center'; g.fillText('No Whisky',120,76,220); g.shadowBlur=0;
+    g.fillStyle='rgba(255,170,50,.9)'; g.fillRect(43,168,56,42); g.fillStyle='rgba(255,255,255,.75)'; g.fillRect(52,162,20,20); g.fillRect(70,176,18,18); g.strokeStyle='#fff'; g.lineWidth=4; g.strokeRect(40,138,62,76); g.fillStyle='#5a3018'; g.fillRect(0,216,240,24); }
+  else { for(let i=0;i<34;i++){ const x=(i*61)%236+4, y=110+(i*37)%124; g.strokeStyle='#4a7a2a'; g.lineWidth=3; g.beginPath(); g.moveTo(x,240); g.lineTo(x,y); g.stroke(); for(let p=0;p<4;p++) dot(x+Math.cos(p*1.57)*6,y+Math.sin(p*1.57)*6,6,'#ffe23a'); dot(x,y,3,'#e8a000'); } }
+  g.fillStyle='rgba(0,0,0,.45)'; g.fillRect(0,0,240,38); g.fillStyle='#fff'; g.font='700 19px sans-serif'; g.textAlign='center'; g.fillText(l.title,120,26,226); }
+{ const st=document.createElement('style'); st.textContent=`
+#modal.on:has(.lpx) .card{max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;padding:8px 14px!important;border:0!important;border-radius:0!important;overflow:hidden!important;position:relative;background:linear-gradient(#241811,#150e09)!important;color:#f6e7c8!important;display:flex;flex-direction:column}
+#modal.on:has(.lpx) .card>.x{position:absolute!important;right:12px!important;top:8px!important;width:32px!important;height:32px!important;margin:0!important;z-index:5}
+.lpx{flex:1;min-height:0;display:flex;flex-direction:column}
+.lph{display:flex;align-items:center;gap:8px;height:32px;flex:none;padding-right:40px}
+.lph b{font-size:17px;color:#ffd58a;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpb{height:32px;border-radius:16px;border:0;padding:0 14px;background:#4a3424;color:#f6e7c8;font:700 13px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.lpb.out{background:#e4572e;color:#fff}
+.lplist{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:100%;gap:10px;padding:6px 0;scrollbar-width:thin;scrollbar-color:#7a5a38 transparent;touch-action:pan-y;overscroll-behavior:contain}
+.lpalb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;overflow:hidden;scroll-snap-align:start;background:#2e2016;border:1px solid #5a3f28;border-radius:12px;padding:6px;color:inherit;font-family:inherit;cursor:pointer;text-align:center}
+.lpalb.playing{border:2px solid #f6b04a;background:#43290f}
+.lpalb canvas{flex:0 1 190px;min-height:0;aspect-ratio:1;border-radius:8px}
+.lpalb b{font-size:14px}.lpalb i{font-style:normal;font-size:10px;background:#e89a2e;color:#2a1608;border-radius:6px;padding:0 6px}.lpalb i.on{background:#e4572e;color:#fff}.lpalb small{font-size:10.5px;opacity:.65}
+.lpmore{flex:none;height:16px;text-align:center;font-size:11px;color:#c8a878}
+.lpdet{flex:1;min-height:0;display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center;padding:4px 18px;text-align:left}
+.lpart{position:relative;height:min(230px,66vh);aspect-ratio:1}
+.lpart canvas{position:relative;z-index:2;width:100%;height:100%;border-radius:10px;box-shadow:0 8px 20px #0008}
+.lpdisc{position:absolute;z-index:1;top:4%;left:24%;height:92%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f0a63a 0 17%,#111 18%,#222 30%,#0c0c0c 31%,#1d1d1d 52%,#0c0c0c 53%,#1a1a1a 100%)}
+.lpdisc.on{animation:lpsp 2.4s linear infinite}@keyframes lpsp{to{transform:rotate(1turn)}}
+.lpinfo h3{font-size:21px;color:#ffd58a;margin:0}.lpinfo .ar{font-size:12px;opacity:.65;margin:2px 0 8px}
+.lpinfo .tg{display:inline-block;font-size:11px;border:1px solid #7a5a38;border-radius:10px;padding:2px 9px;margin:0 5px 4px 0}
+.lpinfo p{font-size:14px;line-height:1.6;margin:8px 0 12px}
+.lpplay{height:44px;border:0;border-radius:22px;background:linear-gradient(#f6b04a,#e8872e);color:#2a1608;font:700 15px inherit;font-family:inherit;padding:0 28px;cursor:pointer}`; document.head.appendChild(st); }
 
 /* =========================================================
    월드 데이터 — 실제 도면 기준 (폭 약 8.6m × 깊이 약 13m, 1칸 ≈ 0.6m)
@@ -2592,19 +2652,21 @@ function pxPortrait(b){ if(_pxp[b.id]) return _pxp[b.id]; const src=pxChar(b.sty
 /* =========================================================
    LP 선반 / 턴테이블
 ========================================================= */
+let lpTop=0;
 function lpBrowser(){
-  openModal(`${xbtn()}<h2>📀 LP 선반</h2><p class="sub">마음에 드는 앨범을 눌러 설명을 보고 틀어보세요. (가상의 앨범이에요)</p>
-    <div class="lpgrid">${LPS.map((l,i)=>`<div class="sleeve" data-i="${i}" style="background:linear-gradient(135deg,${l.c[0]},${l.c[1]})">${l.title}<small>${l.artist}</small></div>`).join('')}</div>`);
-  bindX(); document.querySelectorAll('.sleeve').forEach(el=>el.onclick=()=>lpDetail(LPS[+el.dataset.i]));
+  openModal(`${xbtn()}<div class="lpx"><div class="lph"><b>📀 LP 선반 · ${LPS.length}장</b>${nowLP?'<button class="lpb out" id="lpout">⏏ LP 빼기</button>':''}</div><div class="lplist"></div><div class="lpmore">▼ 아래로 밀면 더 있어요</div></div>`);
+  bindX(); const list=$('#card .lplist'), more=$('#card .lpmore');
+  LPS.forEach(l=>{ const b=document.createElement('button'); b.className='lpalb'+(nowLP===l?' playing':''); const c=document.createElement('canvas'); lpCover(c,l); b.appendChild(c); b.insertAdjacentHTML('beforeend',`<b>${l.title}</b><span>${nowLP===l?'<i class="on">♪ 재생 중</i> ':''}<i>${LP_STYLE[l.st]}</i></span><small>${l.artist}</small>`); b.onclick=()=>{ lpTop=list.scrollTop; lpDetail(l); }; list.appendChild(b); });
+  const mark=()=>{ more.style.visibility=list.scrollTop+list.clientHeight<list.scrollHeight-6?'visible':'hidden'; };
+  list.scrollTop=lpTop; list.onscroll=mark; mark();
+  if($('#lpout')) $('#lpout').onclick=()=>{ lpTop=list.scrollTop; stopMusic(); toast('LP를 뺐어요'); lpBrowser(); };
 }
 function lpDetail(l){
-  openModal(`${xbtn()}<h2>${l.title}</h2><p class="sub">${l.artist}</p>
-    <div class="sleeve" style="background:linear-gradient(135deg,${l.c[0]},${l.c[1]});max-width:200px;margin:0 auto cursor:default">${l.title}</div>
-    <div class="chips" style="justify-content:center"><span class="tag">${l.mood}</span><span class="tag">BPM ${l.bpm}</span></div>
-    <p class="sub">${l.desc}</p>
-    <button class="b" id="pl">턴테이블에 올리기 ▶</button><button class="b alt" id="bk">다른 LP 보기</button>`);
-  bindX(); $('#bk').onclick=lpBrowser;
-  $('#pl').onclick=()=>{ playLP(l); ach('lp'); closeModal(); toast(`♪ "${l.title}"을(를) 틀었어요`); };
+  openModal(`${xbtn()}<div class="lpx"><div class="lph"><b>📀 ${l.title}</b><button class="lpb" id="lpbk">← 선반으로</button></div><div class="lpdet"><div class="lpart"><div class="lpdisc"></div><canvas></canvas></div><div class="lpinfo"><h3>${l.title}</h3><div class="ar">${l.artist}</div><span class="tg">${LP_STYLE[l.st]}</span><span class="tg">${l.mood}</span><p>${l.desc}</p><button class="lpplay" id="lppl"></button></div></div></div>`);
+  bindX(); lpCover($('#card .lpart canvas'),l);
+  const draw=()=>{ const on=nowLP===l; $('#lppl').textContent=on?'⏏ LP 빼기 (음악 멈춤)':'턴테이블에 올리기 ▶'; $('#card .lpdisc').classList.toggle('on',on); };
+  draw(); $('#lpbk').onclick=lpBrowser;
+  $('#lppl').onclick=()=>{ if(nowLP===l){ stopMusic(); toast('LP를 뺐어요'); } else { playLP(l); ach('lp'); toast(`♪ "${l.title}"을(를) 틀었어요`); } draw(); };
 }
 function turntableMenu(){
   const btns=[['LP 고르기',lpBrowser],['바늘 내리기 도전 (미니게임)',()=>runGame('needle','턴테이블',needleGame)]];
