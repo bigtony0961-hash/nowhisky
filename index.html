@@ -1953,14 +1953,20 @@ function fadeWalls(){ const cp=camera.position, pz=p.y/TS, px0=p.x/TS;
   { const ff=(pz>33&&cp.z<32.6)||(pz>=25.5&&pz<33&&cp.z>31.4);   /* 길에서 뒤돌아볼 때는 건물 앞면이 화면을 가리지 않게 */ FAC.forEach(m=>{ const tg=ff?.05:(m.userData.base||1); m.opacity+=(tg-m.opacity)*.2; m.depthWrite=m.opacity>.6; }); } }
 /* ── 마시기 액션: 캐릭터가 정면에서 잔을 들어 올려 두 모금 마셔요 ── */
 const DRINK={on:false,t:0,color:'#e89a2e',done:null,cx:null,cz:null,s1:false,s2:false,name:''};
-function startDrink(color,name,done){ const m=$('#modal'); m.style.opacity='0'; m.style.pointerEvents='none'; Object.assign(DRINK,{on:true,t:0,color,name,cx:null,cz:null,ang:null,s1:false,s2:false,done:()=>{ m.style.opacity=''; m.style.pointerEvents=''; done(); }}); }
+function startDrink(color,name,done){ const m=$('#modal'); m.style.opacity='0'; m.style.pointerEvents='none'; Object.assign(DRINK,{on:true,t:0,color,name,keep:false,cx:null,cz:null,ang:null,s1:false,s2:false,done:()=>{ m.style.opacity=''; m.style.pointerEvents=''; done(); }}); }
 function drinkPose(ch,dt){ const P=ch.parts; DRINK.t+=dt; const t=DRINK.t, T=3.8, E=x=>x*x*(3-2*x);
   const k=t<.8?E(t/.8):t>3.0?E(Math.max(0,(T-t)/.8)):1, tilt=(t>.9&&t<2.9)?Math.max(0,Math.sin((t-.9)*Math.PI/1.0)):0;
-  if(P.armR){ P.armR.rotation.set(-1.5*k-tilt*.15,0,.12*k); if(P.armL) P.armL.rotation.set(-.15*k,0,-.13); }
-  if(P.glass){ P.glass.visible=k>.02; P.glass.rotation.x=1.5*k+tilt*.15-tilt*.75; if(P.glass.material){ P.glass.material.color.set(DRINK.color); P.glass.material.emissive.set(DRINK.color).multiplyScalar(.35); } }
-  if(P.head) P.head.rotation.x=-.32*tilt;
+  const el=P.armL&&P.armL.userData&&P.armL.userData.el;   /* 캐릭터의 오른손 (카메라 쪽) */
+  ch.group.children.forEach(o=>{ if(o.isSprite) o.visible=t>=T; });   /* 마시는 동안 이름표는 숨겨요 */
+  if(el&&P.glass){ if(P.glass.parent!==el){ DRINK.home=P.glass.parent; el.add(P.glass); }
+    const au=-1.35*k-tilt*.08, ae=-.2-1.65*k-tilt*.12;
+    P.armL.rotation.set(au,0,-.13+.49*k); el.rotation.x=ae; P.glass.rotation.x=-(au+ae)-tilt*.8;
+  } else { if(P.armR){ P.armR.rotation.set(-1.5*k-tilt*.15,0,.12*k); if(P.armL) P.armL.rotation.set(-.15*k,0,-.13); } if(P.glass) P.glass.rotation.x=1.5*k+tilt*.15-tilt*.75; }
+  if(P.glass){ P.glass.visible=k>.02; if(P.glass.material){ P.glass.material.color.set(DRINK.color); P.glass.material.emissive.set(DRINK.color).multiplyScalar(.35); } }
+  if(P.head){ P.head.rotation.x=-.32*tilt; P.head.rotation.y=0; }
+  if(t>=T&&el&&P.glass&&DRINK.home){ DRINK.home.add(P.glass); P.glass.rotation.x=0; P.glass.visible=false; el.rotation.x=-.2; DRINK.home=null; }
   if(!DRINK.s1&&t>1.4){ DRINK.s1=true; tone(240,.25,'sine',.1); } if(!DRINK.s2&&t>2.4){ DRINK.s2=true; tone(200,.3,'sine',.1); }
-  if(t>=T){ DRINK.on=false; const d=DRINK.done; DRINK.done=null; drink=null; sips=0; hud(); toast(`캬~ ${DRINK.name} 한 잔, 잘 마셨어요 🥃`); chord([392,523],.5); d&&d(); } }function render3D(now,dt,photo){
+  if(t>=T){ DRINK.on=false; const d=DRINK.done; DRINK.done=null; if(!DRINK.keep){ drink=null; sips=0; hud(); toast(`캬~ ${DRINK.name} 한 잔, 잘 마셨어요 🥃`); chord([392,523],.5); } d&&d(); } }function render3D(now,dt,photo){
   const t=now/1000; syncChar(); if(window.doorGlow) doorGlow(t);
   const wx=p.x/TS, wz=p.y/TS; let gy, px=wx, pz=wz, moving=false;
   if(p.seat){ const s=p.seat; px=s.x+.5; pz=s.y+.5; gy=SEAT_H[s.type]+.1-pChar.hip*CHS; faceAng=FACE_ANG[s.face]; lastX=wx; lastZ=wz; }
@@ -1989,8 +1995,10 @@ function drinkPose(ch,dt){ const P=ch.parts; DRINK.t+=dt; const t=DRINK.t, T=3.8
   if(platter){ if(nowLP) platter.rotation.y=t*3.5; tonearm.rotation.y=nowLP?-.35:0; }
   // 카메라
   if(photo){ camera.position.set(...photo.pos); camera.lookAt(...photo.look); }
-  else if(DRINK.on){ if(DRINK.ang===undefined||DRINK.ang===null){ let best=null, rr=3.2; for(const R of [3.2,2.5,1.9]){ for(const o of [0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1,Math.PI]){ const aa=faceAng+o; if([.45,1].every(m=>free((px+Math.sin(aa)*R*m)*TS,(pz+Math.cos(aa)*R*m)*TS))){ best=aa; rr=R; break; } } if(best!==null) break; } DRINK.ang=best===null?faceAng+Math.PI:best; DRINK.r=best===null?1.9:rr; }
-    const f=DRINK.ang, a=Math.min(1,dt*4), tx=px+Math.sin(f)*DRINK.r, tz=pz+Math.cos(f)*DRINK.r; if(DRINK.cx===null){ DRINK.cx=camera.position.x; DRINK.cz=camera.position.z; } DRINK.cx+=(tx-DRINK.cx)*a; DRINK.cz+=(tz-DRINK.cz)*a; camera.position.set(DRINK.cx,gyNow+2.6,DRINK.cz); camera.lookAt(px,gyNow+2.45,pz); }
+  else if(DRINK.on){ if(DRINK.ang==null){ let best=null, rr=2.6; for(const R of [2.0,1.7,1.4]){ for(const o of [-1.15,1.15,-.7,.7,-2,2,0,Math.PI]){ const aa=faceAng+o; if([.45,1].every(m=>free((px+Math.sin(aa)*R*m)*TS,(pz+Math.cos(aa)*R*m)*TS))){ best=aa; rr=R; break; } } if(best!==null) break; } DRINK.ang=best===null?faceAng-1.15:best; DRINK.r=best===null?1.6:rr; }
+    /* 오른쪽 옆얼굴이 보이게: 서 있으면 몸을 돌리고, 앉아 있으면 카메라가 오른쪽으로 가요 */
+    if(!p.seat) faceAng=DRINK.ang+1.15;
+    const f=p.seat?faceAng-1.15:DRINK.ang, a=Math.min(1,dt*4), tx=px+Math.sin(f)*DRINK.r, tz=pz+Math.cos(f)*DRINK.r; if(DRINK.cx===null){ DRINK.cx=camera.position.x; DRINK.cz=camera.position.z; } DRINK.cx+=(tx-DRINK.cx)*a; DRINK.cz+=(tz-DRINK.cz)*a; camera.position.set(DRINK.cx,gyNow+2.3,DRINK.cz); camera.lookAt(px,gyNow+2.05,pz); }
   else { cam.tx+=(px-cam.tx)*Math.min(1,dt*6); cam.tz+=(pz-cam.tz)*Math.min(1,dt*6); cam.ty=(GTA?2.1:1.2)+((wz>=27||wz<4)?gyNow:0); placeCamera(); }
   fadeWalls(); zoneCull(); updateMirror(); CORNER.update(!!photo); renderer.render(scene,camera);
 }
@@ -2583,7 +2591,7 @@ function useDoor(d){
 
 /* ---- 의자 메뉴 ---- */
 function seatMenu(s){
-  const sip=()=>{ if(!drink){ toast('손에 든 음료가 없어요. 바텐더에게 주문해보세요'); return; } sips++; tone(520,.2,'sine',.08); if(sips>=3){ toast(`${drink}을(를) 다 마셨어요. 한 잔 더?`); drink=null; sips=0; } else toast(`한 모금… ${['향이 코끝에 남아요','따뜻하게 넘어가요','여운이 길어요'][sips-1]}`); hud(); };
+  const sip=()=>{ if(!drink){ toast('손에 든 음료가 없어요. 바텐더에게 주문해보세요'); return; } if(DRINK.on) return; modalOn=true; startDrink(DRINK.color,drink,()=>{ modalOn=false; sips++; if(sips>=3){ toast(`${drink}을(를) 다 마셨어요. 한 잔 더?`); drink=null; sips=0; } else toast(`한 모금… ${['향이 코끝에 남아요','따뜻하게 넘어가요','여운이 길어요'][sips-1]}`); hud(); }); DRINK.keep=true; };
   const stand=['일어나기',()=>{ closeModal(); standUp(); },1];
   if(s.type==='bar') menu('바 의자','카운터 너머로 선반의 위스키병들이 촛불에 반짝여요.',[
     ['🗣 바텐더에게 말 걸기',()=>talk('root')],['🥃 음료 한 모금',()=>{closeModal();sip()}],['📖 위스키 도감 보기',()=>whiskyBook()],stand]);
@@ -3183,8 +3191,8 @@ const CK_JUDGE=['보통','좋음','완벽'];
 #modal.on:has(.bart) .x{right:8px!important;top:6px!important;width:30px!important;height:30px!important}
 #modal.on:has(.lrw) .card{max-width:none!important;width:100vw!important;height:100vh!important;max-height:none!important;padding:6px 10px!important;border:0!important;border-radius:0!important;overflow:hidden!important;position:relative}
 .lrw{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;height:calc(100vh - 100px)}
-.lrw canvas{height:min(56vh,230px);width:min(56vh,230px);touch-action:none;margin:auto}
-.lrw .tp{height:min(26vh,96px);border-radius:48px;font-size:34px;font-weight:700;color:#fff;border:3px solid #ffd7a0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none;user-select:none;font-family:inherit;cursor:pointer}
+.lrw canvas{height:min(calc(100vh - 104px),340px);width:min(calc(100vh - 104px),340px);touch-action:none;margin:auto}
+.lrw .tp{width:64px;height:64px;justify-self:center;border-radius:50%;font-size:22px;font-weight:700;color:#fff;border:3px solid #ffd7a0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:none;user-select:none;font-family:inherit;cursor:pointer}
 .lrw .tp small{font-size:11px;margin-top:4px}
 .lrw .tp.on{background:linear-gradient(#ff9a4a,#e4572e);box-shadow:0 0 14px #ff9a4a88}.lrw .tp.off{background:#2a2018;border-color:#6a4a28;color:#8a7a68}`; document.head.appendChild(st); }
 const CK_CUT=['🙂 무난해요. 다음엔 더 근사하게 만들어 봐요.','👍 좋아요! 손님이 한 모금에 미소를 지었어요.','✨ 완벽해요! 바텐더가 엄지를 치켜세웠어요. 메뉴판에 올려도 되겠어요!'];
@@ -3363,7 +3371,7 @@ function ckPour(st,r,ctx,done,reg){
 function ckStir(st,r,ctx,done,reg){
   st.innerHTML=`<p class="sub" style="margin:2px;text-align:center;font-size:11px">켜진 쪽 버튼을 번갈아 눌러 저어요! (잔을 손가락으로 빙글 돌려도 돼요 · 스페이스 키도 가능) <b id="lrs"></b></p><div class="lrw"><button class="tp on" id="lb">◀<small>왼쪽</small></button><canvas id="lc" width="230" height="230"></canvas><button class="tp off" id="rb">▶<small>오른쪽</small></button></div>`;
   const c=$('#lc'), g=c.getContext('2d'), lb=$('#lb'), rb=$('#rb');
-  const A=ckColor(r), B=ckColor2(r), need=Math.PI*2*3; let total=0,last=null,T=10,ended=false,rot=0,side=0,spin=0;
+  const A=ckColor(r), B=ckColor2(r), need=Math.PI*2*6; let total=0,last=null,T=18,ended=false,rot=0,side=0,spin=0;
   const fin=()=>{ if(ended) return; ended=true; const sc=Math.min(1,total/need); chord([392,494],.4); setTimeout(()=>done(sc),700); };
   const setSide=()=>{ lb.className='tp '+(side===0?'on':'off'); rb.className='tp '+(side===1?'on':'off'); };
   const hit=s=>{ if(ended) return; if(s===side){ total+=.8; side=1-side; setSide(); tone(side?420:520,.05,'sine',.06); } else tone(150,.05,'square',.04); };
@@ -4585,7 +4593,7 @@ function wardrobe3D(cvs,over){
 .wbt{display:flex;gap:6px}.wbt button{flex:1;border:2px solid #7a5a30;background:#3a2815;color:#f1dcb4;border-radius:10px;padding:6px;font:700 12px inherit;cursor:pointer}
 `; document.head.appendChild(st); }
 /* ── 옷가게 방: 구매 → 내 옷장에 보관, 옷장에서 되팔기 ── */
-const SH={tab:'buy',slot:'all',sel:null,del:false};
+const SH={tab:'buy',slot:'all',sel:null,del:false,tr:{}};   /* tr: 입어 보는 중인 새 옷 (부위별 하나씩) */
 { const st=document.createElement('style'); st.textContent=`
 #shoproom{position:fixed;inset:0;z-index:9999;background:#2a1c10 url(img/shop.jpg) center/cover no-repeat;font-family:inherit;color:#fff;display:flex;flex-direction:column;user-select:none}
 #shoproom .top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#000a,#0000)}
@@ -4612,7 +4620,7 @@ const SH={tab:'buy',slot:'all',sel:null,del:false};
 #shoproom .it2.on{box-shadow:0 0 10px #ffd23a;background:linear-gradient(#5a4020,#38240f)}#shoproom .it2 .nm{line-height:1.15;text-align:center;word-break:keep-all}#shoproom .it2 .pr{color:#ffd23a;font-size:11px}
 #shoproom .it2 i{position:absolute;top:-5px;right:-4px;background:#3f9a5a;font:700 9px inherit;font-style:normal;border-radius:8px;padding:1px 5px}
 #shoproom .sp .det{position:static;width:auto;display:flex;align-items:center;gap:8px;background:#0006;border:0;border-radius:10px;padding:6px 8px}
-#shoproom .sp .det .dtx{flex:1;min-width:0;line-height:1.3;font-size:11.5px}#shoproom .sp .det .bt{margin:0;flex:0 0 92px}#shoproom .sp .det b{font-size:13px}
+#shoproom .sp .det .dtx{flex:1;min-width:0;line-height:1.3;font-size:11.5px}#shoproom .sp .det .bt{margin:0;flex:0 0 92px}#shoproom .sp .det .bt:has(#shall){flex-basis:200px}#shoproom .sp .det b{font-size:13px}
 @media (max-height:380px){#shoproom .ttl{font-size:12px;padding:2px 10px}#shoproom .tabs button{padding:4px 12px;font-size:13px}#shoproom .xb{width:30px;height:30px}#shoproom .sp{padding:6px}#shoproom .sg{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:5px}#shoproom .it2{padding:3px 2px}}
 #shoproom .empty{padding:14px;font-size:13px;color:#5a4030}
 /* 옷가게 창: 뒤 가게가 비치는 흰 창 */
@@ -4624,7 +4632,7 @@ const SH={tab:'buy',slot:'all',sel:null,del:false};
 @media (orientation:landscape) and (max-height:480px){ #shoproom .top{padding:4px 8px} #shoproom .ttl{font-size:13px} #shoproom .it{width:68px} #shoproom .it .sw{height:34px} #shoproom .det{font-size:12px;padding:6px 8px} }`; document.head.appendChild(st); }
 const sellPrice=it=>Math.floor(it.price*.5);
 const RARC={'일반':'#cfc6b8','희귀':'#6ab4ff','한정':'#ffb340'}, rarOf=i=>i.rar||'일반', descOf=i=>i.desc||(SLOT_NAME[i.slot]+' 아이템이에요.');
-function closeShop(){ if(cleanup){ cleanup(); cleanup=null } const r=$('#shoproom'); if(r) r.remove(); SH.id=null; SH.sel=null; SH.slot='all'; modalOn=false; p.pose='stand'; hud(); }
+function closeShop(){ if(cleanup){ cleanup(); cleanup=null } const r=$('#shoproom'); if(r) r.remove(); SH.id=null; SH.sel=null; SH.slot='all'; SH.tr={}; modalOn=false; p.pose='stand'; hud(); }
 function openShop(id,sel){
   if(id==='wardrobe') SH.tab='sell'; else if(id!==SH.id&&!sel) SH.tab='buy'; SH.id=id; if(sel!==undefined&&sel!==null) SH.sel=sel; else if(!$('#shoproom')) SH.sel=null; SH.del=false;
   if(cleanup){ cleanup(); cleanup=null } $('#modal').classList.remove('on'); modalOn=true;
@@ -4633,23 +4641,26 @@ function openShop(id,sel){
   let items=ITEMS.filter(i=>SH.tab==='buy'?i.price>0:owned(i));
   if(SH.slot!=='all') items=items.filter(i=>i.slot===SH.slot);
   const it=ITEMS.find(i=>i.id===SH.sel)||null;
-  const det=()=>{ if(!it) return `<b>${SH.tab==='buy'?'🛍 옷을 골라 보세요':'👚 내 옷장'}</b><br>${SH.tab==='buy'?'아래 선반에서 옷을 누르면 입어 볼 수 있어요.':'팔고 싶은 옷을 눌러 보세요. 산 가격의 절반을 받아요.'}`;
+  const tried=Object.values(SH.tr).map(k=>ITEMS.find(i=>i.id===k)).filter(i=>i&&!owned(i)), sum=tried.reduce((a,i)=>a+i.price,0);
+  const det=()=>{ if(!it) return `<b>${SH.tab==='buy'?'🛍 옷을 골라 보세요':'👚 내 옷장'}</b><br>${SH.tab==='buy'?'여러 벌을 눌러 같이 입어 보세요. 한 번 더 누르면 벗어요.':'팔고 싶은 옷을 눌러 보세요. 산 가격의 절반을 받아요.'}`;
     const nm=`<b>${tileIco(it,22)} ${it.name}</b> <span style="opacity:.7">· ${SLOT_NAME[it.slot]}</span> <span style="color:${RARC[rarOf(it)]};font-size:11px">[${rarOf(it)}]</span><br><span style="font-size:11px;opacity:.85">${descOf(it)}</span><br>`;
-    if(!owned(it)) return nm+`💰 ${it.price} 코인${SAVE.coins<it.price?' <span style="color:#ff9a8a">(코인 부족)</span>':''}<div class="bt"><button id="shby">구매하기</button></div>`;
+    if(!owned(it)) return nm+`💰 ${it.price} 코인${SAVE.coins<it.price?' <span style="color:#ff9a8a">(코인 부족)</span>':''}<div class="bt"><button id="shby">구매하기</button>${tried.length>1?`<button id="shall">${tried.length}벌 모두 💰${sum}</button>`:''}</div>`;
     const base=it.price<=0;
     return nm+(worn(it)?'지금 입고 있어요.':'내 옷장에 있어요.')+`<div class="bt"><button class="alt" id="sheq">${worn(it)?'벗기':'입기'}</button>${base?'':`<button class="red" id="shsl">${SH.del?'정말 팔기?':'팔기 +'+sellPrice(it)}</button>`}</div>${base?'<div style="opacity:.7;font-size:11px;margin-top:4px">기본 옷은 팔 수 없어요.</div>':''}`; };
   r.innerHTML=`<div class="top"><div class="ttl">🧺 제주 옷가게</div><div class="tabs"><button data-t="buy" class="${SH.tab==='buy'?'on':''}">🛍 구매</button><button data-t="sell" class="${SH.tab==='sell'?'on':''}">👚 내 옷장 · 판매</button></div><div class="coin">💰 ${SAVE.coins}</div><button class="xb" id="shx">✕</button></div>
-    <div class="mid"><div class="sv"><canvas id="shpv" width="520" height="640"></canvas><div class="stry">${it?'👗 입어 보는 중 · '+it.name:'👗 옷을 누르면 입어 볼 수 있어요'}</div></div>
+    <div class="mid"><div class="sv"><canvas id="shpv" width="520" height="640"></canvas><div class="stry">${tried.length?'👗 입어 보는 중 · '+tried.map(i=>i.name).join(' + '):'👗 옷을 누르면 입어 볼 수 있어요'}</div></div>
     <div class="sp"><div class="sl">${[['all','전체'],...Object.entries(SLOT_NAME)].map(([k,l])=>`<button data-s="${k}" class="${SH.slot===k?'on':''}">${l}</button>`).join('')}</div>
-    <div class="sg">${items.length?items.map(i=>`<button class="it2${SH.sel===i.id?' on':''}" data-id="${i.id}" style="border-color:${RARC[rarOf(i)]}"><span class="ic">${tileIco(i,44)}</span><span class="nm">${i.name}</span>${SH.tab==='buy'?(owned(i)?'':`<span class="pr">💰 ${i.price}</span>`):`<span class="pr">${i.price>0?'💰 '+sellPrice(i):'기본'}</span>`}${owned(i)?`<i>${worn(i)?'착용':'보유'}</i>`:''}</button>`).join(''):`<div class="empty">${SH.tab==='buy'?'이 분류의 옷이 없어요.':'옷장에 이 분류의 옷이 없어요. 옷가게에서 사서 모아 보세요!'}</div>`}</div>
+    <div class="sg">${items.length?items.map(i=>`<button class="it2${SH.sel===i.id||SH.tr[i.slot]===i.id?' on':''}" data-id="${i.id}" style="border-color:${RARC[rarOf(i)]}"><span class="ic">${tileIco(i,44)}</span><span class="nm">${i.name}</span>${SH.tab==='buy'?(owned(i)?'':`<span class="pr">💰 ${i.price}</span>`):`<span class="pr">${i.price>0?'💰 '+sellPrice(i):'기본'}</span>`}${owned(i)?`<i>${worn(i)?'착용':'보유'}</i>`:SH.tr[i.slot]===i.id?'<i>입어봄</i>':''}</button>`).join(''):`<div class="empty">${SH.tab==='buy'?'이 분류의 옷이 없어요.':'옷장에 이 분류의 옷이 없어요. 옷가게에서 사서 모아 보세요!'}</div>`}</div>
     <div class="det">${(()=>{ const dh=det(), k=dh.indexOf('<div class="bt">'); return '<div class="dtx">'+(k<0?dh:dh.slice(0,k))+'</div>'+(k<0?'':dh.slice(k)); })()}</div></div></div>`;
-  wardrobe3D($('#shpv'),it?{[it.slot]:it.id}:null);
+  wardrobe3D($('#shpv'),Object.keys(SH.tr).length?{...SH.tr}:null);
   $('#shx').onclick=closeShop;
   r.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ SH.tab=b.dataset.t; SH.sel=null; openShop(id); });
   r.querySelectorAll('.sl button').forEach(b=>b.onclick=()=>{ SH.slot=b.dataset.s; openShop(id); });
-  r.querySelectorAll('.it2').forEach(b=>b.onclick=()=>{ const x=ITEMS.find(i=>i.id===b.dataset.id); if(x&&owned(x)&&!worn(x)){ SAVE.worn[x.slot]=x.id; save(); syncChar(); toast(`${x.name}을(를) 입었어요`); } openShop(id,b.dataset.id); });   /* 가진 옷은 고르면 바로 입어요 */
+  r.querySelectorAll('.it2').forEach(b=>b.onclick=()=>{ const x=ITEMS.find(i=>i.id===b.dataset.id); if(x&&owned(x)){ delete SH.tr[x.slot]; if(!worn(x)){ SAVE.worn[x.slot]=x.id; save(); syncChar(); toast(`${x.name}을(를) 입었어요`); } } else if(x){ if(SH.tr[x.slot]===x.id&&SH.sel===x.id) delete SH.tr[x.slot]; else SH.tr[x.slot]=x.id; } openShop(id,b.dataset.id); });   /* 가진 옷은 고르면 바로 입어요 */
   const by=$('#shby'); if(by) by.onclick=()=>{ if(SAVE.coins<it.price){ toast('코인이 부족해요. 미니게임으로 모아보세요!'); return; }
-    SAVE.coins-=it.price; SAVE.owned.push(it.id); SAVE.worn[it.slot]=it.id; save(); syncChar(); hud(); chord([523,659,784],.8); toast(`${it.name} 구매! 바로 입었어요 👚`); openShop(id); };
+    SAVE.coins-=it.price; SAVE.owned.push(it.id); delete SH.tr[it.slot]; SAVE.worn[it.slot]=it.id; save(); syncChar(); hud(); chord([523,659,784],.8); toast(`${it.name} 구매! 바로 입었어요 👚`); openShop(id); };
+  const all=$('#shall'); if(all) all.onclick=()=>{ if(SAVE.coins<sum){ toast('코인이 부족해요. 미니게임으로 모아보세요!'); return; }
+    SAVE.coins-=sum; tried.forEach(i=>{ SAVE.owned.push(i.id); SAVE.worn[i.slot]=i.id; }); SH.tr={}; save(); syncChar(); hud(); chord([523,659,784],.8); toast(`${tried.length}벌 구매! 바로 입었어요 👚`); openShop(id); };
   const eq=$('#sheq'); if(eq) eq.onclick=()=>{ SAVE.worn[it.slot]=worn(it)?null:it.id; save(); syncChar(); toast(worn(it)?`${it.name}을(를) 벗었어요`:`${it.name}을(를) 입었어요`); openShop(id); };
   const sl=$('#shsl'); if(sl) sl.onclick=()=>{ if(!SH.del){ SH.del=true; sl.textContent='정말 팔기?'; return; }
     const g=sellPrice(it); if(SAVE.worn[it.slot]===it.id) SAVE.worn[it.slot]=null; SAVE.owned=SAVE.owned.filter(x=>x!==it.id); SAVE.coins+=g; SH.sel=null; save(); syncChar(); hud(); chord([392,523],.5); toast(`${it.name}을(를) 팔았어요 💰+${g}`); openShop(id); };
