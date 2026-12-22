@@ -123,6 +123,11 @@ textarea.lt-in{width:100%;box-sizing:border-box;min-height:120px;border-radius:1
   .glass{height:100px}
   .keys{height:120px}
 }
+/* 미니게임 전체 화면 */
+#modal.on:has(canvas.mk){padding:0!important;background:#120c08!important}
+#modal.on:has(canvas.mk) .card{max-width:none!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#120c08!important;overflow:hidden!important;display:flex;align-items:center;justify-content:center}
+#modal.on:has(canvas.mk) .card>h2,#modal.on:has(canvas.mk) .card>.x{display:none!important}
+canvas.mk{display:block;width:min(100vw,calc(100vh*844/390));width:min(100vw,calc(100dvh*844/390));aspect-ratio:844/390;touch-action:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -3194,188 +3199,340 @@ function gEnd(s,got,max,finish,stop){ if(stop) stop(); const ent=Object.entries(
   finish(Math.min(1,n/max),`${s.emoji} 수확 끝! 창고에 저장했어요<br>${ent.map(([k,v])=>`${itm(k)[1]}${itm(k)[0]} +${v}`).join(' · ')||'(수확 없음)'}<br><small>🏠 지도에서 노위스키로 돌아가 칵테일·브런치를 만들어 팔아요</small>`); }
 const gSum=o=>Object.values(o).reduce((a,b)=>a+Math.max(0,b),0);
 
-/* 1. 한라봉 과수원 — 과일 받기 */
-function gameCatch(s,box,finish,setClean){
-  const {c,g,pos}=gcanvas(box,'좌우로 밀어 바구니로 과일을 받아요. 🐝 벌은 피하고, ⭐ 황금 과일은 3개 쳐줘요!','#BFE3F2');
-  let T=20,bx=160,items=[],sp=0,got={},flash=0; const mv=e=>{ bx=Math.max(32,Math.min(288,pos(e)[0])); }; c.addEventListener('pointerdown',mv); c.addEventListener('pointermove',mv);
-  const stop=gLoop(setClean,dt=>{ T-=dt; sp-=dt;
-    if(sp<=0){ sp=.5; const r=Math.random(); items.push({x:20+Math.random()*280,y:-10,v:70+Math.random()*55,t:r<.18?'bee':r<.27?'gold':'f',k:s.items[Math.floor(Math.random()*s.items.length)]}); }
-    items.forEach(i=>i.y+=i.v*dt);
-    items=items.filter(i=>{ if(i.y>166&&i.y<192&&Math.abs(i.x-bx)<34){
-        if(i.t==='bee'){ const ks=Object.keys(got).filter(k=>got[k]>0); if(ks.length) got[ks[Math.floor(Math.random()*ks.length)]]--; flash=.4; tone(150,.2,'triangle',.1); }
-        else { got[i.k]=(got[i.k]||0)+(i.t==='gold'?3:1); tone(700+Math.random()*300,.06,'sine',.08); } return false; } return i.y<210; });
-    flash=Math.max(0,flash-dt); g.clearRect(0,0,320,200); g.fillStyle='#8CC860'; g.fillRect(0,178,320,22); g.fillStyle='#4F9A3C'; g.beginPath(); g.ellipse(160,-4,210,26,0,0,7); g.fill();
-    g.font='22px sans-serif'; g.textAlign='center'; items.forEach(i=>g.fillText(i.t==='bee'?'🐝':i.t==='gold'?'⭐':itm(i.k)[1],i.x,i.y));
-    g.fillStyle=flash>0?'#E24B4A':'#9A6A3A'; g.beginPath(); g.moveTo(bx-34,168); g.lineTo(bx+34,168); g.lineTo(bx+25,194); g.lineTo(bx-25,194); g.fill();
-    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 수확 ${gSum(got)}`); if(T<=0) gEnd(s,got,14,finish,stop); }); }
+/* =========================================================
+   한라산맵 미니게임 — 가로 화면 꽉 차는 귀여운 2D
+========================================================= */
+const MINI=(()=>{
+const W=844,H=390,OL='#4a3326';
+let g=null;
+/* ── 그림 도구 ── */
+const el=(x,y,rx,ry,c,rot,st,lw)=>{ g.beginPath(); g.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),rot||0,0,7); if(c){ g.fillStyle=c; g.fill(); } if(st){ g.strokeStyle=st; g.lineWidth=lw||2.5; g.stroke(); } };
+const rr=(x,y,w,h,r,c,st,lw)=>{ g.beginPath(); if(g.roundRect) g.roundRect(x,y,w,h,r); else g.rect(x,y,w,h); if(c){ g.fillStyle=c; g.fill(); } if(st){ g.strokeStyle=st; g.lineWidth=lw||2.5; g.stroke(); } };
+const pg=(pts,c,st,lw)=>{ g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); if(c){ g.fillStyle=c; g.fill(); } if(st){ g.strokeStyle=st; g.lineWidth=lw||2.5; g.stroke(); } };
+const ln=(pts,st,lw,dash)=>{ g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.strokeStyle=st; g.lineWidth=lw; g.setLineDash(dash||[]); g.stroke(); g.setLineDash([]); };
+const tx=(s,x,y,sz,c,ol)=>{ g.font=sz+'px Jua, "Noto Sans KR", sans-serif'; g.textAlign='center'; if(ol){ g.strokeStyle=ol; g.lineWidth=sz*.22; g.strokeText(s,x,y); } g.fillStyle=c; g.fillText(s,x,y); };
+const sky=(a,b)=>{ const l=g.createLinearGradient(0,0,0,H); l.addColorStop(0,a); l.addColorStop(1,b); g.fillStyle=l; g.fillRect(0,0,W,H); };
+const cloud=(x,y,s)=>{ [[0,0,26,16],[24,-8,24,20],[48,2,24,14],[22,6,36,13]].forEach(c=>el(x+c[0]*s,y+c[1]*s,c[2]*s,c[3]*s,'#ffffffdd')); };
+const halla=(y,c)=>{ g.beginPath(); g.moveTo(90,y); g.bezierCurveTo(250,y-30,330,y-118,388,y-122); g.quadraticCurveTo(422,y-108,456,y-122); g.bezierCurveTo(520,y-112,600,y-28,760,y); g.closePath(); g.fillStyle=c||'#a8c4d8'; g.fill(); el(422,y-115,26,5,'#ffffffcc'); };
+const hill=(y,c,amp,ph)=>{ g.beginPath(); g.moveTo(0,H); for(let x=0;x<=W+20;x+=20) g.lineTo(x,y+Math.sin(x/110+(ph||0))*(amp==null?14:amp)); g.lineTo(W+20,H); g.closePath(); g.fillStyle=c; g.fill(); };
+const wall=y=>{ for(let r=0;r<2;r++) for(let x=-10;x<860;x+=34){ const xx=x+(r?17:0), k=Math.abs(x*7+r*13)%9; el(xx,y+r*15+(k%3),19+k%4,11+k%3,['#6d6a68','#5c5957','#7b7774'][(k+r)%3],0,'#3f3d3c',2); } };
+const face=(x,y,s,m)=>{ [-1,1].forEach(d=>{ if(m==='happy'){ g.beginPath(); g.arc(x+d*9*s,y,4*s,Math.PI,0); g.strokeStyle=OL; g.lineWidth=2.6*s; g.stroke(); } else { el(x+d*9*s,y,3.2*s,4*s,OL); el(x+d*9*s+1.2*s,y-1.5*s,1.1*s,1.3*s,'#fff'); } el(x+d*15*s,y+7*s,4.5*s,3*s,'#ff8f8faa'); }); g.beginPath(); g.arc(x,y+5*s,m==='o'?3*s:5*s,0,m==='o'?7:Math.PI); g.fillStyle='#9c3b3b'; g.fill(); };
+const kid=(x,y,s,o)=>{ o=o||{}; const b=o.body||'#ff8a5c'; el(x,y+38*s,26*s,6*s,'#0002'); [-1,1].forEach(d=>rr(x+d*9*s-6*s,y+22*s,12*s,16*s,5*s,'#4d6a9a',OL,2)); rr(x-19*s,y-4*s,38*s,32*s,14*s,b,OL); [-1,1].forEach(d=>el(x+d*(o.up?24:21)*s,y+(o.up?-6:10)*s,6*s,10*s,b,d*(o.up?-.7:.35),OL,2)); el(x,y-24*s,26*s,24*s,'#ffd9bd',0,OL); g.beginPath(); g.arc(x,y-26*s,26*s,Math.PI*1.05,Math.PI*1.95); g.quadraticCurveTo(x,y-34*s,x-24*s,y-33*s); g.fillStyle='#5a3a28'; g.fill(); face(x,y-20*s,s,o.m); if(o.hat!==false){ el(x,y-40*s,35*s,9*s,o.hat||'#f2c96b',0,OL); g.beginPath(); g.ellipse(x,y-42*s,19*s,17*s,0,Math.PI,0); g.fillStyle=o.hat||'#f2c96b'; g.fill(); g.strokeStyle=OL; g.lineWidth=2.5; g.stroke(); rr(x-19*s,y-47*s,38*s,6*s,2,'#e2604a'); } };
+const orange=(x,y,r,o)=>{ o=o||{}; el(x,y,r,r*.95,o.c||'#ff9f2e',0,OL,2); el(x,y-r*.95,r*.3,r*.28,o.c||'#ff9f2e',0,OL,2); el(x+r*.45,y-r*1.1,r*.42,r*.2,'#5cad3f',-.5,OL,1.5); el(x-r*.35,y-r*.3,r*.22,r*.16,'#ffffffaa',-.6); if(o.face) face(x,y,r/28,o.m); };
+const tree=(x,y,s,n)=>{ rr(x-8*s,y,16*s,42*s,6,'#8b5a3c',OL,2); [[-28,-6,30],[28,-6,30],[0,-28,36],[0,0,34]].forEach(c=>el(x+c[0]*s,y+c[1]*s,c[2]*s,c[2]*.9*s,'#4f9e46')); [[-30,-10],[20,-18],[-6,-34],[34,4],[-10,8]].slice(0,n==null?5:n).forEach(p=>orange(x+p[0]*s,y+p[1]*s,7*s)); };
+const crow=(x,y,s)=>{ const f=Math.sin(performance.now()/90)*.35; el(x-20*s,y,14*s,8*s,'#2d2a3a',-.6+f,OL,2); el(x+20*s,y,14*s,8*s,'#2d2a3a',.6-f,OL,2); el(x,y+4*s,18*s,18*s,'#3b3750',0,OL); [-1,1].forEach(d=>{ el(x+d*7*s,y,5*s,6*s,'#fff'); el(x+d*6*s,y+1*s,2.5*s,3*s,'#000'); }); pg([[x-6*s,y+7*s],[x+6*s,y+7*s],[x,y+15*s]],'#ffb020',OL,1.5); };
+const bee=(x,y,s)=>{ const f=Math.sin(performance.now()/45)*3; [-1,1].forEach(d=>el(x+d*9*s,y-15*s+f*s,9*s,13*s,'#e8f7ffdd',d*.5,OL,1.5)); el(x,y,19*s,16*s,'#ffd23d',0,OL); [-3,9].forEach(k=>ln([[x+k*s,y-14*s],[x+k*s,y+14*s]],OL,5*s)); el(x-9*s,y-2*s,2.6*s,3.2*s,OL); el(x-13*s,y+5*s,3*s,2*s,'#ff8f8f'); pg([[x+19*s,y-3*s],[x+27*s,y],[x+19*s,y+3*s]],OL); };
+const boar=(x,y,s)=>{ el(x,y+24*s,30*s,6*s,'#0002'); el(x,y,32*s,26*s,'#8a5a40',0,OL); [-1,1].forEach(d=>{ pg([[x+d*14*s,y-20*s],[x+d*30*s,y-34*s],[x+d*27*s,y-12*s]],'#8a5a40',OL,2); el(x+d*11*s,y-6*s,3*s,4*s,OL); ln([[x+d*17*s,y-16*s],[x+d*5*s,y-12*s]],OL,3*s); pg([[x+d*13*s,y+8*s],[x+d*19*s,y+2*s],[x+d*20*s,y+13*s]],'#fff',OL,1.5); }); el(x,y+8*s,13*s,9*s,'#e8a58a',0,OL,2); [-1,1].forEach(d=>el(x+d*5*s,y+8*s,2*s,3*s,OL)); };
+const star=(x,y,r,c)=>{ const p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, q=i%2?r*.45:r; p.push([x+Math.cos(a)*q,y+Math.sin(a)*q]); } pg(p,c||'#ffe14d',OL,1.5); };
+const spark=(x,y,r)=>pg([[x,y-r],[x+r*.25,y-r*.25],[x+r,y],[x+r*.25,y+r*.25],[x,y+r],[x-r*.25,y+r*.25],[x-r,y],[x-r*.25,y-r*.25]],'#fff6a8');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hit=(x,y,p,r)=>Math.hypot(x-p.x,y-p.y)<r;
+const icon=k=>{ try{ return itm(k)[1]; }catch(e){ return '🍊'; } };
 
-/* 2. 해안 백년초 밭 — 가시 조심 따기 */
-function gameThorn(s,box,finish,setClean){
-  box.innerHTML=`<p class="sub">열매를 길게 눌러 게이지를 채워요. 🔴 가시가 올라올 땐 손을 떼야 해요!</p><div class="msg" id="gt"></div><div id="dg" style="height:26px;border-radius:13px;text-align:center;line-height:26px;font-weight:700;color:#fff;background:#5FA05A;margin:6px 0">안전해요</div><div id="tg" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>`;
-  const tg=$('#tg'), N=6; const cell=Array.from({length:N},()=>({hold:0,cool:0})); let T=22,t0=0,got={cactus:0},hs=-1,flash=0;
-  tg.innerHTML=cell.map((_,i)=>`<button class="ing" data-i="${i}" style="height:76px;position:relative;touch-action:none;font-size:34px;padding:0">🌵<i style="position:absolute;left:8%;right:8%;bottom:6px;height:7px;border-radius:4px;background:rgba(0,0,0,.2);display:block"><u style="display:block;height:100%;width:0;background:#D94A7A;border-radius:4px"></u></i></button>`).join('');
-  const bs=[...tg.children]; let holdI=-1;
-  bs.forEach((b,i)=>{ b.addEventListener('pointerdown',e=>{ e.preventDefault(); if(cell[i].cool>0) return; holdI=i; hs=0; }); });
-  const rel=()=>{ holdI=-1; hs=-1; }; addEventListener('pointerup',rel); addEventListener('pointercancel',rel); setClean(()=>{ removeEventListener('pointerup',rel); removeEventListener('pointercancel',rel); });
-  const stop=gLoop(setClean2(setClean,()=>{ removeEventListener('pointerup',rel); removeEventListener('pointercancel',rel); }),dt=>{
-    T-=dt; t0+=dt; const danger=(t0%1.9)>1.35; flash=Math.max(0,flash-dt);
-    const dg=$('#dg'); if(dg){ dg.style.background=danger?'#E24B4A':'#5FA05A'; dg.textContent=danger?'가시 올라옴! 손 떼요':'안전해요'; }
-    cell.forEach((c,i)=>{ if(c.cool>0){ c.cool-=dt; bs[i].style.opacity=.3; } else bs[i].style.opacity=1; });
-    if(holdI>=0){ const c=cell[holdI]; if(danger){ got.cactus=Math.max(0,got.cactus-1); c.cool=1.2; c.hold=0; holdI=-1; hs=-1; tone(150,.2,'triangle',.1); toast('앗, 따가워요! 🌵'); }
-      else { c.hold+=dt/.9; if(c.hold>=1){ got.cactus++; c.hold=0; c.cool=1; holdI=-1; hs=-1; tone(800,.08,'sine',.1); } } }
-    cell.forEach((c,i)=>{ if(i!==holdI) c.hold=Math.max(0,c.hold-dt*2); bs[i].querySelector('u').style.width=Math.min(100,c.hold*100)+'%'; });
-    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 수확 ${got.cactus}`); if(T<=0) gEnd(s,got,8,finish,stop); }); }
-const setClean2=(setClean,extra)=>fn=>setClean(()=>{ fn(); extra(); });
+/* ── ! 버튼으로 보는 게임 설명 ── */
+const HELP={
+'귤밭 사냥터':['귤나무 곁에 서면 귤이 따져요.','왼쪽 아래 동그라미를 끌어서 걸어요.','적을 누르거나 화면을 튕겨서 귤을 던져요.','하트 3개가 다 없어지면 끝! 황금귤은 +3'],
+'한라봉 과수원':['화면을 밀어 바구니를 옮겨요.','큰 한라봉과 황금 과일은 +3이에요.','8번 연속으로 받으면 바구니가 커져요.','벌을 받으면 과일이 하나 줄어요.'],
+'해안 백년초 밭':['빨간 열매를 길게 눌러 힘을 모아요.','노란 칸에서 떼면 +1, 초록 칸은 +2예요.','! 표시 뒤에 가시가 돋으면 바로 손을 떼요.','너무 오래 누르면 찔려요.'],
+'유채꽃 밭':['출발 벌집을 누른 채 끌어요.','꽃을 2송이 이상 지나 꿀단지까지 가요.','5송이를 모두 지나면 꿀이 더 들어와요.','바람이 불면 꽃이 움직여요. 손을 떼면 처음부터!'],
+'녹차밭 리듬':['잎이 노란 선에 오면 그 줄을 탭해요.','딱 맞추면 PERFECT!','누런 잎은 누르지 말고 그냥 보내요.','마지막 5초에는 잎이 빨라져요.'],
+'구좌 당근밭':['막대가 초록 칸에 올 때 화면을 탭해요.','3번 연속 성공하면 황금 당근(+3)이 나와요.','다가오는 멧돼지는 눌러서 쫓아요.','빗나가면 당근이 부러져요.'],
+'우도 땅콩밭':['칸을 눌러 땅을 파고 땅콩 5개를 찾아요.','숫자는 주변 8칸에 있는 땅콩 수예요.','연속으로 찾으면 왕땅콩 힌트가 반짝여요.','삽은 12번! 돌을 파면 삽이 2번 줄어요.'],
+'흑돼지·목장 마을':['① 젖 짜기: 소를 아래로 쓸거나 연타해요.','② 달걀 찾기: 짚더미를 눌러 달걀 4개를 찾아요.','③ 먹이 주기: 나타나는 흑돼지를 빨리 탭해요.','많이 성공할수록 재료를 더 받아요.'],
+'한라산 숲길':['버섯과 로즈마리를 탭해서 따요.','눈이 빨개지는 보라 버섯은 독버섯이에요.','노란 희귀 버섯은 +3, 금방 사라져요.','독버섯을 누르면 버섯이 하나 줄어요.'],
+'해녀의 바다':['화면을 누르면 잠수, 떼면 떠올라요.','누른 채 좌우로 끌어 다시마를 건져요.','물 위로 올라와야 다시마가 담겨요.','숨이 바닥나면 놓쳐요. 진주조개는 코인 +5'] };
 
-/* 3. 성산 유채꿀 밭 — 꿀벌 길 안내 */
-function gameBee(s,box,finish,setClean){
-  const {c,g,pos}=gcanvas(box,'🐝에서 출발해 꽃을 모두 지나 벌통까지 손가락으로 이어 그려요. 꽃이 많을수록 꿀이 늘어요.','#E4F0B8');
-  let T=26,round=0,total=0,fl=[],path=[],cur=[0,0],drawing=false,hive=[284,100],msg='';
-  const setup=()=>{ fl=[]; for(let i=0;i<5;i++){ let p,t=0; do{ p=[30+Math.random()*196,26+Math.random()*148]; t++; }while(t<40&&fl.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<44)); fl.push(p); } path=[]; drawing=false; };
-  setup();
-  c.addEventListener('pointerdown',e=>{ const p=pos(e); cur=p; if(Math.hypot(p[0]-fl[0][0],p[1]-fl[0][1])<30){ drawing=true; path=[0]; } });
-  c.addEventListener('pointermove',e=>{ const p=pos(e); cur=p; if(!drawing) return; fl.forEach((f,i)=>{ if(!path.includes(i)&&Math.hypot(p[0]-f[0],p[1]-f[1])<24){ path.push(i); tone(500+path.length*80,.07,'sine',.08); } });
-    if(Math.hypot(p[0]-hive[0],p[1]-hive[1])<26&&path.length>=2){ const gain=path.length-1+(path.length===5?1:0); total+=gain; round++; tone(880,.15,'sine',.1); if(round>=3){ T=0; } else setup(); } });
-  const up=()=>{ drawing=false; if(path.length) path=[]; }; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
-  const stop=gLoop(setClean,dt=>{ T-=dt; g.clearRect(0,0,320,200);
-    g.strokeStyle='#fff'; g.lineWidth=5; g.lineCap='round'; g.setLineDash([]); if(path.length){ g.beginPath(); path.forEach((i,k)=>k?g.lineTo(fl[i][0],fl[i][1]):g.moveTo(fl[i][0],fl[i][1])); if(drawing) g.lineTo(cur[0],cur[1]); g.stroke(); }
-    fl.forEach((f,i)=>{ g.fillStyle=path.includes(i)?'#F2B635':'#F7D23A'; g.beginPath(); g.arc(f[0],f[1],12,0,7); g.fill(); g.fillStyle='#E8A010'; g.beginPath(); g.arc(f[0],f[1],4.5,0,7); g.fill(); });
-    g.font='22px sans-serif'; g.textAlign='center'; g.fillText('🐝',fl[0][0],fl[0][1]-16); g.font='34px sans-serif'; g.fillText('🍯',hive[0],hive[1]+10);
-    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 길 ${round}/3 · 꿀 ${total}`); if(T<=0) gEnd(s,{honey:total},10,finish,stop); }); }
+/* ── 공통 틀: 전체 화면 캔버스 · 준비 · 남은 시간 해 · 콤보 · 팝업 ── */
+function arcade(s,box,finish,setClean,o){
+  box.innerHTML=`<canvas class="mk" width="${W}" height="${H}"></canvas>`;
+  const c=box.firstElementChild, dpr=Math.min(2,window.devicePixelRatio||1); c.width=W*dpr; c.height=H*dpr;
+  const main=c.getContext('2d'); main.setTransform(dpr,0,0,dpr,0,0); main.lineJoin=main.lineCap='round'; main.textBaseline='middle';
+  const bgC=document.createElement('canvas'); bgC.width=W*dpr; bgC.height=H*dpr;
+  { const b=bgC.getContext('2d'); b.setTransform(dpr,0,0,dpr,0,0); b.lineJoin=b.lineCap='round'; b.textBaseline='middle'; g=b; o.bg(); }
+  const E={help:false,t:o.time,T:o.time,ready:2,combo:0,fx:[],over:false,keys:{},flash:0};
+  E.pop=(x,y,str,col,sz)=>E.fx.push({x,y,str,col:col||'#ff6b3d',sz:sz||20,l:.9});
+  E.good=(x,y,str)=>{ E.combo++; tone(560+Math.min(E.combo,14)*35,.08,'sine',.09); if(str) E.pop(x,y,str); };
+  E.bad=(x,y,str)=>{ E.combo=0; E.flash=.3; tone(140,.22,'triangle',.1); if(str) E.pop(x,y,str,'#e8362f',18); if(navigator.vibrate) navigator.vibrate(40); };
+  let raf=0,last=performance.now();
+  const pos=e=>{ const r=c.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H,id:e.pointerId}; };
+  const stop=()=>{ cancelAnimationFrame(raf); removeEventListener('pointerup',pu); removeEventListener('pointercancel',pu); removeEventListener('keydown',kd); removeEventListener('keyup',ku); };
+  const pd=e=>{ e.preventDefault(); const p=pos(e); if(E.help){ if(p.x>322&&p.x<522&&p.y>292&&p.y<348){ E.help=false; E.ready=Math.max(E.ready,1); tone(700,.06,'sine',.07); } else if(hit(806,30,p,28)){ const x=document.getElementById('cx'); if(x) x.click(); } return; } if(!E.over&&hit(240,27,p,24)){ E.help=true; E.keys={}; if(o.cancel) o.cancel(); tone(600,.06,'sine',.07); return; } if(hit(806,30,p,28)){ const x=document.getElementById('cx'); if(x) x.click(); return; } try{ c.setPointerCapture(e.pointerId); }catch(_){} if(!E.over&&E.ready<=0&&o.down) o.down(p,E); };
+  const pm=e=>{ if(!E.help&&!E.over&&E.ready<=0&&o.move) o.move(pos(e),E); };
+  const pu=e=>{ if(!E.help&&!E.over&&o.up) o.up(pos(e),E); };
+  const kd=e=>{ E.keys[e.code]=true; if(/^(Arrow|Key[WASD]|Space|Digit)/.test(e.code)) e.preventDefault(); if(!E.help&&!E.over&&E.ready<=0&&o.key&&!e.repeat) o.key(e.code,E); }, ku=e=>{ E.keys[e.code]=false; };
+  c.addEventListener('pointerdown',pd); c.addEventListener('pointermove',pm); addEventListener('pointerup',pu); addEventListener('pointercancel',pu); addEventListener('keydown',kd); addEventListener('keyup',ku);
+  E.end=()=>{ if(E.over) return; E.over=true; const res=o.result(E); setTimeout(()=>{ if(!c.isConnected) return; stop(); gEnd(s,res.got,res.max,finish,null); },700); };
+  setClean(stop);
+  const hud=()=>{
+    rr(10,8,208,38,19,'#fffdf4ee',OL); tx(o.title,114,28,19,OL);
+    rr(322,8,200,38,19,'#4a3326ee'); tx(o.score(E),422,28,19,'#ffe9a8');
+    el(740,30,23,23,'#fffdf4',0,OL); g.beginPath(); g.moveTo(740,30); g.arc(740,30,18,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(E.t/E.T,0,1)); g.closePath(); g.fillStyle=E.t<5?'#ff6b5a':'#ffb938'; g.fill(); tx(String(Math.max(0,Math.ceil(E.t))),740,31,17,OL,'#fffdf4');
+    el(806,30,21,21,'#ff8fa0',0,OL); ln([[799,23],[813,37]],'#fff',5); ln([[813,23],[799,37]],'#fff',5);
+    el(240,27,15,15,'#ffd23d',0,OL); tx('!',240,28,22,OL);
+    if(E.combo>1){ g.save(); g.translate(92,74); g.rotate(-.08); tx('COMBO x'+E.combo,0,0,26,'#ff6b3d','#fff'); g.restore(); }
+    const h=typeof o.hint==='function'?o.hint(E):o.hint; g.font='15px Jua, sans-serif'; const w=g.measureText(h).width+32; rr(422-w/2,358,w,26,13,'#4a3326cc'); tx(h,422,372,15,'#fff'); };
+  const panel=()=>{ g.fillStyle='#000a'; g.fillRect(0,0,W,H); rr(150,48,544,310,24,'#fffdf4',OL,3); tx(o.title+' 하는 법',422,82,28,OL);
+    HELP[o.title].forEach((t,i)=>{ el(190,128+i*42,13,13,'#ffd23d',0,OL,2); tx(String(i+1),190,129+i*42,15,OL); g.font='17px Jua, "Noto Sans KR", sans-serif'; g.textAlign='left'; g.fillStyle=OL; g.fillText(t,214,129+i*42,462); g.textAlign='center'; });
+    rr(322,296,200,46,23,'#ff8a5c',OL); tx('계속하기 ▶',422,320,22,'#fff',OL); };
+  const tick=now=>{ const dt=clamp((now-last)/1000,0,.05); last=now; raf=requestAnimationFrame(tick); if(!c.isConnected){ stop(); return; }
+    g=main; const step=E.help?0:dt; if(E.help){} else if(E.ready>0) E.ready-=dt; else if(!E.over){ E.t-=dt; o.update(dt,E); if(E.t<=0) E.end(); }
+    E.flash=Math.max(0,E.flash-dt); g.drawImage(bgC,0,0,W,H); o.draw(E);
+    E.fx.forEach(f=>{ f.l-=step; f.y-=26*step; g.globalAlpha=clamp(f.l*2,0,1); tx(f.str,f.x,f.y,f.sz,f.col,'#fff'); g.globalAlpha=1; }); E.fx=E.fx.filter(f=>f.l>0);
+    if(E.flash>0){ g.fillStyle=`rgba(232,54,47,${E.flash*.6})`; g.fillRect(0,0,W,H); }
+    hud();
+    if(E.help) panel(); else if(E.ready>0){ g.fillStyle='#0005'; g.fillRect(0,0,W,H); tx(E.ready>.45?'준비…':'시작!',422,190,56,'#ffe14d',OL); }
+    if(E.over){ g.fillStyle='#0005'; g.fillRect(0,0,W,H); tx('수확 끝!',422,190,52,'#ffe14d',OL); } };
+  raf=requestAnimationFrame(tick);
+}
+const sum=o=>Object.values(o).reduce((a,b)=>a+Math.max(0,b),0);
 
-/* 4. 한경 녹차밭 — 찻잎 리듬 */
-function gameTea(s,box,finish,setClean){
-  const {c,g,pos}=gcanvas(box,'내려오는 연한 찻잎 🍃을 아래 선에서 박자에 맞춰 탭해요. 누런 잎 🍂은 건드리지 마요.','#3F6A3A');
-  let T=22,sp=0,lv=[],tea=0,fx=[];
-  c.addEventListener('pointerdown',e=>{ const x=pos(e)[0], ln=Math.max(0,Math.min(3,Math.floor(x/80))); let best=null,bd=1e9; lv.forEach(l=>{ if(l.ln===ln&&!l.d){ const d=Math.abs(l.y-168); if(d<bd){ bd=d; best=l; } } });
-    if(best&&bd<36){ best.d=1; if(best.old){ tea=Math.max(0,tea-1); tone(150,.15,'triangle',.1); fx.push([ln,'-1',0]); } else { tea++; tone(560+ln*110,.08,'sine',.09); fx.push([ln,'+1',0]); } } else tone(110,.05,'triangle',.05); });
-  const stop=gLoop(setClean,dt=>{ T-=dt; sp-=dt; if(sp<=0){ sp=.48; lv.push({ln:Math.floor(Math.random()*4),y:-10,old:Math.random()<.25,d:0}); }
-    lv.forEach(l=>l.y+=105*dt); lv=lv.filter(l=>l.y<215&&!l.d); fx.forEach(f=>f[2]+=dt); fx=fx.filter(f=>f[2]<.6);
-    g.clearRect(0,0,320,200); g.strokeStyle='#2C4A28'; g.lineWidth=2; [80,160,240].forEach(x=>{ g.beginPath(); g.moveTo(x,0); g.lineTo(x,200); g.stroke(); });
-    g.fillStyle='#FFE9A0'; g.fillRect(0,166,320,4); g.font='24px sans-serif'; g.textAlign='center'; lv.forEach(l=>g.fillText(l.old?'🍂':'🍃',l.ln*80+40,l.y));
-    g.fillStyle='rgba(233,226,210,.9)'; for(let i=0;i<4;i++){ g.beginPath(); if(g.roundRect) g.roundRect(i*80+6,176,68,20,6); else g.rect(i*80+6,176,68,20); g.fill(); }
-    g.font='bold 16px sans-serif'; fx.forEach(f=>{ g.fillStyle=f[1]==='+1'?'#B8E070':'#FF9A8A'; g.fillText(f[1],f[0]*80+40,150-f[2]*40); });
-    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 찻잎 ${tea}`); if(T<=0) gEnd(s,{tea},11,finish,stop); }); }
-
-/* 5. 구좌 당근밭 — 당근 뽑기 */
-function gamePull(s,box,finish,setClean){
-  box.innerHTML=`<p class="sub">게이지가 초록 구간에 올 때 '쑥!'을 눌러 뽑아요. 큰 당근은 구간이 좁아요. 🐗 멧돼지는 눌러서 쫓아요!</p><div class="msg" id="gt"></div>
-    <div style="position:relative;height:92px;background:#8A5A34;border-radius:12px;overflow:hidden;margin:6px 0"><div id="cr" style="position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:46px;transition:transform .15s">🥕</div><div id="bo" style="position:absolute;top:34px;left:-50px;font-size:36px;cursor:pointer;display:none">🐗</div></div>
-    <div style="position:relative;height:22px;background:#fff;border-radius:11px;overflow:hidden"><div id="zn" style="position:absolute;top:0;bottom:0;background:#8CC860"></div><div id="mk" style="position:absolute;top:0;bottom:0;width:5px;background:#222"></div></div><button class="b" id="pl" style="margin-top:8px">쑥! 뽑기 💪</button>`;
-  let T=24,t0=0,got={},big=false,zone=0,w=.24,pos=0,boar=null,nb=5; const keys=s.items;
-  const newR=()=>{ big=Math.random()<.4; w=big?.13:.25; zone=.08+Math.random()*(.84-w); $('#zn').style.left=zone*100+'%'; $('#zn').style.width=w*100+'%'; $('#cr').style.fontSize=big?'62px':'44px'; $('#cr').textContent=Math.random()<.5?'🥕':(Math.random()<.5?'🥔':'🥬'); }; newR();
-  $('#pl').onclick=()=>{ if(pos>=zone&&pos<=zone+w){ const k=keys[Math.floor(Math.random()*keys.length)]; got[k]=(got[k]||0)+(big?2:1); tone(700,.1,'sine',.1); $('#cr').style.transform='translateX(-50%) translateY(-18px)'; setTimeout(()=>{ const e=$('#cr'); if(e) e.style.transform='translateX(-50%)'; newR(); },180); } else { tone(150,.15,'triangle',.1); toast('아쉬워요! 다시 한 번'); } };
-  $('#bo').onclick=()=>{ if(boar){ boar=null; $('#bo').style.display='none'; tone(500,.1,'square',.06); } };
-  const stop=gLoop(setClean,dt=>{ T-=dt; t0+=dt; pos=(1+Math.sin(t0*2.6))/2; $('#mk').style.left=`calc(${pos*100}% - 2px)`;
-    nb-=dt; if(nb<=0&&!boar){ boar={x:-50}; nb=6+Math.random()*3; $('#bo').style.display='block'; }
-    if(boar){ boar.x+=dt*230; const bo=$('#bo'); bo.style.left=boar.x+'px'; if(boar.x>$('#bo').parentElement.clientWidth){ boar=null; bo.style.display='none'; const ks=Object.keys(got); if(ks.length){ const k=ks[Math.floor(Math.random()*ks.length)]; got[k]=Math.max(0,got[k]-2); } tone(130,.25,'triangle',.1); toast('멧돼지가 당근을 물고 갔어요! 🐗'); } }
-    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 수확 ${gSum(got)}`); if(T<=0) gEnd(s,got,12,finish,stop); }); }
-
-/* 6. 우도 땅콩밭 — 땅속 땅콩 찾기 */
-function gameDig(s,box,finish,setClean){
-  const C=6,R=4,N=C*R; const pe=new Set(); while(pe.size<5) pe.add(Math.floor(Math.random()*N)); let digs=11,found=0; const op=Array(N).fill(false), hint=Array(N).fill('');
-  box.innerHTML=`<p class="sub">칸을 눌러 땅을 파요. 숫자는 '주변 8칸에 있는 땅콩 수'예요. 삽질은 11번뿐!</p><div class="msg" id="gt"></div><div id="dgrid" style="display:grid;grid-template-columns:repeat(${C},1fr);gap:6px"></div>`;
-  const cnt=i=>{ let n=0; const x=i%C,y=Math.floor(i/C); for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ if(!dx&&!dy) continue; const xx=x+dx,yy=y+dy; if(xx<0||yy<0||xx>=C||yy>=R) continue; if(pe.has(yy*C+xx)) n++; } return n; };
-  const draw=()=>{ if(!$('#dgrid')) return; $('#dgrid').innerHTML=Array.from({length:N},(_,i)=>`<button class="ing" data-i="${i}" style="height:52px;padding:0;font-size:22px;${op[i]?(pe.has(i)?'background:#F2E2B0':'background:#E8D8B8'):'background:#A67A4A'}">${op[i]?(pe.has(i)?'🥜':(hint[i]||'·')):''}</button>`).join(''); gt(`삽질 ${digs}번 남음 · 땅콩 ${found}/5`);
-    document.querySelectorAll('#dgrid button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(op[i]||digs<=0) return; op[i]=true; digs--; if(pe.has(i)){ found++; tone(800,.1,'sine',.1); } else { hint[i]=cnt(i)||'·'; tone(300,.06,'triangle',.07); } draw(); if(digs<=0||found>=5){ document.querySelectorAll('#dgrid button').forEach(x=>x.onclick=null); setTimeout(()=>gEnd(s,{peanut:found*2},10,finish,null),600); } }); };
-  draw(); }
-
-/* 7. 한림 목장 — 목장 일손 돕기 (젖 짜기 → 달걀 찾기 → 먹이 주기) */
-function gameRanch(s,box,finish,setClean){
-  let stage=0; const got={}; const add=(k,n)=>{ got[k]=(got[k]||0)+n; };
-  const next=()=>{ if(stage>=3){ gEnd(s,got,9,finish,null); return; } [milk,egg,feed][stage++](); };
-  function milk(){ let n=0,T=7,sy=null; box.innerHTML=`<p class="sub">① 젖 짜기 — 7초 안에 소 위에서 아래로 쓸어 내리거나 계속 눌러요!</p><div class="msg" id="gt">⏱ 7초</div><div id="cow" style="touch-action:none;text-align:center;font-size:72px;background:#CFE8F5;border-radius:12px;padding:6px;cursor:pointer">🐄</div><div style="text-align:center;font-size:30px;margin-top:4px">🥛 <b id="mn">0</b></div>`;
-    const hit=()=>{ n++; $('#mn').textContent=n; tone(300+n*18,.05,'sine',.07); }; const cow=$('#cow'); cow.addEventListener('pointerdown',e=>{ sy=e.clientY; hit(); }); cow.addEventListener('pointermove',e=>{ if(sy!=null&&e.clientY-sy>18){ sy=e.clientY; hit(); } }); cow.addEventListener('pointerup',()=>sy=null);
-    const tm=setInterval(()=>{ T--; gt(`⏱ ${T}초`); if(T<=0){ clearInterval(tm); add('milk',Math.min(3,Math.floor(n/5))); if(n>=18) add('butter',1); if(n>=26) add('ricotta',1); setTimeout(next,300); } },1000); setClean(()=>clearInterval(tm)); }
-  function egg(){ let T=8,found=0; const eg=new Set(); while(eg.size<4) eg.add(Math.floor(Math.random()*12)); const op=Array(12).fill(false);
-    box.innerHTML=`<p class="sub">② 달걀 찾기 — 8초 안에 짚더미를 눌러 숨은 달걀 4개를 찾아요.</p><div class="msg" id="gt">⏱ 8초</div><div id="eg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div>`;
-    const draw=()=>{ if(!$('#eg')) return; $('#eg').innerHTML=op.map((o,i)=>`<button class="ing" data-i="${i}" style="height:52px;padding:0;font-size:26px;background:${o?'#F4F0E0':'#D9B66A'}">${o?(eg.has(i)?'🥚':'·'):'🌾'}</button>`).join(''); document.querySelectorAll('#eg button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; if(op[i]) return; op[i]=true; if(eg.has(i)){ found++; tone(800,.1,'sine',.1); } else tone(250,.05,'triangle',.06); draw(); if(found>=4){ clearInterval(tm); add('egg',found); setTimeout(next,400); } }); }; draw();
-    const tm=setInterval(()=>{ T--; gt(`⏱ ${T}초 · 달걀 ${found}/4`); if(T<=0){ clearInterval(tm); add('egg',found); setTimeout(next,300); } },1000); setClean(()=>clearInterval(tm)); }
-  function feed(){ let T=9,fed=0,pig=-1,tl=0; box.innerHTML=`<p class="sub">③ 먹이 주기 — 나타나는 🐖를 빨리 눌러 먹이를 줘요!</p><div class="msg" id="gt">⏱ 9초</div><div id="pg" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>`;
-    const draw=()=>{ if(!$('#pg')) return; $('#pg').innerHTML=Array.from({length:6},(_,i)=>`<button class="ing" data-i="${i}" style="height:60px;padding:0;font-size:34px;background:#9ED06A">${i===pig?'🐖':''}</button>`).join(''); document.querySelectorAll('#pg button').forEach(b=>b.onclick=()=>{ if(+b.dataset.i===pig){ fed++; pig=-1; tone(700,.08,'sine',.1); draw(); } }); };
-    const sp=setInterval(()=>{ pig=Math.floor(Math.random()*6); draw(); },900); const tm=setInterval(()=>{ T--; gt(`⏱ ${T}초 · 먹임 ${fed}`); if(T<=0){ clearInterval(tm); clearInterval(sp); add('pork',Math.floor(fed/2)); if(fed>=6) add('ricotta',1); setTimeout(next,300); } },1000); draw(); setClean(()=>{ clearInterval(tm); clearInterval(sp); }); }
-  next(); }
-
-/* 8. 한라산 숲길 — 버섯 탐험 */
-function gameMush(s,box,finish,setClean){
-  box.innerHTML=`<p class="sub">버섯 🍄과 로즈마리 🌿를 눌러 따요. <b style="color:#a050e0">보라색 독버섯</b>은 누르면 감점!</p><div class="msg" id="gt"></div><div id="mg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0"></div>`;
-  const N=12, cells=Array(N).fill(null); let T=22,sp=0,got={mushroom:0,herb:0};
-  const draw=()=>{ if(!$('#mg')) return; $('#mg').innerHTML=cells.map((c,i)=>`<button class="ing" data-i="${i}" style="height:58px;padding:0;font-size:32px;background:#3F7A3C">${c?`<span style="${c.p?'filter:hue-rotate(260deg) saturate(2.4) brightness(.9)':''}">${c.e}</span>`:''}</button>`).join(''); document.querySelectorAll('#mg button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, c=cells[i]; if(!c) return; cells[i]=null; if(c.p){ got.mushroom=Math.max(0,got.mushroom-1); tone(150,.2,'triangle',.1); toast('독버섯이에요! 🍄☠️'); } else { got[c.k]++; tone(700+Math.random()*300,.08,'sine',.08); } draw(); }); };
-  const tm=setInterval(()=>{ T-=.25; sp+=.25; if(sp>=.55){ sp=0; const free=cells.map((c,i)=>c?-1:i).filter(i=>i>=0); if(free.length){ const i=free[Math.floor(Math.random()*free.length)], r=Math.random(), p=r<.28, k=Math.random()<.6?'mushroom':'herb'; cells[i]={p,k:p?'mushroom':k,e:p?'🍄':itm(k)[1]}; draw(); setTimeout(()=>{ if(cells[i]){ cells[i]=null; draw(); } },1900); } }
-    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 수확 ${gSum(got)}`); if(T<=0){ clearInterval(tm); gEnd(s,got,11,finish,null); } },250); setClean(()=>clearInterval(tm)); draw(); }
-
-/* 9. 해녀의 바다 — 숨비소리 잠수 */
-function gameDive(s,box,finish,setClean){
-  const {c,g,pos}=gcanvas(box,'누르고 있으면 잠수, 떼면 떠올라요. 숨 게이지가 바닥나기 전에 다시마 🌱를 건져 수면으로 올라와요!','#1F6FA8');
-  let T=28,y=22,x=160,hold=false,breath=1,carry=0,lock=0,kelp=0,ks=[]; const mk=()=>{ ks=[]; for(let i=0;i<5;i++) ks.push({x:30+Math.random()*260,y:70+Math.random()*110,t:1}); }; mk();
-  c.addEventListener('pointerdown',e=>{ hold=true; x=pos(e)[0]; }); c.addEventListener('pointermove',e=>{ x=pos(e)[0]; }); const up=()=>{ hold=false; }; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up); c.addEventListener('pointerleave',up);
-  const stop=gLoop(setClean,dt=>{ T-=dt; if(lock>0){ lock-=dt; hold=false; }
-    if(hold&&lock<=0&&breath>0) y=Math.min(186,y+85*dt); else y=Math.max(22,y-70*dt);
-    if(y>30) breath-=dt*(.15+y/186*.12); else breath=Math.min(1,breath+dt*.9);
-    if(breath<=0){ lock=1.4; breath=.02; if(carry>0){ toast('숨이 차서 다시마를 놓쳤어요!'); carry=0; } tone(140,.3,'triangle',.1); }
-    ks.forEach(k=>{ if(k.t&&Math.hypot(k.x-x,k.y-y)<17){ k.t=0; carry++; tone(600,.06,'sine',.08); } });
-    if(y<=24&&carry>0){ kelp+=carry; carry=0; tone(880,.12,'sine',.1); if(!ks.some(k=>k.t)) mk(); }
-    g.clearRect(0,0,320,200); g.fillStyle='#8FD0F0'; g.fillRect(0,0,320,20); g.strokeStyle='#fff'; g.lineWidth=3; g.beginPath(); for(let i=0;i<=320;i+=16) g.lineTo(i,20+Math.sin((i+performance.now()/200))*2); g.stroke();
-    g.font='22px sans-serif'; g.textAlign='center'; ks.forEach(k=>{ if(k.t) g.fillText('🌱',k.x,k.y+7); }); g.font='28px sans-serif'; g.fillText('🤿',x,y+9); if(carry){ g.font='14px sans-serif'; g.fillText('🌱'.repeat(carry),x,y-14); }
-    g.fillStyle='rgba(255,255,255,.85)'; g.fillRect(304,34,10,140); g.fillStyle=breath>.3?'#5DCAA5':'#E24B4A'; g.fillRect(306,36+136*(1-breath),6,136*breath);
-    gt(`⏱ ${Math.max(0,Math.ceil(T))}초 · 다시마 ${kelp}`); if(T<=0) gEnd(s,{kelp},9,finish,stop); }); }
-
-/* 0. 귤밭 사냥터 — 움직이며 귤을 따고 침입자를 쫓는 액션 (레벨이 오를수록 거세짐) */
-function gameHunt(s,box,finish,setClean){
+/* 0. 귤밭 사냥터 — 걷고, 화면을 튕겨서 귤 던지기 */
+function hunt(s,box,finish,setClean){
   const lv=((SAVE.story&&SAVE.story.done)||0)+1;
-  const {c,g,pos}=gcanvas(box,'이동: 방향키·WASD 또는 화면을 눌러 끌기 · 귤나무 곁에 서면 귤을 따요 · 귤 던지기는 자동! (Lv'+lv+' 난이도)','#7cc05a');
-  const W=320,H=200, P={x:160,y:100,hp:3,inv:0,face:1,shot:0}, keys={}, tgt={on:false,x:0,y:0};
-  const trees=[[50,50],[130,40],[230,55],[285,110],[70,150],[200,150]].map(([x,y])=>({x,y,f:3,reg:0}));
-  let T=46,got={},en=[],bul=[],fx=[],sp=1,boss=null,bossDone=false,fruitTotal=0,pickT=0,ended=false,gold=0,spawnN=0;
-  const kd=e=>{ keys[e.code]=true; if(/^(Arrow|Key[WASD])/.test(e.code)) e.preventDefault(); }, ku=e=>{ keys[e.code]=false; };
-  addEventListener('keydown',kd); addEventListener('keyup',ku);
-  const mv=e=>{ const p=pos(e); tgt.x=p[0]; tgt.y=p[1]; }; c.addEventListener('pointerdown',e=>{ tgt.on=true; mv(e); }); c.addEventListener('pointermove',e=>{ if(tgt.on) mv(e); }); addEventListener('pointerup',()=>tgt.on=false);
-  const add=(k,n)=>{ got[k]=(got[k]||0)+n; fruitTotal+=n; };
-  const spawn=(kind)=>{ const side=Math.floor(Math.random()*4), x=side===0?-10:side===1?W+10:Math.random()*W, y=side===2?-10:side===3?H+10:Math.random()*H;
-    if(kind==='crow') en.push({k:'crow',e:'🐦‍⬛',x,y,hp:1,v:34+lv*3,r:8,carry:false});
-    else if(kind==='bee') en.push({k:'bee',e:'🐝',x,y,hp:1,v:44+lv*3,r:7,ph:Math.random()*6});
-    else en.push({k:'boar',e:'🐗',x,y,hp:2+Math.floor(lv/4),v:28+lv*2,r:10}); };
-  const hurt=()=>{ if(P.inv>0) return; P.hp--; P.inv=1.2; tone(140,.25,'sawtooth',.12); fx.push({x:P.x,y:P.y-12,t:'💢',l:.6}); };
-  const stop=gLoop(setClean,dt=>{
-    if(ended) return; T-=dt; P.inv=Math.max(0,P.inv-dt); P.shot-=dt; sp-=dt; pickT-=dt;
-    // 이동
-    let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0), dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
-    if(!dx&&!dy&&tgt.on){ const ex=tgt.x-P.x, ey=tgt.y-P.y, d=Math.hypot(ex,ey); if(d>5){ dx=ex/d; dy=ey/d; } }
-    const dl=Math.hypot(dx,dy)||1; P.x=Math.max(8,Math.min(W-8,P.x+dx/dl*72*dt*(dx||dy?1:0))); P.y=Math.max(14,Math.min(H-6,P.y+dy/dl*72*dt*(dx||dy?1:0))); if(dx) P.face=dx>0?1:-1;
-    // 귤 따기
-    trees.forEach(t=>{ if(t.f<3){ t.reg+=dt; if(t.reg>3.5){ t.reg=0; t.f++; } } });
-    if(pickT<=0){ const t=trees.find(t=>t.f>0&&Math.hypot(t.x-P.x,t.y-P.y)<24); if(t){ t.f--; t.reg=0; pickT=.45; add(s.items[Math.floor(Math.random()*s.items.length)],1); tone(780,.06,'sine',.08); fx.push({x:t.x,y:t.y-14,t:'+1🍊',l:.7}); } }
-    // 자동 사격
-    if(P.shot<=0&&en.length){ let n=null,bd=1e9; en.forEach(e=>{ const d=Math.hypot(e.x-P.x,e.y-P.y); if(d<bd){ bd=d; n=e; } }); if(n&&bd<120){ const a=Math.atan2(n.y-P.y,n.x-P.x); bul.push({x:P.x,y:P.y-6,vx:Math.cos(a)*170,vy:Math.sin(a)*170,l:1}); P.shot=Math.max(.28,.5-lv*.012); tone(520,.04,'triangle',.05); } }
-    bul.forEach(b=>{ b.x+=b.vx*dt; b.y+=b.vy*dt; b.l-=dt; }); bul=bul.filter(b=>b.l>0&&b.x>-10&&b.x<W+10&&b.y>-10&&b.y<H+10);
-    // 적 생성
-    if(sp<=0&&T>4){ sp=Math.max(.55,1.7-lv*.09)*(.8+Math.random()*.5); spawnN++; const r=Math.random(); spawn(r<.5?'crow':r<.8?'bee':(lv>=2||spawnN>6)?'boar':'crow'); }
-    if(!boss&&!bossDone&&T<22){ boss={k:'boss',e:'🐗',x:W+14,y:100,hp:10+lv*2,mhp:10+lv*2,v:22+lv,r:17}; en.push(boss); fx.push({x:W-60,y:30,t:'⚠ 멧돼지 대장!',l:1.6}); tone(110,.4,'sawtooth',.14); }
-    // 적 이동·충돌
-    en.forEach(e=>{
-      if(e.k==='crow'){ if(e.carry){ e.y-=60*dt; e.x+=(e.x<W/2?-1:1)*30*dt; } else { let t=null,bd=1e9; trees.forEach(tr=>{ if(tr.f>0){ const d=Math.hypot(tr.x-e.x,tr.y-e.y); if(d<bd){ bd=d; t=tr; } } }); if(!t) t={x:P.x,y:P.y}; const a=Math.atan2(t.y-e.y,t.x-e.x); e.x+=Math.cos(a)*e.v*dt; e.y+=Math.sin(a)*e.v*dt; if(Math.hypot(t.x-e.x,t.y-e.y)<10&&t.f>0){ t.f--; e.carry=true; fx.push({x:e.x,y:e.y-10,t:'🍊훔침!',l:.7}); } } }
-      else{ const a=Math.atan2(P.y-e.y,P.x-e.x); const wob=e.k==='bee'?Math.sin((e.ph+=dt*6))*.6:0; e.x+=Math.cos(a+wob)*e.v*dt; e.y+=Math.sin(a+wob)*e.v*dt; if(Math.hypot(P.x-e.x,P.y-e.y)<e.r+6) hurt(); } });
-    // 맞았나
-    bul.forEach(b=>{ for(const e of en){ if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<e.r+3){ e.hp--; b.l=0; fx.push({x:e.x,y:e.y-8,t:'💥',l:.25}); if(e.hp<=0){ tone(660,.08,'square',.07);
-        if(e.k==='crow'&&e.carry) add(s.items[0],1);
-        if(Math.random()<.35||e.k==='boss'){ const k=s.items[Math.floor(Math.random()*s.items.length)]; add(k,e.k==='boss'?5:1); fx.push({x:e.x,y:e.y-14,t:e.k==='boss'?'+5🍊 대장 퇴치!':'+1🍊',l:.9}); if(e.k==='boss'){ gold=15; bossDone=true; } } } break; } } });
-    en=en.filter(e=>e.hp>0&&!(e.carry&&e.y<-14)); if(boss&&boss.hp<=0) boss=null;
-    fx.forEach(f=>{ f.l-=dt; f.y-=14*dt; }); fx=fx.filter(f=>f.l>0);
-    // 그리기
-    g.fillStyle='#7cc05a'; g.fillRect(0,0,W,H); g.fillStyle='#6fb350'; for(let y=0;y<H;y+=20) g.fillRect(0,y,W,10);
-    g.font='20px serif'; g.textAlign='center'; g.textBaseline='middle';
-    trees.forEach(t=>{ g.fillText('🌳',t.x,t.y); g.font='9px serif'; for(let i=0;i<t.f;i++) g.fillText('🍊',t.x-9+i*9,t.y+13); g.font='20px serif'; });
-    en.forEach(e=>{ g.font=(e.k==='boss'?'34px':e.k==='boar'?'22px':'16px')+' serif'; g.save(); g.translate(e.x,e.y); if(e.x>P.x) g.scale(e.k==='bee'?1:-1,1); g.fillText(e.e,0,0); g.restore(); if(e.k==='boss'){ g.fillStyle='#000'; g.fillRect(e.x-18,e.y-26,36,4); g.fillStyle='#e23'; g.fillRect(e.x-18,e.y-26,36*e.hp/e.mhp,4); } });
-    g.font='10px serif'; bul.forEach(b=>g.fillText('🍊',b.x,b.y));
-    if(P.inv<=0||Math.floor(P.inv*10)%2) { g.font='22px serif'; g.save(); g.translate(P.x,P.y); g.scale(P.face,1); g.fillText('🧑‍🌾',0,0); g.restore(); }
-    g.font='bold 11px sans-serif'; fx.forEach(f=>{ g.fillStyle='#fff'; g.strokeStyle='#000'; g.lineWidth=3; g.strokeText(f.t,f.x,f.y); g.fillText(f.t,f.x,f.y); });
-    g.textAlign='left'; g.font='bold 11px sans-serif'; g.fillStyle='rgba(0,0,0,.45)'; g.fillRect(0,0,W,14); g.fillStyle='#fff'; g.fillText('❤'.repeat(Math.max(0,P.hp))+'  ⏱'+Math.max(0,Math.ceil(T))+'초  🍊'+fruitTotal,4,8);
-    gt(`Lv${lv} · 귤나무 곁에서 따고, 침입자는 자동으로 쫓아요!`);
-    if(T<=0||P.hp<=0){ ended=true; removeEventListener('keydown',kd); removeEventListener('keyup',ku); const dead=P.hp<=0; setTimeout(()=>{ if(gold){ SAVE.coins+=gold; save(); hud(); } gEnd(s,got,10+lv*2,finish,stop); },50); }
-  });
-  const oc=cleanup; setClean(()=>{ removeEventListener('keydown',kd); removeEventListener('keyup',ku); stop(); });
-}const MINI={hunt:gameHunt,orchard:gameCatch,beach:gameThorn,rape:gameBee,tea:gameTea,carrot:gamePull,udo:gameDig,ranch:gameRanch,forest:gameMush,sea:gameDive};
-const MINI_HOW={hunt:'🎮 귤밭 사냥 — 이동(WASD·방향키·드래그)으로 귤 따기, 적은 자동으로 귤을 던져 쫓아내요',orchard:'🎮 과일 받기 — 좌우로 밀어 바구니 이동',beach:'🎮 가시 조심 따기 — 길게 누르고 가시 전에 떼기',rape:'🎮 꿀벌 길 안내 — 꽃을 손가락으로 이어 그리기',tea:'🎮 찻잎 리듬 — 연한 잎만 박자에 맞춰 탭',carrot:'🎮 당근 뽑기 — 초록 구간에서 쑥! 멧돼지는 쫓기',udo:'🎮 땅속 땅콩 찾기 — 숫자 힌트로 추리',ranch:'🎮 목장 일손 돕기 — 젖 짜기 · 달걀 찾기 · 먹이 주기',forest:'🎮 버섯 탐험 — 좋은 것만 따고 독버섯 피하기',sea:'🎮 숨비소리 잠수 — 눌러 잠수, 숨 관리'};
+  const P={x:420,y:290,hp:3,inv:0,cool:0}, got={}; let en=[],bul=[],gold=[],sp=1,gs=6,boss=null,bossDone=false,pick=0,bonus=0,joy=null,aim=null,spawnN=0;
+  const trees=[[90,180],[230,240],[600,185],[760,250],[330,160],[520,250]].map(([x,y])=>({x,y,f:3,reg:0}));
+  const add=(k,n)=>{ got[k]=(got[k]||0)+n; };
+  const throwAt=(dx,dy,E)=>{ if(P.cool>0) return; const d=Math.hypot(dx,dy)||1; bul.push({x:P.x,y:P.y-20,vx:dx/d*520,vy:dy/d*520,l:1.2}); P.cool=.24; tone(520,.04,'triangle',.05); };
+  const nearest=()=>{ let n=null,bd=1e9; en.forEach(e=>{ const d=Math.hypot(e.x-P.x,e.y-P.y); if(d<bd){ bd=d; n=e; } }); return n; };
+  arcade(s,box,finish,setClean,{ title:'귤밭 사냥터', time:30, hint:'왼쪽 아래: 걷기 · 적을 누르거나 튕겨서 귤 던지기',
+    score:()=>`귤 ${sum(got)} · ${'♥'.repeat(Math.max(0,P.hp))}`,
+    bg(){ sky('#9fdcff','#e9fbff'); cloud(250,80,1); cloud(640,100,.8); halla(140,'#8fb8c9'); hill(132,'#a9d86e',8); wall(138); hill(170,'#9bd364',5,1); },
+    cancel(){ joy=null; aim=null; },
+    down(p){ if(p.x<250&&p.y>200&&!joy){ joy={id:p.id,ox:p.x,oy:p.y,x:p.x,y:p.y}; } else aim={id:p.id,x:p.x,y:p.y}; },
+    move(p){ if(joy&&p.id===joy.id){ joy.x=p.x; joy.y=p.y; } },
+    up(p,E){ if(joy&&p.id===joy.id){ joy=null; return; } if(aim&&p.id===aim.id){ const dx=p.x-aim.x, dy=p.y-aim.y; if(Math.hypot(dx,dy)>26) throwAt(dx,dy,E); else throwAt(p.x-P.x,p.y-(P.y-20),E); aim=null; } },
+    key(code,E){ if(code==='Space'){ const n=nearest(); if(n) throwAt(n.x-P.x,n.y-P.y+20,E); } },
+    update(dt,E){ P.inv=Math.max(0,P.inv-dt); P.cool-=dt; sp-=dt; gs-=dt; pick-=dt;
+      const k=E.keys; let dx=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0), dy=(k.ArrowDown||k.KeyS?1:0)-(k.ArrowUp||k.KeyW?1:0);
+      if(joy){ const jx=joy.x-joy.ox, jy=joy.y-joy.oy, d=Math.hypot(jx,jy); if(d>8){ dx=jx/d; dy=jy/d; } }
+      const dl=Math.hypot(dx,dy); if(dl){ P.x=clamp(P.x+dx/dl*190*dt,30,W-30); P.y=clamp(P.y+dy/dl*190*dt,185,335); }
+      trees.forEach(t=>{ if(t.f<3){ t.reg+=dt; if(t.reg>3.5){ t.reg=0; t.f++; } } });
+      if(pick<=0){ const t=trees.find(t=>t.f>0&&hit(t.x,t.y+25,P,62)); if(t){ t.f--; t.reg=0; pick=.45; add(rnd(s.items),1); tone(780,.06,'sine',.08); E.pop(t.x,t.y-40,'+1'); } }
+      if(gs<=0){ gs=7; gold.push({x:120+Math.random()*600,y:200+Math.random()*130,l:4}); }
+      gold.forEach(o=>o.l-=dt); gold=gold.filter(o=>{ if(hit(o.x,o.y,P,34)){ add(rnd(s.items),3); E.good(o.x,o.y-20,'황금귤 +3'); return false; } return o.l>0; });
+      bul.forEach(b=>{ b.x+=b.vx*dt; b.y+=b.vy*dt; b.l-=dt; });
+      if(sp<=0&&E.t>4){ sp=Math.max(.7,1.8-lv*.09)*(.8+Math.random()*.5); spawnN++; const side=Math.random(), x=side<.4?-30:side<.8?W+30:100+Math.random()*640, y=side<.8?150+Math.random()*180:-20, r=Math.random();
+        const kind=r<.5?'crow':r<.8?'bee':(lv>=2||spawnN>6)?'boar':'crow'; en.push(kind==='crow'?{k:kind,x,y,hp:1,v:70+lv*6,r:24}:kind==='bee'?{k:kind,x,y,hp:1,v:88+lv*6,r:22,ph:Math.random()*6}:{k:kind,x,y:Math.max(200,y),hp:2+Math.floor(lv/4),v:56+lv*4,r:30}); }
+      if(!boss&&!bossDone&&E.t<15){ boss={k:'boss',x:W+40,y:260,hp:7+lv*2,mhp:7+lv*2,v:46+lv*2,r:48}; en.push(boss); E.pop(640,110,'멧돼지 대장 등장!','#e8362f',24); tone(110,.4,'sawtooth',.14); }
+      en.forEach(e=>{ if(e.k==='crow'){ if(e.carry){ e.y-=150*dt; e.x+=(e.x<W/2?-1:1)*70*dt; } else { let t=null,bd=1e9; trees.forEach(tr=>{ if(tr.f>0){ const d=Math.hypot(tr.x-e.x,tr.y-30-e.y); if(d<bd){ bd=d; t=tr; } } }); const gx=t?t.x:P.x, gy=t?t.y-30:P.y, a=Math.atan2(gy-e.y,gx-e.x); e.x+=Math.cos(a)*e.v*dt; e.y+=Math.sin(a)*e.v*dt; if(t&&Math.hypot(gx-e.x,gy-e.y)<14){ t.f--; e.carry=true; E.pop(e.x,e.y-20,'훔쳤어요!','#e8362f',16); } } }
+        else { const a=Math.atan2(P.y-20-e.y,P.x-e.x), w=e.k==='bee'?Math.sin((e.ph+=dt*6))*.6:0; e.x+=Math.cos(a+w)*e.v*dt; e.y+=Math.sin(a+w)*e.v*dt; if(P.inv<=0&&Math.hypot(P.x-e.x,P.y-20-e.y)<e.r+12){ P.hp--; P.inv=1.3; E.bad(P.x,P.y-70,'아야!'); if(P.hp<=0) E.end(); } } });
+      bul.forEach(b=>{ for(const e of en){ if(b.l>0&&e.hp>0&&hit(b.x,b.y,e,e.r+10)){ e.hp--; b.l=0; if(e.hp<=0){ E.good(e.x,e.y-20,'명중!'); if(e.k==='crow'&&e.carry) add(s.items[0],1); if(e.k==='boss'){ add(rnd(s.items),5); bonus=15; bossDone=true; E.pop(e.x,e.y-50,'대장 퇴치! +5','#ffb000',24); } else if(Math.random()<.35) add(rnd(s.items),1); } else tone(420,.05,'square',.06); break; } } });
+      bul.forEach(b=>{ if(b.l<=0&&!b.done&&b.l>-.05) b.done=1; }); bul=bul.filter(b=>b.l>0&&b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20);
+      en=en.filter(e=>e.hp>0&&!(e.carry&&e.y<-30)); if(boss&&boss.hp<=0) boss=null; },
+    draw(E){ trees.forEach(t=>tree(t.x,t.y,.9,Math.ceil(t.f*1.6)));
+      gold.forEach(o=>{ orange(o.x,o.y,13,{c:'#ffd84a'}); spark(o.x+18,o.y-14,8); });
+      if(P.inv<=0||Math.floor(P.inv*10)%2) kid(P.x,P.y,.95,{up:P.cool>0});
+      en.forEach(e=>{ if(e.k==='crow'){ crow(e.x,e.y,1.1); if(e.carry) orange(e.x,e.y+30,8); } else if(e.k==='bee') bee(e.x,e.y,1); else if(e.k==='boar') boar(e.x,e.y,.95); else { boar(e.x,e.y,1.6); rr(e.x-36,e.y-68,72,9,4,'#fff',OL,2); rr(e.x-34,e.y-66,68*e.hp/e.mhp,5,2,'#e8362f'); } });
+      bul.forEach(b=>orange(b.x,b.y,10));
+      const jx=joy?joy.ox:100, jy=joy?joy.oy:295; el(jx,jy,44,44,'#ffffff55',0,'#fff',3); el(joy?jx+clamp(joy.x-joy.ox,-30,30):jx,joy?jy+clamp(joy.y-joy.oy,-30,30):jy,20,20,'#fffdf4',0,OL); },
+    result(){ if(bonus){ SAVE.coins+=bonus; save(); window.hud&&window.hud(); } return {got,max:10+lv*2}; } });
+}
+
+/* 1. 한라봉 과수원 — 바구니 받기 */
+function orchard(s,box,finish,setClean){
+  let bx_=422,items=[],sp=0,wide=0; const got={}, kk={};
+  arcade(s,box,finish,setClean,{ title:'한라봉 과수원', time:25, hint:'밀어서 이동 · 8연속이면 바구니가 커져요',
+    score:()=>`한라봉 ${sum(got)}`,
+    bg(){ sky('#aee3ff','#fff3d6'); cloud(120,110,.9); cloud(600,90,1); halla(235); hill(228,'#a9d86e',10); wall(268); hill(305,'#8ccb5a',6,1); [[0,30,130],[110,0,105],[240,20,80],[610,18,85],[734,0,110],[844,35,125]].forEach(p=>el(p[0],p[1],p[2],p[2]*.55,'#4f9e46')); [[80,70,13],[170,48,11],[655,62,12],[765,68,14]].forEach(p=>orange(...p)); },
+    down(p){ bx_=clamp(p.x,70,W-70); }, move(p){ bx_=clamp(p.x,70,W-70); },
+    update(dt,E){ const k=E.keys; bx_=clamp(bx_+((k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0))*420*dt,70,W-70); wide=Math.max(0,wide-dt); sp-=dt;
+      if(sp<=0){ sp=.46; const r=Math.random(), t=r<.17?'bee':r<.27?'gold':r<.39?'big':'f'; items.push({x:60+Math.random()*724,y:40,v:(t==='big'?225:150)+Math.random()*70,t,k:rnd(s.items)}); }
+      const half=wide>0?86:56;
+      items=items.filter(i=>{ i.y+=i.v*dt; if(i.y>222&&i.y<264&&Math.abs(i.x-bx_)<half){ if(i.t==='bee'){ const ks=Object.keys(got).filter(k=>got[k]>0); if(ks.length) got[rnd(ks)]--; E.bad(i.x,230,'벌이에요!'); } else { const n=i.t==='f'?1:3; got[i.k]=(got[i.k]||0)+n; E.good(i.x,235,'+'+n); if(E.combo===8){ wide=6; E.pop(bx_,200,'바구니가 커졌어요!','#2e9e44',20); } } return false; } if(i.y>350){ if(i.t!=='bee') E.combo=0; return false; } return true; }); },
+    draw(E){ items.forEach(i=>{ if(i.t==='bee') bee(i.x,i.y,1.1); else if(i.t==='big') orange(i.x,i.y,27,{face:1,m:'o'}); else { orange(i.x,i.y,17,{face:1,c:i.t==='gold'?'#ffd84a':null,m:i.t==='gold'?'happy':''}); if(i.t==='gold') spark(i.x+22,i.y-16,9); } });
+      const half=wide>0?86:56; kid(bx_,336,1,{up:1,m:'happy'}); pg([[bx_-half,236],[bx_+half,236],[bx_+half-14,272],[bx_-half+14,272]],'#c98a4b',OL); [246,258].forEach(y=>ln([[bx_-half+10,y],[bx_+half-10,y]],'#8a5a2c',2)); const n=Math.min(7,sum(got)); for(let j=0;j<n;j++) orange(bx_-half+20+j*((half*2-40)/6),234-(j%2)*5,10); },
+    result:()=>({got,max:14}) });
+}
+
+/* 2. 해안 백년초 밭 — 힘 모았다가 초록에서 떼기 */
+function beach(s,box,finish,setClean){
+  const got={cactus:0}, F=[[340,172],[425,120],[514,168],[128,226],[730,224],[598,262]].map(([x,y])=>({x,y,cool:0})); let h=-1,v=0,hid=null,next=2,thorn=null;
+  const release=E=>{ if(h<0) return; const f=F[h]; if(v>=.72&&v<=.95){ got.cactus+=2; E.good(f.x,f.y-30,'PERFECT +2'); f.cool=1.6; } else if(v>=.42&&v<.72){ got.cactus+=1; E.good(f.x,f.y-30,'+1'); f.cool=1.4; } else if(v<.42) E.pop(f.x,f.y-30,'조금 더!','#2b7fb8',18); h=-1; v=0; };
+  const prick=(E,f)=>{ got.cactus=Math.max(0,got.cactus-1); E.bad(f.x,f.y-30,'앗 따가워!'); f.cool=1.2; h=-1; v=0; };
+  arcade(s,box,finish,setClean,{ title:'해안 백년초 밭', time:25, hint:'열매를 길게 눌러 힘 모으기 · 초록 칸에서 떼기',
+    score:()=>`백년초 ${got.cactus}`,
+    bg(){ sky('#8fd3ff','#d9f6ff'); cloud(90,90,1); cloud(560,75,.9); g.fillStyle='#4bb7d6'; g.fillRect(0,170,W,70); for(let x=30;x<W;x+=90) ln([[x,190+(x%3)*8],[x+24,190+(x%3)*8]],'#fff',3); hill(232,'#f3d9a0',6); wall(236); hill(272,'#e9c98c',5,2);
+      const pad=(x,y,rx,ry,rot)=>{ el(x,y,rx,ry,'#5fae55',rot,OL); for(let i=0;i<7;i++){ const a=i*.9, px=x+Math.cos(a)*rx*.55, py=y+Math.sin(a*1.7)*ry*.6; ln([[px-3,py-3],[px+3,py+3]],'#eaffd8',1.5); ln([[px+3,py-3],[px-3,py+3]],'#eaffd8',1.5); } };
+      pad(422,290,46,62,0); pad(362,226,36,50,-.55); pad(482,222,38,52,.5); pad(425,170,32,44,.08); pad(160,300,34,46,-.2); pad(130,250,24,32,-.6); pad(690,300,36,48,.25); pad(730,250,24,32,.6); pad(600,306,30,40,0); },
+    cancel(){ h=-1; v=0; },
+    down(p,E){ const i=F.findIndex(f=>f.cool<=0&&hit(f.x,f.y,p,38)); if(i>=0){ h=i; v=0; hid=p.id; } },
+    up(p,E){ if(p.id===hid) release(E); },
+    update(dt,E){ F.forEach(f=>f.cool=Math.max(0,f.cool-dt)); next-=dt; if(next<=0&&!thorn){ thorn={i:h>=0&&Math.random()<.5?h:Math.floor(Math.random()*F.length),warn:.55,l:1.3}; next=2+Math.random()*1.6; }
+      if(thorn){ if(thorn.warn>0) thorn.warn-=dt; else { thorn.l-=dt; if(h===thorn.i) prick(E,F[h]); if(thorn.l<=0) thorn=null; } }
+      if(h>=0){ v+=dt/1.05; if(v>1.12) prick(E,F[h]); } },
+    draw(E){ F.forEach((f,i)=>{ if(f.cool<=0){ el(f.x,f.y,17,23,'#d9357f',0,OL); el(f.x,f.y-21,9,4,'#a61f5c',0,OL,1.5); face(f.x,f.y,.7,i===h?'o':i%2?'happy':''); } else el(f.x,f.y,7,8,'#f2a3c4',0,OL,1.5);
+        if(thorn&&thorn.i===i){ if(thorn.warn>0) tx('!',f.x,f.y-40,28,'#e8362f','#fff'); else for(let k=0;k<8;k++){ const a=k*.785; pg([[f.x+Math.cos(a-.15)*22,f.y+Math.sin(a-.15)*26],[f.x+Math.cos(a)*40,f.y+Math.sin(a)*44],[f.x+Math.cos(a+.15)*22,f.y+Math.sin(a+.15)*26]],'#fff',OL,1.5); } } });
+      if(h>=0){ const f=F[h], arc=(a,b,c,w)=>{ g.beginPath(); g.arc(f.x,f.y,42,-Math.PI/2+Math.PI*2*a,-Math.PI/2+Math.PI*2*b); g.strokeStyle=c; g.lineWidth=w; g.stroke(); }; arc(0,1,'#ffffffaa',10); arc(.42,.72,'#ffd23d',10); arc(.72,.95,'#57d26a',10); arc(0,Math.min(1,v),'#d9357f',4); if(v>=.72&&v<=.95) tx('지금!',f.x+66,f.y-24,20,'#2e9e44','#fff'); }
+      kid(250,310,1,{hat:'#ff9fb6',m:h>=0?'o':''}); },
+    result:()=>({got,max:8}) });
+}
+
+/* 3. 유채꽃 밭 — 꿀벌 길 그리기 (바람 주의) */
+function rape(s,box,finish,setClean){
+  const hive={x:84,y:300}, jar={x:756,y:120}; let fl=[],path=[],drawing=false,cur=hive,total=0,wind=4,blow=0,dir=1;
+  const setup=()=>{ fl=[]; [210,325,440,555,665].forEach(x=>fl.push({x:x+Math.random()*30-15,y:110+Math.random()*200,on:false})); path=[]; drawing=false; };
+  setup();
+  const fail=()=>{ drawing=false; path=[]; fl.forEach(f=>f.on=false); };
+  arcade(s,box,finish,setClean,{ title:'유채꽃 밭', time:28, hint:'벌집에서부터 누른 채 꽃을 이어 꿀단지까지!',
+    score:()=>`꿀 ${total} · ${path.length} / 5송이`,
+    bg(){ sky('#bfeaff','#fff8d0'); cloud(150,85,.9); halla(175); hill(172,'#d9e36a',10); hill(205,'#f4d93f',12,2); hill(250,'#ffe45c',14,1); for(let i=0;i<170;i++){ const x=(i*97)%844, y=200+(i*53)%185; ln([[x,y],[x,y+9]],'#7aa83a',2); [0,1,2,3].forEach(k=>el(x+Math.cos(k*1.57)*3.5,y+Math.sin(k*1.57)*3.5,3.2,3.2,'#ffc922')); } },
+    cancel(){ fail(); },
+    down(p){ if(hit(hive.x,hive.y,p,50)){ drawing=true; path=[]; fl.forEach(f=>f.on=false); cur=p; } },
+    move(p,E){ if(!drawing) return; cur=p; fl.forEach((f,i)=>{ if(!f.on&&hit(f.x,f.y,p,30)){ f.on=true; path.push(i); E.good(f.x,f.y-34,'꽃가루!'); } });
+      if(hit(jar.x,jar.y,p,42)&&path.length>=2){ const n=path.length+(path.length===5?2:0); total+=n; E.good(jar.x-10,jar.y+60,'꿀 +'+n); setup(); } },
+    up(p,E){ if(drawing){ if(path.length) E.bad(p.x,p.y-20,'꿀단지까지!'); fail(); } },
+    update(dt){ wind-=dt; if(wind<=0){ wind=4+Math.random()*2; blow=.9; dir=Math.random()<.5?-1:1; tone(220,.3,'triangle',.05); } if(blow>0){ blow-=dt; fl.forEach(f=>{ if(!f.on) f.y=clamp(f.y+dir*70*dt,95,320); }); } },
+    draw(E){ if(drawing){ const pts=[[hive.x,hive.y],...path.map(i=>[fl[i].x,fl[i].y]),[cur.x,cur.y]]; ln(pts,'#fff',12); ln(pts,'#ff9f2e',4,[2,12]); }
+      fl.forEach(f=>{ for(let k=0;k<6;k++) el(f.x+Math.cos(k*1.047)*19,f.y+Math.sin(k*1.047)*19,14,14,f.on?'#fff':'#fff3a0',0,OL,2); el(f.x,f.y,16,16,'#ff9f2e',0,OL); face(f.x,f.y-2,.58,f.on?'happy':''); });
+      el(hive.x,hive.y,30,24,'#c98a4b',0,OL); [-8,4].forEach(d=>ln([[hive.x-24,hive.y+d],[hive.x+24,hive.y+d]],'#8a5a2c',2)); tx('출발',hive.x,hive.y+38,15,OL,'#fff');
+      el(jar.x,jar.y+4,30,35,'#e8a33a',0,OL); rr(jar.x-28,jar.y-38,56,14,5,'#c98a4b',OL,2); tx('꿀',jar.x,jar.y+6,23,'#fff',OL);
+      if(blow>0){ tx('바람!',422,88,24,'#3a8bd8','#fff'); for(let i=0;i<4;i++){ const x=170+i*170; ln([[x,100+dir*(1-blow)*120+i*20],[x+6,160+dir*(1-blow)*120+i*20]],'#ffffffcc',5); } }
+      const b=drawing?cur:{x:hive.x,y:hive.y-26}; bee(b.x,b.y,1.15); },
+    result:()=>({got:{honey:total},max:10}) });
+}
+
+/* 4. 녹차밭 리듬 */
+function tea(s,box,finish,setClean){
+  let lv=[],sp=0,n=0; const press=[0,0,0,0], X=i=>272+i*100;
+  const leaf=(x,y,c,sc)=>{ g.save(); g.translate(x,y); g.rotate(-.6); el(0,0,28*sc,16*sc,c,0,OL); ln([[-22*sc,0],[22*sc,0]],'#ffffffaa',2); g.restore(); };
+  const tap=(i,E)=>{ if(i<0||i>3) return; press[i]=.15; let best=null,bd=1e9; lv.forEach(l=>{ if(l.ln===i&&!l.d){ const d=Math.abs(l.y-290); if(d<bd){ bd=d; best=l; } } });
+    if(!best||bd>52){ tone(110,.05,'triangle',.05); return; } best.d=1; if(best.old){ n=Math.max(0,n-1); E.bad(X(i),250,'누런 잎!'); } else if(bd<22){ n+=1; E.good(X(i),250,'PERFECT!'); } else { n+=1; E.good(X(i),250,'GOOD'); E.combo=Math.max(1,E.combo); } };
+  arcade(s,box,finish,setClean,{ title:'녹차밭 리듬', time:25, hint:E=>E.t<5?'마지막 5초! 빨라져요':'노란 선에 오면 그 줄을 탭 · 누런 잎은 그냥 보내요',
+    score:()=>`찻잎 ${n}`,
+    bg(){ sky('#cdeecf','#eefbe0'); halla(150,'#9fc4ae'); hill(135,'#8fc56a',8); for(let r=0;r<6;r++){ const y=150+r*42; for(let x=(r%2)*30-20;x<880;x+=60) el(x,y+Math.sin(x/90)*6,40,24,r%2?'#4f9a48':'#5cad52'); } for(let i=0;i<4;i++) rr(225+i*100,52,94,298,14,i%2?'#fffdf4aa':'#fffdf4cc',OL,2); rr(214,286,416,8,4,'#ffd23d',OL,2); },
+    down(p,E){ tap(Math.floor((p.x-222)/100),E); },
+    key(code,E){ const i=['Digit1','Digit2','Digit3','Digit4'].indexOf(code); if(i>=0) tap(i,E); },
+    update(dt,E){ const fast=E.t<5; sp-=dt; press.forEach((v,i)=>press[i]=Math.max(0,v-dt)); if(sp<=0&&E.t>1.2){ sp=fast?.34:.5; lv.push({ln:Math.floor(Math.random()*4),y:40,old:Math.random()<.23,d:0}); }
+      lv.forEach(l=>l.y+=(fast?250:180)*dt); lv=lv.filter(l=>{ if(l.d) return false; if(l.y>352){ if(!l.old) E.combo=0; return false; } return true; }); },
+    draw(E){ [0,1,2,3].forEach(i=>el(X(i),326,28,18,press[i]>0?'#ffd23d':'#8fce6a',0,OL)); lv.forEach(l=>leaf(l.x||X(l.ln),l.y,l.old?'#c99a4a':'#7ed957',1));
+      const fairy=(x,m)=>{ const y=280+Math.sin(performance.now()/180)*4; kid(x,y,1,{body:'#6fbf5a',hat:false,m,up:1}); leaf(x+4,y-56,'#8fe06a',.85); rr(x-12,y+2,24,22,6,'#fff',OL,2); }; fairy(110,E.combo>2?'happy':''); fairy(738,E.combo>6?'happy':''); },
+    result:()=>({got:{tea:n},max:11}) });
+}
+
+/* 5. 구좌 당근밭 — 타이밍 · 황금 당근 */
+function carrot(s,box,finish,setClean){
+  const got={}; let zone=.4,w=.22,t0=0,pos=0,streak=0,golden=false,pull=0,pig=null,nb=5,kind=0,cool=0;
+  const newR=()=>{ golden=streak>0&&streak%3===0; w=golden?.14:.22; zone=.08+Math.random()*(.84-w); };
+  newR();
+  const car=(x,y,sc,c,m,up)=>{ [-1,0,1].forEach(d=>el(x+d*13*sc,y-(up+30)*sc-(d?0:8*sc),8*sc,20*sc,'#58b447',d*.6,OL,2)); g.beginPath(); g.moveTo(x-24*sc,y-up*sc); g.quadraticCurveTo(x-20*sc,y-(up+24)*sc,x,y-(up+24)*sc); g.quadraticCurveTo(x+20*sc,y-(up+24)*sc,x+24*sc,y-up*sc); g.quadraticCurveTo(x+10*sc,y+(30-up)*sc,x,y+(48-up)*sc); g.quadraticCurveTo(x-10*sc,y+(30-up)*sc,x-24*sc,y-up*sc); g.fillStyle=c; g.fill(); g.strokeStyle=OL; g.lineWidth=2.5; g.stroke(); face(x,y-(up+4)*sc,sc*.85,m); };
+  const tug=E=>{ if(cool>0) return; if(pos>=zone&&pos<=zone+w){ const k=rnd(s.items), n=golden?3:1; got[k]=(got[k]||0)+n; streak++; pull=.55; cool=.6; E.good(422,120,golden?'황금 당근 +3':'쑥! +1'); } else { streak=0; cool=.35; golden=false; E.bad(422,150,'뚝! 부러졌어요'); newR(); } };
+  arcade(s,box,finish,setClean,{ title:'구좌 당근밭', time:25, hint:'초록 칸에서 탭 · 3연속이면 황금 당근 · 멧돼지는 눌러 쫓기',
+    score:()=>`당근밭 수확 ${sum(got)}`,
+    bg(){ sky('#a9e0ff','#fff0d0'); cloud(110,90,1); cloud(660,100,.8); halla(180); hill(175,'#a9d86e',8); wall(196); g.fillStyle='#a8713f'; g.fillRect(0,224,W,166); for(let y=244;y<390;y+=38) ln([[0,y],[W,y]],'#8c5a2f',7); },
+    down(p,E){ if(pig&&hit(pig.x,pig.y,p,48)){ pig=null; E.pop(p.x,p.y-30,'훠이!','#2e9e44'); tone(500,.1,'square',.06); return; } tug(E); },
+    key(code,E){ if(code==='Space') tug(E); },
+    update(dt,E){ t0+=dt; cool-=dt; pos=(1+Math.sin(t0*2.7))/2; if(pull>0){ pull-=dt; if(pull<=0) newR(); }
+      nb-=dt; if(nb<=0&&!pig){ pig={x:W+40,y:262}; nb=6+Math.random()*3; }
+      if(pig){ pig.x-=120*dt; if(pig.x<470){ pig=null; const ks=Object.keys(got).filter(k=>got[k]>0); if(ks.length){ const k=rnd(ks); got[k]=Math.max(0,got[k]-2); } E.bad(470,230,'멧돼지가 물어갔어요!'); } } },
+    draw(E){ [[130,285],[250,335],[600,282],[720,335]].forEach((p,i)=>{ car(p[0],p[1],.75,'#ff8c2e',i%2?'happy':'',0); g.fillStyle='#a8713f'; g.fillRect(p[0]-22,p[1]+2,44,38); el(p[0],p[1]+4,36,12,'#6d431f',0,OL,2); });
+      const up=pull>0?14+(.55-pull)*120:0; el(422,296,52,17,'#6d431f',0,OL,2); car(422,254,1.35,golden?'#ffc83d':'#ff8c2e',pull>0?'o':'',up);
+      if(pull<=0){ g.fillStyle='#a8713f'; g.fillRect(392,300,60,34); el(422,296,52,13,'#6d431f',0,OL,2); }
+      if(golden){ [[360,195],[490,205],[470,165]].forEach(p=>spark(p[0],p[1],11)); if(pull<=0) tx('황금 당근!',422,150,22,'#ffb000','#fff'); }
+      kid(322,285,1,{up:pull>0,m:pull>0?'happy':''}); if(pig){ boar(pig.x,pig.y,.9); tx('톡!',pig.x,pig.y-48,17,'#8a2b12','#fff'); }
+      rr(232,322,380,24,12,'#fffdf4',OL); rr(232+zone*380,324,w*380,20,8,golden?'#ffd23d':'#6fd36a'); rr(228+pos*380,314,8,40,4,OL); el(668,320,32,32,cool>0?'#c9b8a8':'#ff8a5c',0,OL); tx('쑥!',668,322,22,'#fff',OL); },
+    result:()=>({got,max:12}) });
+}
+
+/* 6. 우도 땅콩밭 — 숫자 힌트 · 돌 피하기 */
+function udo(s,box,finish,setClean){
+  const C=6,R=4,N=24,pe=new Set(),rock=new Set(); while(pe.size<5) pe.add(Math.floor(Math.random()*N)); while(rock.size<3){ const i=Math.floor(Math.random()*N); if(!pe.has(i)) rock.add(i); }
+  const op=Array(N).fill(false); let digs=12,found=0,hint=-1,wait=0;
+  const XY=i=>({x:188+(i%C)*79,y:56+Math.floor(i/C)*72});
+  const cnt=i=>{ let n=0; const x=i%C,y=Math.floor(i/C); for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const xx=x+dx,yy=y+dy; if((dx||dy)&&xx>=0&&yy>=0&&xx<C&&yy<R&&pe.has(yy*C+xx)) n++; } return n; };
+  const nut=(x,y,sc,m)=>{ el(x-9*sc,y,15*sc,14*sc,'#e8b96a',0,OL); el(x+10*sc,y,15*sc,14*sc,'#e8b96a',0,OL); el(x,y,9*sc,11*sc,'#e8b96a'); face(x,y-2*sc,sc*.62,m); };
+  arcade(s,box,finish,setClean,{ title:'우도 땅콩밭', time:35, hint:'숫자 = 주변 8칸의 땅콩 수 · 돌을 파면 삽 2번',
+    score:()=>`땅콩 ${found*2}`,
+    bg(){ sky('#8fd8ff','#dff8ff'); cloud(100,80,.8); g.fillStyle='#35bcd0'; g.fillRect(0,96,W,70); for(let x=40;x<W;x+=110) ln([[x,118+(x%4)*6],[x+28,118+(x%4)*6]],'#fff',3); hill(150,'#f4e0ac',5); rr(176,50,492,300,22,'#5f5650',OL,3); pg([[730,150],[744,70],[766,70],[780,150]],'#fff',OL); rr(740,52,30,20,5,'#e2604a',OL); },
+    down(p,E){ if(wait) return; for(let i=0;i<N;i++){ const c=XY(i); if(p.x>=c.x&&p.x<=c.x+72&&p.y>=c.y&&p.y<=c.y+66&&!op[i]){ op[i]=true; digs--; if(i===hint) hint=-1;
+          if(pe.has(i)){ found++; E.good(c.x+36,c.y,'찾았다! +2'); if(E.combo>=2&&found<5){ const left=[...pe].filter(k=>!op[k]); if(left.length){ hint=rnd(left); E.pop(92,190,'왕땅콩 힌트!','#ffb000',19); } } }
+          else if(rock.has(i)){ digs--; E.bad(c.x+36,c.y,'돌이에요!'); } else { E.combo=0; tone(300,.06,'triangle',.07); }
+          if(digs<=0||found>=5){ wait=1; setTimeout(()=>E.end(),500); } break; } } },
+    update(){},
+    draw(E){ for(let i=0;i<N;i++){ const c=XY(i), X=c.x, Y=c.y; rr(X,Y,72,66,13,op[i]?'#f3ddb0':'#9a6a42',OL,2); if(!op[i]){ el(X+18,Y+19,5,4,'#7d5232'); el(X+50,Y+45,7,5,'#7d5232'); el(X+44,Y+17,3,3,'#b9855a'); if(i===hint){ spark(X+36,Y+33,16); spark(X+54,Y+14,8); } }
+          else if(pe.has(i)) nut(X+36,Y+35,1,'happy'); else if(rock.has(i)){ el(X+36,Y+36,23,18,'#8d8a88',0,OL); tx('돌',X+36,Y+37,14,'#fff'); } else { const n=cnt(i); tx(String(n),X+36,Y+35,30,n===0?'#b59a70':n===1?'#3a7bd5':n===2?'#2e9e44':'#e2604a'); } }
+      kid(92,270,1.1,{hat:'#7fd0e0',m:E.combo?'happy':''}); ln([[120,268],[152,232]],OL,8); ln([[120,268],[152,232]],'#c98a4b',4); el(158,226,13,16,'#b9c0c8',.7,OL);
+      rr(688,232,140,100,16,'#fffdf4',OL); nut(724,262,.9,''); tx(found+' / 5',786,263,24,OL); tx('삽 '+Math.max(0,digs)+'번',758,306,20,'#8a5a2c'); },
+    result:()=>({got:{peanut:found*2},max:10}) });
+}
+
+/* 7. 목장 — 젖 짜기 → 달걀 찾기 → 먹이 주기 */
+function ranch(s,box,finish,setClean){
+  const got={}, add=(k,n)=>{ got[k]=(got[k]||0)+n; }; const LEN=[7,8,9]; let st=0,left=7,milk=0,sy=null,sid=null,eggs=0,fed=0,pig=-1,pt=0,pause=0,squirt=0;
+  const HAY=[[250,215],[360,215],[470,215],[580,215],[250,290],[360,290],[470,290],[580,290]], PEN=[[240,200],[422,200],[604,200],[240,300],[422,300],[604,300]];
+  const eg=new Set(); while(eg.size<4) eg.add(Math.floor(Math.random()*8)); const op=Array(8).fill(false);
+  const stroke=E=>{ milk++; squirt=.18; tone(300+Math.min(milk,30)*18,.05,'sine',.07); if(milk%5===0) E.good(422,160,'우유!'); };
+  const nextStage=E=>{ if(st===0){ add('milk',Math.min(3,Math.floor(milk/5))); if(milk>=18) add('butter',1); if(milk>=26) add('ricotta',1); } else if(st===1) add('egg',eggs); else { add('pork',Math.floor(fed/2)); if(fed>=6) add('ricotta',1); E.end(); return; } st++; left=LEN[st]; pause=1; pig=-1; pt=0; };
+  const cow=(x,y)=>{ [-60,-22,20,52].forEach(d=>rr(x+d,y+30,20,52,8,'#fff',OL,2)); el(x,y,96,58,'#fff',0,OL); el(x-34,y-14,32,23,'#4a3f3a'); el(x+36,y+18,26,19,'#4a3f3a'); el(x+96,y-34,44,40,'#fff',0,OL); [-1,1].forEach(d=>el(x+96+d*44,y-56,17,10,'#4a3f3a',d*.4,OL,2)); face(x+96,y-44,1.35,'happy'); el(x+96,y-14,28,16,'#ffb9b0',0,OL,2); el(x-4,y+54,26,15,'#ffb9b0',0,OL,2); };
+  const hay=(x,y)=>{ el(x,y,46,24,'#e8b950',0,OL); for(let i=-3;i<=3;i++) ln([[x+i*9,y+7],[x+i*13,y-16]],'#c9962f',2.5); };
+  const piggy=(x,y,sc)=>{ el(x,y,44*sc,34*sc,'#57504e',0,OL); [-1,1].forEach(d=>pg([[x+d*16*sc,y-28*sc],[x+d*40*sc,y-46*sc],[x+d*38*sc,y-14*sc]],'#57504e',OL,2)); [-1,1].forEach(d=>{ el(x+d*15*sc,y-6*sc,5*sc,6*sc,'#fff'); el(x+d*15*sc,y-5*sc,2.5*sc,3*sc,'#000'); }); el(x,y+11*sc,17*sc,12*sc,'#f2a6a0',0,OL,2); [-1,1].forEach(d=>el(x+d*6*sc,y+11*sc,2.5*sc,4*sc,OL)); };
+  const hen=(x,y)=>{ el(x,y,24,21,'#fff',0,OL); el(x+12,y-22,13,13,'#fff',0,OL); el(x+12,y-36,6,7,'#e2604a',0,OL,1.5); el(x+9,y-23,2.5,3,OL); pg([[x+23,y-22],[x+34,y-18],[x+23,y-15]],'#ffb020',OL,1.5); ln([[x-6,y+20],[x-6,y+30]],'#ffb020',3); ln([[x+8,y+20],[x+8,y+30]],'#ffb020',3); };
+  arcade(s,box,finish,setClean,{ title:'흑돼지·목장 마을', time:24, hint:()=>['소를 위에서 아래로 쓸어 내리거나 연타!','짚더미를 눌러 달걀 4개 찾기','나타나는 흑돼지를 빨리 탭!'][st],
+    score:()=>st===0?`짜기 ${milk}번`:st===1?`달걀 ${eggs} / 4`:`먹이 ${fed}번`,
+    bg(){ sky('#a9e0ff','#eafaff'); cloud(230,90,1); halla(175); hill(165,'#a9d86e',10); wall(196); hill(230,'#8ccb5a',6,1); rr(40,110,130,86,6,'#fff3dc',OL); pg([[28,116],[105,62],[182,116]],'#e2604a',OL); rr(86,146,38,50,4,'#8a5a3c',OL,2); },
+    cancel(){ sid=null; sy=null; },
+    down(p,E){ if(pause>0) return; if(st===0){ sid=p.id; sy=p.y; stroke(E); } else if(st===1){ const i=HAY.findIndex((h,i)=>!op[i]&&hit(h[0],h[1],p,48)); if(i<0) return; op[i]=true; if(eg.has(i)){ eggs++; E.good(HAY[i][0],HAY[i][1]-50,'달걀!'); if(eggs>=4){ pause=.6; left=0; } } else { E.combo=0; tone(250,.05,'triangle',.06); } }
+      else if(pig>=0&&hit(PEN[pig][0],PEN[pig][1],p,55)){ fed++; E.good(PEN[pig][0],PEN[pig][1]-55,'냠냠!'); pig=-1; pt=.15; } },
+    move(p,E){ if(st===0&&p.id===sid&&sy!=null){ if(p.y-sy>34){ sy=p.y; stroke(E); } else if(p.y<sy) sy=p.y; } },
+    up(p){ if(p.id===sid){ sid=null; sy=null; } },
+    update(dt,E){ squirt=Math.max(0,squirt-dt); if(pause>0){ pause-=dt; E.t+=dt; if(pause<=0&&left<=0) nextStage(E); return; } left-=dt;
+      if(st===2){ pt-=dt; if(pt<=0){ if(pig>=0) E.combo=0; pig=(pig+1+Math.floor(Math.random()*5))%6; pt=Math.max(.55,1-E.combo*.05); } }
+      if(left<=0) nextStage(E); },
+    draw(E){ ['① 젖 짜기','② 달걀 찾기','③ 먹이 주기'].forEach((t,i)=>{ rr(232+i*128,54,118,30,15,i===st?'#ffd23d':i<st?'#8fdc7a':'#fffdf4',OL,2); tx((i<st?'✓ ':'')+t,291+i*128,70,15,OL); });
+      if(st===0){ cow(380,240); if(squirt>0){ ln([[366,310],[366,340]],'#fff',7); } rr(590,268,80,66,10,'#cfd8dc',OL); rr(596,330-Math.min(54,milk*2),68,Math.min(54,milk*2),6,'#fff'); tx('밑으로 ↓',180,270,22,OL,'#fff'); }
+      else if(st===1){ HAY.forEach((h,i)=>{ hay(h[0],h[1]); if(op[i]){ if(eg.has(i)){ el(h[0],h[1]-20,17,21,'#fff8ec',0,OL); face(h[0],h[1]-20,.55,'happy'); } else { el(h[0],h[1]-4,22,11,'#b8862c'); tx('꽝',h[0],h[1]-4,14,'#fff'); } } }); hen(710,300); }
+      else { PEN.forEach((q,i)=>{ el(q[0],q[1]+22,62,20,'#7a5a38',0,OL,2); if(i===pig){ piggy(q[0],q[1],1); tx('배고파!',q[0],q[1]-52,15,OL,'#fff'); } }); kid(770,300,1,{m:'happy'}); }
+      tx(Math.max(0,Math.ceil(left))+'초',740,70,18,OL,'#fff');
+      if(pause>0){ rr(312,150,220,56,20,'#fffdf4ee',OL); tx(left<=0?'잘했어요!':['젖 짜기','달걀 찾기','먹이 주기'][st]+' 시작',422,179,24,OL); } },
+    result:()=>({got,max:9}) });
+}
+
+/* 8. 한라산 숲길 — 버섯 · 로즈마리 (독버섯은 눈이 빨개져요) */
+function forest(s,box,finish,setClean){
+  const S=[[130,210],[280,175],[430,220],[580,180],[720,215],[200,300],[360,305],[520,295],[680,305]], cells=S.map(()=>null), got={mushroom:0,herb:0}; let sp=0;
+  const mush=(x,y,sc,cap,m)=>{ rr(x-15*sc,y-2*sc,30*sc,32*sc,12*sc,'#fff1da',OL); g.beginPath(); g.ellipse(x,y,37*sc,31*sc,0,Math.PI,0); g.quadraticCurveTo(x,y+12*sc,x-37*sc,y); g.fillStyle=cap; g.fill(); g.strokeStyle=OL; g.lineWidth=2.5; g.stroke(); [[-18,-13],[4,-22],[21,-9]].forEach(p=>el(x+p[0]*sc,y+p[1]*sc,5*sc,4*sc,'#fff')); face(x,y+9*sc,sc*.72,m); };
+  const rosemary=(x,y)=>{ [[0,-6],[14,-14],[-14,-14],[0,-28],[10,6],[-10,6]].forEach(p=>el(x+p[0],y+p[1],7,14,'#8fe06a',p[0]*.04,OL,2)); };
+  arcade(s,box,finish,setClean,{ title:'한라산 숲길', time:25, hint:'좋은 버섯·로즈마리만 탭 · 눈이 빨개지면 독버섯!',
+    score:()=>`버섯 ${got.mushroom} · 허브 ${got.herb}`,
+    bg(){ sky('#2f6e5a','#9fd3a0'); for(let i=0;i<9;i++){ const x=i*105-20; rr(x+34,40,26,240,10,'#4b3a30'); el(x+46,50,78,58,i%2?'#24574a':'#2f6b50'); } hill(230,'#4f8a46',16); hill(285,'#66a14f',10,2); for(let i=0;i<14;i++) el((i*131)%844,70+(i*47)%150,3,3,'#f6ffb0'); S.forEach(p=>el(p[0],p[1]+30,32,8,'#0003')); },
+    down(p,E){ const i=cells.findIndex((c,i)=>c&&hit(S[i][0],S[i][1],p,46)); if(i<0) return; const c=cells[i]; cells[i]=null; const [x,y]=S[i];
+      if(c.k==='poison'){ got.mushroom=Math.max(0,got.mushroom-1); E.bad(x,y-40,'독버섯!'); } else if(c.k==='rare'){ got.mushroom+=3; E.good(x,y-40,'희귀 +3'); } else { got[c.k]++; E.good(x,y-40,'+1'); } },
+    update(dt,E){ sp-=dt; cells.forEach((c,i)=>{ if(c){ c.a+=dt; if(c.a>c.l) cells[i]=null; } }); if(sp<=0){ sp=.48; const free=cells.map((c,i)=>c?-1:i).filter(i=>i>=0); if(free.length){ const r=Math.random(), k=r<.24?'poison':r<.31?'rare':r<.67?'mushroom':'herb'; cells[rnd(free)]={k,a:0,l:k==='rare'?1.1:2.1,cap:rnd(['#c9834b','#d9a05b','#e2604a'])}; } } },
+    draw(E){ cells.forEach((c,i)=>{ if(!c) return; const [x,y]=S[i], sc=Math.min(1,c.a*7)*1.05, red=c.k==='poison'&&c.a>.35;
+        if(c.k==='herb'){ rosemary(x,y+16); tx('로즈마리',x,y+38,12,'#fff',OL); } else { mush(x,y,sc,c.k==='poison'?(red?'#9b59d0':c.cap):c.k==='rare'?'#ffd23d':c.cap,c.k==='rare'?'happy':''); if(red) [-1,1].forEach(d=>{ el(x+d*7,y+9,5,6,'#ff2a2a'); ln([[x+d*14,y-2],[x+d*3,y+3]],OL,3); }); if(c.k==='rare'){ spark(x-36,y-10,10); spark(x+38,y+12,10); } } }); },
+    result:()=>({got,max:11}) });
+}
+
+/* 9. 해녀의 바다 — 눌러 잠수 · 다시마 · 진주 */
+function sea(s,box,finish,setClean){
+  let y=80,x=420,tgt=420,hold=null,breath=1,carry=0,lock=0,kelp=0,pearl=0,ks=[],clam=null,ct=5;
+  const mk=()=>{ ks=[80,230,400,560,680].map(px=>({x:px+Math.random()*60,y:230+Math.random()*100,on:true})); }; mk();
+  const weed=(x,yy,h)=>{ const sw=Math.sin(performance.now()/500+x)*5; g.beginPath(); g.moveTo(x,yy); for(let i=1;i<=4;i++) g.quadraticCurveTo(x+(i%2?14:-14)+sw,yy-h*(i-.5)/4,x+sw*i/4,yy-h*i/4); g.strokeStyle=OL; g.lineWidth=15; g.stroke(); g.strokeStyle='#59bd5c'; g.lineWidth=10; g.stroke(); };
+  const fish=(fx,fy,sc,c,d)=>{ pg([[fx-d*18*sc,fy],[fx-d*34*sc,fy-13*sc],[fx-d*34*sc,fy+13*sc]],c,OL,2); el(fx,fy,22*sc,14*sc,c,0,OL); el(fx+d*10*sc,fy-3*sc,3*sc,4*sc,OL); };
+  arcade(s,box,finish,setClean,{ title:'해녀의 바다', time:30, hint:'누르면 잠수 · 떼면 떠올라요 · 물 위에서 담기',
+    score:()=>`다시마 ${kelp} · 진주 ${pearl}`,
+    bg(){ sky('#35c3d8','#0d3f78'); g.fillStyle='#bfefff'; g.fillRect(0,0,W,58); [140,330,520,700].forEach(a=>pg([[a,66],[a+40,66],[a+130,390],[a+50,390]],'#ffffff14')); hill(352,'#e8cf94',6); [[60,340,70,38],[140,362,48,26],[640,352,60,30],[800,330,80,50]].forEach(p=>el(p[0],p[1],p[2],p[3],'#3c4352',0,'#22262f',3)); },
+    cancel(){ hold=null; },
+    down(p){ hold=p.id; tgt=p.x; }, move(p){ if(p.id===hold) tgt=p.x; }, up(p){ if(p.id===hold) hold=null; },
+    update(dt,E){ const k=E.keys, dive=(hold!=null||k.Space||k.ArrowDown||k.KeyS)&&lock<=0; tgt=clamp(tgt+((k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0))*300*dt,40,770); x+=clamp(tgt-x,-260*dt,260*dt); if(lock>0) lock-=dt;
+      y=dive?Math.min(330,y+170*dt):Math.max(80,y-145*dt); if(y>100) breath-=dt*(.14+(y-80)/250*.11); else breath=Math.min(1,breath+dt*.9);
+      if(breath<=0){ lock=1.4; breath=.02; if(carry){ E.bad(x,y-50,'놓쳤어요!'); carry=0; } else E.bad(x,y-50,'숨 차요!'); }
+      ks.forEach(o=>{ if(o.on&&Math.hypot(o.x-x,o.y-y)<40){ o.on=false; carry++; E.good(o.x,o.y-30,'다시마!'); } });
+      ct-=dt; if(ct<=0){ ct=7; clam=clam?null:{x:120+Math.random()*560,y:335,l:5}; if(clam) ct=5; }
+      if(clam&&Math.hypot(clam.x-x,clam.y-y)<46){ pearl++; SAVE.coins+=5; save(); E.good(clam.x,clam.y-40,'진주! 코인 +5'); clam=null; ct=6; }
+      if(y<=84&&carry){ kelp+=carry; E.pop(x,100,'담았다 +'+carry,'#2e9e44',22); tone(880,.12,'sine',.1); carry=0; if(!ks.some(o=>o.on)) mk(); } },
+    draw(E){ const t=performance.now()/1000; g.beginPath(); g.moveTo(0,56); for(let i=0;i<=W+12;i+=12) g.lineTo(i,64+Math.sin(i/26+t*2)*5); g.lineTo(W,56); g.fillStyle='#bfefff'; g.fill();
+      fish((t*60)%960-60,160,1,'#ff9f2e',1); fish(900-(t*45)%960,140,1.2,'#ffd23d',-1); fish(900-(t*80+400)%960,240,.85,'#ff7aa2',-1);
+      ks.forEach(o=>{ if(o.on){ weed(o.x,o.y+30,60); spark(o.x+16,o.y-22,8); } });
+      if(clam){ el(clam.x,clam.y+8,36,20,'#c9b8d8',0,OL); el(clam.x,clam.y-6,36,14,'#e8dcf2',0,OL); el(clam.x,clam.y+4,11,11,'#fff',0,OL); spark(clam.x+22,clam.y-20,10); }
+      const down=y>90&&hold!=null; g.save(); g.translate(x,y); g.rotate(down?.5:0); g.scale(.85,.85); [-1,1].forEach(d=>{ rr(d*10-7,20,14,34,6,'#2b3446',OL,2); pg([[d*10-8,50],[d*10+8,50],[d*16+10,76],[d*16-12,74]],'#ffb020',OL,2); }); rr(-20,-8,40,36,15,'#2b3446',OL); [-1,1].forEach(d=>el(d*27,8,7,17,'#2b3446',d*-.9,OL,2)); el(0,-30,27,25,'#ffd9bd',0,OL); g.beginPath(); g.arc(0,-32,28,Math.PI*.95,Math.PI*2.05); g.fillStyle='#2b3446'; g.fill(); face(0,-23,1,breath<.3?'o':'happy'); rr(-22,-36,44,23,10,'#aee9ff55','#ffd23d',4); g.restore();
+      for(let i=0;i<carry&&i<6;i++) weed(x+34+i*9,y+14,28); if(y>100) [0,1,2].forEach(i=>{ const p=(t*1.3+i/3)%1; el(x-8+i*9,y-50-p*50,3+p*5,3+p*5,'#ffffff33',0,'#fff',2); });
+      el(770,82,30,19,'#ff7a3d',0,OL); tx('테왁',770,84,13,'#fff',OL); rr(810,120,18,190,9,'#fffdf4',OL); rr(813,123+184*(1-breath),12,184*breath,6,breath>.3?'#5fdcb4':'#e8362f'); tx('숨',819,330,17,'#fff',OL); },
+    result:()=>({got:{kelp},max:9}) });
+}
+return {hunt,orchard,beach,rape,tea,carrot,udo,ranch,forest,sea};
+})();
+const MINI_HOW={hunt:'🎮 귤밭 사냥 — 왼쪽 아래로 걷고, 적을 누르거나 튕겨서 귤 던지기',orchard:'🎮 과일 받기 — 밀어서 바구니 이동, 8연속이면 커져요',beach:'🎮 힘 조절 따기 — 길게 눌러 초록 칸에서 떼기',rape:'🎮 꿀벌 길 그리기 — 벌집에서 꽃을 지나 꿀단지까지',tea:'🎮 찻잎 리듬 — 노란 선에서 연한 잎만 탭',carrot:'🎮 당근 뽑기 — 초록 칸에서 탭, 3연속이면 황금 당근',udo:'🎮 땅콩 찾기 — 숫자 힌트로 추리, 돌 피하기',ranch:'🎮 목장 일손 — 젖 짜기 · 달걀 찾기 · 먹이 주기',forest:'🎮 버섯 탐험 — 눈이 빨개지는 독버섯 피하기',sea:'🎮 숨비소리 잠수 — 눌러 잠수, 숨 관리'};
 
 
 function gatherGame(s,box,finish,setClean){
