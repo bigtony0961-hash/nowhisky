@@ -2995,22 +2995,91 @@ const CK_CUT=['🙂 무난해요. 다음엔 더 근사하게 만들어 봐요.',
 const ckColor=r=>{ const ks=Object.keys(r.ing).filter(k=>!['ice','soda','hot'].includes(k)).sort((a,b)=>r.ing[b]-r.ing[a]); return ING[ks[0]||'whisky'][2]; };
 const ckColor2=r=>r.ing.soda?'#cfe8f0':r.ing.gingerbeer?'#d8b860':r.ing.hot?'#e8d8c0':'#c9892a';
 const ckAng=(p)=>Math.atan2(p[1]-100,p[0]-160);
+/* ── 소품 그림(img/bar_sheet.webp 1536x1024): 만들기 화면의 병·잔·재료 ── */
+const PR={img:new Image(),S:{hb:[105,59,133,261],rocks:[310,127,154,192],mug:[751,90,196,229],whisky:[997,16,127,309],omegi:[1245,27,145,301],soda:[91,341,112,296],ginger:[326,342,101,289],shaker:[527,345,138,277],jigger:[745,404,123,213],pan:[911,380,336,220],plate:[1242,434,272,167],ice:[56,685,99,99],halla:[198,658,148,135],lime:[396,666,135,124],herb:[579,659,155,121],honey:[775,650,139,158],cactus:[981,637,75,168],gamS:[1146,641,79,164],spoon:[1273,635,240,162],bread:[19,812,199,166],bun:[239,832,163,134],egg:[429,846,184,115],mush:[637,825,134,135],ricotta:[795,827,166,141],butter:[986,849,134,102],bacon:[1138,840,195,132],cabbage:[1342,812,169,170]}};
+PR.img.src='img/bar_sheet.webp';
+const PR_KEY={whisky:'whisky',omegi:'omegi',soda:'soda',gingerbeer:'ginger',honey:'honey',cactus:'cactus',gam:'gamS',ice:'ice',herb:'herb',hallabong:'halla',cheonggyul:'lime'};
+const PR_BR={bread:'bread',bun:'bun',egg:'egg',mushroom:'mush',ricotta:'ricotta',butter:'butter',pork:'bacon',cabbage:'cabbage',hallabong:'halla',cheonggyul:'lime',herb:'herb',honey:'honey',gam:'halla',cactus:'cactus'};
+const prCl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function prDraw(g,n,x,y,h,rot,al){ if(!PR.img.complete||!PR.img.naturalWidth) return; const s=PR.S[n], k=h/s[3]; g.save(); g.translate(x,y); if(rot) g.rotate(rot); if(al!=null) g.globalAlpha=al; g.drawImage(PR.img,s[0],s[1],s[2],s[3],-s[2]*k/2,-h/2,s[2]*k,h); g.restore(); }
+function prArt(n,bw,bh,id,cls){ const s=PR.S[n], k=Math.min(bw/s[2],bh/s[3]); return `<span ${id?`id="${id}" `:''}class="${cls||''}" style="display:inline-block;flex:none;width:${(s[2]*k).toFixed(1)}px;height:${(s[3]*k).toFixed(1)}px;background:url(img/bar_sheet.webp) -${(s[0]*k).toFixed(1)}px -${(s[1]*k).toFixed(1)}px/${(1536*k).toFixed(1)}px ${(1024*k).toFixed(1)}px"></span>`; }
+const prIco=(k,size)=>PR_KEY[k]?prArt(PR_KEY[k],size||52,size||48):ico(k,38);
+{ const st=document.createElement('style'); st.textContent=`.prcv{display:block;margin:auto;touch-action:none;max-width:100%}
+.prart{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none} .prart.shake{animation:shk .25s}
+.ing.prhold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}`; document.head.appendChild(st); }
+/* 잔 속 좌표는 잔 그림 가운데 기준(그림 픽셀) */
+const PR_GL={hb:[-52,52,-112,108],rocks:[-62,62,-78,68],mug:[-84,26,-94,84]};
+const prGlassOf=r=>r.ing&&r.ing.hot?'mug':r.ing&&(r.ing.soda||r.ing.gingerbeer)?'hb':'rocks';
+/* 잔 + 음료 층. layers=[[색,잔 높이 비율]] */
+function prGlass(g,n,cx,bottom,H,layers,o){ o=o||{}; const s=PR.S[n], k=H/s[3], cy=bottom-H/2, [l,r,t,b]=PR_GL[n], L=cx+l*k, R=cx+r*k, T=cy+t*k, B=cy+b*k, IH=B-T, time=o.t||0;
+  prDraw(g,n,cx,cy,H);
+  const total=Math.min(1,layers.reduce((a,x)=>a+x[1],0));
+  g.save(); g.beginPath(); g.rect(L,T,R-L,IH-6*k); g.clip(); let y=B;
+  layers.forEach(x=>{ const h=IH*x[1]; g.globalAlpha=.86; g.fillStyle=x[0]; g.fillRect(L,y-h,R-L,h+1); y-=h; });
+  if(total>0){ const top=B-IH*total; g.globalAlpha=.9; g.strokeStyle='#fff2bd'; g.lineWidth=2.5; g.beginPath(); for(let x=L;x<=R+1;x+=5){ const yy=top+Math.sin(x*.12+time*9)*(o.wave||1); x===L?g.moveTo(x,yy):g.lineTo(x,yy); } g.stroke();
+    if(o.fizz){ g.fillStyle='rgba(255,255,255,.85)'; for(let i=0;i<14;i++){ const bx=L+6+((i*37)%Math.max(8,R-L-12)), by=B-((time*(28+i%5*10)+i*23)%(IH*total)); g.beginPath(); g.arc(bx,by,1+(i%3)*.6,0,7); g.fill(); } } }
+  g.restore();
+  (o.items||[]).forEach(it=>prDraw(g,it.n,cx+it.x*k+(o.swirl?Math.cos(time*7+it.x)*7:0),cy+it.y*k,it.h*k,it.a,.9));
+  prDraw(g,n,cx,cy,H,0,.45);
+  return {L,R,T,B,IH,surface:B-IH*total,mid:(L+R)/2}; }
+/* 병 따르기: a=기울기 0~1, 완전히 기울면 물줄기가 나와요 */
+function prPour(g,n,a,mx,my,h,color,surface,time){ const rot=-1.95*a, px=mx-Math.sin(-1.95)*h/2, py=my+Math.cos(-1.95)*h/2, x=px+(1-a)*14, y=py+(1-a)*26;
+  if(a>.85){ g.strokeStyle=color; g.lineCap='round'; g.lineWidth=5; g.beginPath(); g.moveTo(mx,my); g.quadraticCurveTo(mx-11,my+6,mx-12+Math.sin(time*40),surface); g.stroke();
+    g.fillStyle=color; for(let i=0;i<5;i++){ g.beginPath(); g.arc(mx-12+Math.sin(time*31+i*2)*9,surface-Math.abs(Math.sin(time*24+i))*8,1.7,0,7); g.fill(); } }
+  prDraw(g,n,x,y,h,rot,Math.min(1,a*2.5)); }
+/* 재료 넣기 화면: 누르는 동안 병이 기울어 따라지고, 얼음·과일은 떨어져요 */
+function prBuild(host,glass,reg){
+  host.innerHTML='<canvas class="prcv" width="520" height="600" style="height:min(56vh,250px);width:calc(min(56vh,250px)*.867)"></canvas>';
+  const c=host.firstChild, g=c.getContext('2d'); let layers=[], shown=[], items=[], falls=[], src=null, col='#fff', until=0, a=0;
+  const now=()=>performance.now()/1000;
+  gLoop(reg,dt=>{ const t=now(); g.setTransform(2,0,0,2,0,0); g.clearRect(0,0,260,300);
+    const active=t<until; a=prCl(a+(active?dt*6:-dt*5),0,1);
+    layers.forEach((l,i)=>{ if(!shown[i]||shown[i][0]!==l[0]) shown[i]=[l[0],0]; shown[i][1]+=(l[1]-shown[i][1])*Math.min(1,dt*(a>.8||!active?5:0)); }); shown.length=layers.length;
+    const H=glass==='hb'?190:glass==='mug'?172:160, fizz=shown.some(l=>l[0]===ING.soda[2]||l[0]===ING.gingerbeer[2]);
+    const q=prGlass(g,glass,105,294,H,shown,{t,wave:a>.8?3:1,fizz,items});
+    falls=falls.filter(f=>{ f.v+=1500*dt; f.y+=f.v*dt; const k=H/PR.S[glass][3], end=294-H/2+f.ey*k; if(f.y>=end){ if(f.stay){ items.push({n:f.n,x:f.x,y:f.ey,h:f.h,a:f.a}); if(items.length>7) items.shift(); } return false; } prDraw(g,f.n,105+f.x*k,f.y,f.h*k,f.a+f.y*.01); return true; });
+    if(a>0&&src) prPour(g,src,a,q.mid+14,q.T-26,src==='jigger'||src==='honey'||src==='mug'?96:132,col,q.surface,t); });
+  const drop=(k,stay)=>{ const m=PR_GL[glass], n=PR_KEY[k], i=items.length+falls.length; falls.push({n,x:(m[0]+m[1])/2+[-18,18,-2,22,-24,6][i%6],y:-10,v:0,ey:m[3]-30-(i%4)*34,h:n==='herb'?80:64,a:(i%3-1)*.35,stay}); };
+  return { set(order,have,full){ layers=order.filter(k=>k!=='ice'&&k!=='herb').map(k=>[ING[k][2],have[k]/full*.86]); if(!order.length){ items=[]; falls=[]; shown=[]; } },
+    add(k){ if(k==='ice'||k==='herb'){ drop(k,true); return; } if(k==='hallabong'||k==='cheonggyul'){ drop(k,false); return; }
+      src=PR_KEY[k]||(k==='bitters'?'jigger':'mug'); col=k==='soda'?'rgba(225,244,255,.95)':ING[k][2]; until=now()+.75; } }; }
+/* 꾹 누르면 계속 넣어요 */
+function prHold(btn,fn,reg){ let tm=0; const stop=()=>{ clearInterval(tm); tm=0; }; btn.classList.add('prhold');
+  btn.addEventListener('pointerdown',e=>{ e.preventDefault(); stop(); if(fn()!==false) tm=setInterval(()=>{ if(!btn.isConnected||fn()===false) stop(); },650); });
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>btn.addEventListener(n,stop)); btn.addEventListener('contextmenu',e=>e.preventDefault());
+  btn.addEventListener('click',e=>{ if(e.detail===0) fn(); }); window.addEventListener('pointerup',stop); reg(()=>{ stop(); window.removeEventListener('pointerup',stop); }); }
+/* 브런치: 접시에 쌓고, 팬에서 뒤집어요 */
+function prBrunch(c,stack,pan,reg){
+  const g=c.getContext('2d'), P=[[0,0,86],[-34,-14,58],[36,-14,58],[2,-28,54],[-54,6,46],[56,6,46],[0,-42,46],[-24,-40,40]]; let flipT=-9, born=[];
+  const now=()=>performance.now()/1000;
+  gLoop(reg,dt=>{ if(!c.isConnected) return; const t=now(); g.setTransform(2,0,0,2,0,0); g.clearRect(0,0,360,180);
+    if(pan){ const f=g.createRadialGradient(150,170,4,150,170,95); f.addColorStop(0,'rgba(255,140,30,.85)'); f.addColorStop(1,'rgba(255,80,0,0)'); g.fillStyle=f; g.fillRect(50,110,200,70); prDraw(g,'pan',205,128,128); }
+    else prDraw(g,'plate',180,132,106);
+    const cx=pan?172:180, u=prCl((t-flipT)/.6,0,1), lift=Math.sin(u*Math.PI)*78, sq=u>0&&u<1?Math.max(.12,Math.abs(Math.cos(u*Math.PI))):1;
+    g.save(); g.translate(cx,(pan?112:116)-lift); g.scale(1,sq);
+    stack.forEach((k,i)=>{ if(born[i]==null) born[i]=t; const [x,y,h]=P[i%P.length], d=prCl((t-born[i])/.35,0,1), fall=-(1-d*d)*120, n=PR_BR[k];
+      if(n) prDraw(g,n,x,y+fall,n==='cactus'||n==='honey'?h*.85:h*.8); else { g.font=`${Math.round(h*.62)}px sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(BI[k][1],x,y+fall); } });
+    g.restore();
+    if(pan){ for(let i=0;i<4;i++){ const v=(t*.7+i*.27)%1; g.strokeStyle=`rgba(255,255,255,${.45*(1-v)})`; g.lineWidth=4; g.lineCap='round'; const x=112+i*40; g.beginPath(); g.moveTo(x,92-v*50); g.quadraticCurveTo(x-11,78-v*50,x,64-v*50); g.stroke(); }
+      for(let i=0;i<10;i++){ const v=(t*2.3+i*.17)%1; g.fillStyle=`rgba(255,235,160,${1-v})`; g.beginPath(); g.arc(104+i*15,126-Math.sin(v*3.14)*14,1.6,0,7); g.fill(); } } });
+  return { flip(){ flipT=now(); } }; }
 function ckIce(st,r,ctx,done){
   st.innerHTML=`<p class="sub">잔에 넣을 얼음을 골라요.</p><div class="opts"><button class="opt" id="i1">${ui('t_ice',34)} <b>기본 얼음</b><br><small>무료 · 무난하게 시원해요</small></button><button class="opt" id="i2">${ui('t_ice',34)} <b>현무암 큐브</b> (💰3)<br><small>오래 안 녹아요 · 완성도 +8% · 솜씨 보너스 +3</small></button></div>`;
   $('#i1').onclick=()=>{ tone(900,.08,'sine',.08); done(null); };
   $('#i2').onclick=()=>{ if(SAVE.coins<3){ toast('코인이 부족해요'); return; } SAVE.coins-=3; save(); hud(); ctx.basalt=true; tone(300,.12,'square',.06); done(null); };
 }
-function ckBuild(st,r,ctx,done){
+function ckBuild(st,r,ctx,done,reg){
   const have={}, order=[]; const total=Object.values(r.ing).reduce((a,b)=>a+b,0), scale=total+4;
   st.innerHTML=`<div class="need">레시피: ${Object.entries(r.ing).map(([k,n])=>`${ING[k][1]}${ING[k][0]} ${n}`).join(' · ')}</div>
-    <div class="bart"><div class="glassbox"><div class="glass" id="gl"></div></div></div><div class="bar" id="bgz"><div class="zone" style="left:${(total-.5)/scale*100}%;width:${100/scale}%"></div><div class="mark" id="bmk" style="left:0"></div></div><div class="msg" id="m">재료를 눌러 한 번에 1칸씩 부어요 · 초록 칸이 딱 맞는 양이에요</div>
-    <div class="ings">${Object.keys(ING).map(k=>`<button class="ing" data-k="${k}"><i>${ico(k,38)}</i>${ING[k][0]}<b id="c_${k}"></b><small id="s_${k}" style="display:block;font-size:10px;opacity:.7"></small></button>`).join('')}</div>
+    <div class="bart" id="gl"></div><div class="bar" id="bgz"><div class="zone" style="left:${(total-.5)/scale*100}%;width:${100/scale}%"></div><div class="mark" id="bmk" style="left:0"></div></div><div class="msg" id="m">재료를 꾹 누르면 따라져요 · 초록 칸이 딱 맞는 양이에요</div>
+    <div class="ings">${Object.keys(ING).map(k=>`<button class="ing" data-k="${k}"><i>${prIco(k)}</i>${ING[k][0]}<b id="c_${k}"></b><small id="s_${k}" style="display:block;font-size:10px;opacity:.7"></small></button>`).join('')}</div>
     <div class="row"><button class="b alt" id="rs">비우기</button><button class="b" id="dn">다 부었어요 ▶</button></div>`;
-  const draw=()=>{ const sum=order.reduce((a,k)=>a+have[k],0), foam=sum>total+1; $('#gl').innerHTML=(foam?'<div class="foam"></div>':'')+order.map(k=>`<div style="height:${Math.min(100,have[k]/Math.max(total,sum)*100)}%;background:${ING[k][2]}"></div>`).join('');
-    $('#bmk').style.left=`calc(${Math.min(1,sum/scale)*100}% - 2px)`; $('#m').textContent=foam?'🫧 거품 경고! 너무 많이 부었어요':'재료를 눌러 한 번에 1칸씩 부어요 · 초록 칸이 딱 맞는 양이에요';
+  const sc=prBuild($('#gl'),prGlassOf(r),reg);
+  const draw=()=>{ const sum=order.reduce((a,k)=>a+have[k],0), foam=sum>total+1; sc.set(order,have,Math.max(total,sum));
+    $('#bmk').style.left=`calc(${Math.min(1,sum/scale)*100}% - 2px)`; $('#m').textContent=foam?'🫧 거품 경고! 너무 많이 부었어요':'재료를 꾹 누르면 따라져요 · 초록 칸이 딱 맞는 양이에요';
     Object.keys(ING).forEach(k=>{ $('#c_'+k).textContent=have[k]||''; $('#s_'+k).textContent=INF[k]?'∞':'재고 '+(stockOf(k)-(have[k]||0)); }); };
   draw();
-  st.querySelectorAll('.ing').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if((have[k]||0)>=(r.ing[k]||0)+3) return; if(!INF[k]&&(have[k]||0)>=stockOf(k)){ toast('재료가 부족해요 🧺 창고에서 구해 오세요'); return; } if(!have[k]){ have[k]=0; order.push(k); } have[k]++; tone(k==='ice'?1200:500+Math.random()*200,.08,'sine',.07); draw(); });
+  st.querySelectorAll('.ing').forEach(b=>prHold(b,()=>{ const k=b.dataset.k; if((have[k]||0)>=(r.ing[k]||0)+3) return false; if(!INF[k]&&(have[k]||0)>=stockOf(k)){ toast('재료가 부족해요 🧺 창고에서 구해 오세요'); return false; } if(!have[k]){ have[k]=0; order.push(k); } have[k]++; tone(k==='ice'?1200:500+Math.random()*200,.08,'sine',.07); sc.add(k); draw(); },reg));
   $('#rs').onclick=()=>{ for(const k in have) delete have[k]; order.length=0; draw(); };
   $('#dn').onclick=()=>{ if(!order.length) return; let diff=0; Object.keys(ING).forEach(k=>{ diff+=Math.abs((have[k]||0)-(r.ing[k]||0)); });
     const sum=order.reduce((a,k)=>a+have[k],0), foam=sum>total+2; order.forEach(k=>{ if(!INF[k]) SAVE.pantry[k]=Math.max(0,stockOf(k)-have[k]); }); save();
@@ -3024,20 +3093,24 @@ function ckGlass(g,level,col,tgt){
 function ckPour(st,r,ctx,done,reg){
   const {c,g}=gcanvas(st,'누르고 있으면 잔이 차요 (버튼 · 스페이스 · 마우스). 초록 선 근처에서 놓으세요!','#2a1c12');
   st.insertAdjacentHTML('beforeend',`<button class="b ckbtn big" id="hold">${ui('t_pour',26)} POUR 누르고 있기</button>`);
-  const col=ckColor(r), target=.6+Math.random()*.2; let level=0,hold=false,ended=false,res='';
+  c.style.cssText+=';width:min(100%,calc(34vh*1.6));height:auto;margin:0 auto;display:block'; const col=ckColor(r), target=.6+Math.random()*.2; let level=0,hold=false,ended=false,res='',tilt=0;
+  const gn=prGlassOf(r), key=Object.keys(r.ing).filter(k=>!['ice','hot'].includes(k)).sort((a,b)=>r.ing[b]-r.ing[a])[0], src=PR_KEY[key]&&!['ice','herb','halla','lime'].includes(PR_KEY[key])?PR_KEY[key]:key==='hallabong'||key==='cheonggyul'?'gamS':'jigger';
   const fin=()=>{ if(ended) return; ended=true; hold=false; const sc=level>=1?0:Math.max(0,1-Math.abs(level-target)/.25); res=level>=1?'넘쳤어요!':sc>.85?'딱 좋아요!':sc>.5?'조금 아쉬워요':'많이 빗나갔어요'; tone(sc>.5?600:150,.2,'sine',.1); setTimeout(()=>done(sc),900); };
   const on=e=>{ if(!ended){ hold=true; } }, off=()=>{ if(hold&&!ended) fin(); hold=false; };
   const kd=e=>{ if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) on(); } }, ku=e=>{ if(e.code==='Space') off(); };
   $('#hold').addEventListener('pointerdown',on); c.addEventListener('pointerdown',on); window.addEventListener('pointerup',off); window.addEventListener('keydown',kd); window.addEventListener('keyup',ku);
   reg(()=>{ window.removeEventListener('pointerup',off); window.removeEventListener('keydown',kd); window.removeEventListener('keyup',ku); });
   const stop=gLoop(reg,dt=>{ if(hold&&!ended){ level=Math.min(1,level+dt*.42); if(level>=1) fin(); }
-    g.clearRect(0,0,320,200); ckGlass(g,level,col,target); if(hold&&!ended){ g.strokeStyle=col; g.lineWidth=5; g.beginPath(); g.moveTo(160,0); g.lineTo(160,180-150*level); g.stroke(); }
+    g.clearRect(0,0,320,200); const tm=performance.now()/1000; tilt=prCl(tilt+(hold&&!ended?dt*7:-dt*5),0,1);
+    const q=prGlass(g,gn,135,197,138,[[col,level*.9]],{t:tm,wave:hold?3:1,fizz:!!(r.ing.soda||r.ing.gingerbeer),items:r.ing.ice?[{n:'ice',x:-18,y:40,h:64,a:.2},{n:'ice',x:20,y:8,h:64,a:-.3}]:[]});
+    const ty=q.B-q.IH*target*.9; g.setLineDash([6,4]); g.strokeStyle='#6adf7a'; g.lineWidth=3; g.beginPath(); g.moveTo(q.L-14,ty); g.lineTo(q.R+14,ty); g.stroke(); g.setLineDash([]);
+    if(tilt>0) prPour(g,src,tilt,q.mid+10,q.T-14,96,col,q.surface,tm);
     gt(res||`수위 ${Math.round(level*100)}%`); });
 }
 function ckStir(st,r,ctx,done,reg){
   st.innerHTML=`<p class="sub" style="margin:2px;text-align:center;font-size:11px">켜진 쪽 버튼을 번갈아 눌러 저어요! (잔을 손가락으로 빙글 돌려도 돼요 · 스페이스 키도 가능) <b id="lrs"></b></p><div class="lrw"><button class="tp on" id="lb">◀<small>왼쪽</small></button><canvas id="lc" width="230" height="230"></canvas><button class="tp off" id="rb">▶<small>오른쪽</small></button></div>`;
   const c=$('#lc'), g=c.getContext('2d'), lb=$('#lb'), rb=$('#rb');
-  const A=ckColor(r), B=ckColor2(r), need=Math.PI*2*3; let total=0,last=null,T=10,ended=false,rot=0,side=0;
+  const A=ckColor(r), B=ckColor2(r), need=Math.PI*2*3; let total=0,last=null,T=10,ended=false,rot=0,side=0,spin=0;
   const fin=()=>{ if(ended) return; ended=true; const sc=Math.min(1,total/need); chord([392,494],.4); setTimeout(()=>done(sc),700); };
   const setSide=()=>{ lb.className='tp '+(side===0?'on':'off'); rb.className='tp '+(side===1?'on':'off'); };
   const hit=s=>{ if(ended) return; if(s===side){ total+=.8; side=1-side; setSide(); tone(side?420:520,.05,'sine',.06); } else tone(150,.05,'square',.04); };
@@ -3048,34 +3121,33 @@ function ckStir(st,r,ctx,done,reg){
   const up=()=>{ last=null; }; window.addEventListener('pointerup',up);
   reg(()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('keydown',kd); });
   gLoop(reg,dt=>{ if(ended) return; T-=dt; const pr=Math.min(1,total/need); rot+=dt*(1+pr*5);
-    g.clearRect(0,0,230,230); g.save(); g.translate(115,115); g.scale(230/320,230/320); g.translate(-160,-100);
-    g.fillStyle=A; g.beginPath(); g.arc(160,100,80,0,7); g.fill();
-    g.save(); g.beginPath(); g.arc(160,100,80,0,7); g.clip(); g.fillStyle=B; g.globalAlpha=.25+pr*.65; for(let i=0;i<4;i++){ g.beginPath(); g.moveTo(160,100); g.arc(160,100,90,rot+i*Math.PI/2,rot+i*Math.PI/2+Math.PI/4+pr*.5); g.fill(); } g.restore();
-    g.strokeStyle='rgba(255,255,255,.7)'; g.lineWidth=4; g.beginPath(); g.arc(160,100,80,0,7); g.stroke();
-    g.font='30px sans-serif'; g.textAlign='center'; g.fillText('🥄',160+Math.cos(rot*2)*40,108+Math.sin(rot*2)*40); g.restore();
+    g.clearRect(0,0,230,230); spin+=(total*1.3-spin)*Math.min(1,dt*9); const moving=Math.abs(total*1.3-spin)>.08;
+    prGlass(g,prGlassOf(r)==='mug'?'mug':prGlassOf(r)==='hb'?'hb':'rocks',115,222,188,[[A,.62*(1-pr*.8)],[B,.62*pr*.8]],{t:performance.now()/1000,wave:moving?5:1,swirl:moving,fizz:!!(r.ing.soda||r.ing.gingerbeer),items:r.ing.ice?[{n:'ice',x:-24,y:44,h:66,a:.2},{n:'ice',x:22,y:6,h:66,a:-.3}]:[]});
+    prDraw(g,'spoon',128+Math.cos(spin)*20,84+Math.sin(spin)*6,112,-.84+Math.cos(spin)*.16);
     $('#lrs').textContent=` ⏱ ${Math.max(0,Math.ceil(T))}초 · 섞임 ${Math.round(pr*100)}%`; if(pr>=1||T<=0) fin(); });
 }/* 시안 이미지(img/ckui.webp 1344x756)에서 잘라 쓰는 일러스트 */
 const CKART={shaker:[350,250,230,340],ice:[760,462,130,160],bottle:[895,305,110,265],board:[915,470,260,175]};
 function ckArt(n,h,id){ const d=CKART[n], s=h/d[3], w=d[2]*s; return `<div ${id?`id="${id}" `:''}class="ckart" style="width:${w.toFixed(0)}px;height:${h}px;background:url(img/ckui.webp) -${(d[0]*s).toFixed(1)}px -${(d[1]*s).toFixed(1)}px/${(1344*s).toFixed(1)}px ${(756*s).toFixed(1)}px"></div>`; }
 function ckShake(st,r,ctx,done,reg){
   const R=46, C=2*Math.PI*R;
-  st.innerHTML=`<p class="sub" style="margin:2px">셰이커를 흔들어요! 연타 · 스페이스 · 마우스 드래그 · 폰 흔들기</p>
-   <div class="shk"><div class="shL">${ckArt('shaker',Math.min(150,Math.round(innerHeight*.34)),'shart')}</div>
+  st.innerHTML=`<p class="sub" style="margin:2px">셰이커를 손가락으로 잡고 좌우로 흔들어요! 연타 · 폰 흔들기도 돼요</p>
+   <div class="shk"><div class="shL">${prArt('shaker',100,Math.min(160,Math.round(innerHeight*.38)),'shart','prart')}</div>
    <div class="shM"><svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="${R}" fill="#14202b" stroke="#2c3e50" stroke-width="12"/><circle id="shring" cx="60" cy="60" r="${R}" fill="none" stroke="#e89a2e" stroke-width="12" stroke-dasharray="0 ${C}" transform="rotate(-90 60 60)" stroke-linecap="round"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="#ffe27a" stroke-width="3" stroke-dasharray="${(C*.15).toFixed(1)} ${C}" stroke-dashoffset="${(-C*.85).toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="34" text-anchor="middle" font-size="9" fill="#ffe27a">PERFECT</text><text x="60" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">SHAKE</text><text x="60" y="78" text-anchor="middle" font-size="10" fill="#cfd8e0">쉐이크!</text></svg><div id="shpct" style="color:#ffb340;font-weight:700;font-size:13px">0%</div></div>
-   <div class="shR">${ckArt('ice',Math.min(90,Math.round(innerHeight*.2)))}<small>${ctx.basalt?'현무암 아이스 큐브':'기본 얼음'}</small></div></div>
-   <div class="shb"><div class="tmr"><small>연타하여 쉐이킹! (Tap to Shake!)</small><div class="bar2"><i id="shtm"></i></div></div><button class="b ckbtn big" id="shk">SHAKE! 흔들기</button><span style="opacity:.7">OR</span><div id="shdrag" class="ckbtn dragbox">${ui('t_shake',28)}<small>위아래로<br>드래그</small></div></div>`;
-  let gauge=0,peak=0,T=9,ended=false,lastY=null,dir=0,lastM=0;
+   <div class="shR">${prArt('ice',80,Math.min(80,Math.round(innerHeight*.18)))}<small>${ctx.basalt?'현무암 아이스 큐브':'기본 얼음'}</small></div></div>
+   <div class="shb"><div class="tmr"><small>연타하여 쉐이킹! (Tap to Shake!)</small><div class="bar2"><i id="shtm"></i></div></div><button class="b ckbtn big" id="shk">SHAKE! 흔들기</button><span style="opacity:.7">OR</span><div id="shdrag" class="ckbtn dragbox">${ui('t_shake',28)}<small>좌우로<br>흔들기</small></div></div>`;
+  let gauge=0,peak=0,T=9,ended=false,lastY=null,lastX=0,x0=0,y0=0,dir=0,lastM=0;
   const art=$('#shart'), ring=$('#shring'), pct=$('#shpct'), tm=$('#shtm');
   const add=v=>{ if(ended) return; gauge=Math.min(1,gauge+v); peak=Math.max(peak,gauge); if(gauge>=1) setTimeout(fin,0); art.classList.remove('shake'); void art.offsetWidth; art.classList.add('shake'); tone(300+gauge*500,.03,'square',.04); };
   const fin=()=>{ if(ended) return; ended=true; chord([330,440],.4); setTimeout(()=>done(Math.min(1,peak)),700); };
-  const drag=e=>{ if(lastY==null) return; const y=e.clientY, dy=y-lastY; if(Math.abs(dy)>14){ const d=dy>0?1:-1; if(d!==dir){ add(.05); dir=d; } lastY=y; } };
-  const dn=e=>{ lastY=e.clientY; dir=0; };
+  const drag=e=>{ if(lastY==null) return; const tx=prCl(e.clientX-x0,-70,70), ty=prCl(e.clientY-y0,-34,34); art.style.transform=`translate(${tx}px,${ty}px) rotate(${prCl(tx*.4,-28,28)}deg)`;
+    const mx=e.clientX-lastX, my=e.clientY-lastY, v=Math.abs(mx)>=Math.abs(my)?mx:my; if(Math.abs(v)>14){ const d=v>0?1:-1; if(d!==dir){ add(.05); dir=d; } lastX=e.clientX; lastY=e.clientY; } };
+  const dn=e=>{ e.preventDefault(); x0=lastX=e.clientX; y0=lastY=e.clientY; dir=0; try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(_){} };
   [art,$('#shdrag')].forEach(el=>{ el.addEventListener('pointerdown',dn); el.addEventListener('pointermove',drag); });
-  const up=()=>{ lastY=null; }; window.addEventListener('pointerup',up);
+  const up=()=>{ lastY=null; art.style.transform=''; }; window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
   $('#shk').addEventListener('pointerdown',()=>add(.07));
   const kd=e=>{ if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) add(.07); } }; window.addEventListener('keydown',kd);
   const dm=e=>{ const a=e.accelerationIncludingGravity; if(!a) return; const m=Math.hypot(a.x||0,a.y||0,a.z||0), now=performance.now(); if(Math.abs(m-9.8)>9&&now-lastM>120){ lastM=now; add(.06); } }; window.addEventListener('devicemotion',dm);
-  reg(()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('keydown',kd); window.removeEventListener('devicemotion',dm); });
+  reg(()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('pointercancel',up); window.removeEventListener('keydown',kd); window.removeEventListener('devicemotion',dm); });
   gLoop(reg,dt=>{ if(ended) return; T-=dt; gauge=Math.max(0,gauge-dt*.1);
     ring.setAttribute('stroke-dasharray',`${(C*gauge).toFixed(1)} ${C}`); ring.setAttribute('stroke',gauge>=.85?'#5DCAA5':'#e89a2e'); pct.textContent=Math.round(gauge*100)+'%'+(gauge>=.85?' PERFECT!':''); tm.style.width=Math.max(0,T/9*100)+'%';
     if(gauge>=1||T<=0) fin(); });
@@ -3119,16 +3191,17 @@ function ckTaste(have,method,gi){
   const name=`${have.whisky||have.omegi?'':'무알콜 '}${ING[topK][0].replace(/즙| 시럽/g,'')} ${style}`; const emo=style==='하이볼'?'🥂':style==='토디'?'♨️':style==='사워'?'🍋':style==='스매시'?'🌿':'🍸';
   const desc=`첫 향은 ${ar.length?ar.join(', ')+'이':'은은한 향이'} 먼저 올라와요. 입안에서는 ${mouth.join(' → ')} 순서로 느껴지고, 끝맛은 ${fin}.`;
   return {name,emo,desc,note,score,T}; }
-function ckFreeBuild(st,ctx,done){
+function ckFreeBuild(st,ctx,done,reg){
   const have={}, order=[]; const MAXT=12;
-  st.innerHTML=`<p class="sub" style="margin:2px">마음에 드는 재료를 마음껏 섞어 보세요. (최대 ${MAXT}칸)</p><div class="glassbox"><div class="glass" id="gl"></div></div><div class="msg" id="m"></div>
-    <div class="ings">${Object.keys(ING).filter(k=>k!=='ice').map(k=>`<button class="ing" data-k="${k}"><i>${ico(k,38)}</i>${ING[k][0]}<b id="c_${k}"></b><small id="s_${k}" style="display:block;font-size:10px;opacity:.7"></small></button>`).join('')}</div>
+  st.innerHTML=`<p class="sub" style="margin:2px;grid-column:1/3">마음에 드는 재료를 마음껏 섞어 보세요. (최대 ${MAXT}칸)</p><div class="bart" id="gl"></div><div class="msg" id="m"></div>
+    <div class="ings">${Object.keys(ING).filter(k=>k!=='ice').map(k=>`<button class="ing" data-k="${k}"><i>${prIco(k)}</i>${ING[k][0]}<b id="c_${k}"></b><small id="s_${k}" style="display:block;font-size:10px;opacity:.7"></small></button>`).join('')}</div>
     <div class="row"><button class="b alt" id="rs">비우기</button><button class="b" id="dn">이대로 만들기 ▶</button></div>`;
   const tot=()=>order.reduce((a,k)=>a+have[k],0);
-  const draw=()=>{ const sum=tot(); $('#gl').innerHTML=order.map(k=>`<div style="height:${Math.min(100,have[k]/Math.max(MAXT/2,sum)*100)}%;background:${ING[k][2]}"></div>`).join(''); $('#m').textContent=sum?`${sum}/${MAXT}칸 · ${order.map(k=>ING[k][0]+' '+have[k]).join(' · ')}`:'재료를 눌러 한 번에 1칸씩 부어요';
+  const sc=prBuild($('#gl'),'hb',reg);
+  const draw=()=>{ const sum=tot(); sc.set(order,have,Math.max(MAXT/2,sum)); $('#m').textContent=sum?`${sum}/${MAXT}칸 · ${order.map(k=>ING[k][0]+' '+have[k]).join(' · ')}`:'재료를 꾹 누르면 따라져요';
     Object.keys(ING).filter(k=>k!=='ice').forEach(k=>{ $('#c_'+k).textContent=have[k]||''; $('#s_'+k).textContent=INF[k]?'∞':'재고 '+(stockOf(k)-(have[k]||0)); }); };
   draw();
-  st.querySelectorAll('.ing').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; if(tot()>=MAXT){ toast('잔이 가득 찼어요'); return; } if(!INF[k]&&(have[k]||0)>=stockOf(k)){ toast('재료가 부족해요 🧺 창고에서 구해 오세요'); return; } if(!have[k]){ have[k]=0; order.push(k); } have[k]++; tone(500+Math.random()*200,.08,'sine',.07); draw(); });
+  st.querySelectorAll('.ing').forEach(b=>prHold(b,()=>{ const k=b.dataset.k; if(tot()>=MAXT){ toast('잔이 가득 찼어요'); return false; } if(!INF[k]&&(have[k]||0)>=stockOf(k)){ toast('재료가 부족해요 🧺 창고에서 구해 오세요'); return false; } if(!have[k]){ have[k]=0; order.push(k); } have[k]++; tone(500+Math.random()*200,.08,'sine',.07); sc.add(k); draw(); },reg));
   $('#rs').onclick=()=>{ for(const k in have) delete have[k]; order.length=0; draw(); };
   $('#dn').onclick=()=>{ if(tot()<2){ toast('재료를 2칸 이상 넣어 주세요'); return; } order.forEach(k=>{ if(!INF[k]) SAVE.pantry[k]=Math.max(0,stockOf(k)-have[k]); }); save(); done({...have}); };
 }
@@ -3143,7 +3216,7 @@ function customGame(box,finish,setClean){
   const garnish=()=>show('가니쉬',st=>ckGarnish(st,r,ctx,sc=>{ ctx.scores.garnish=sc; setTimeout(end,300); },reg));
   const tech=m=>show(CK_NAME[m],st=>CK_STAGE[m](st,r,ctx,sc=>{ ctx.scores[m]=sc; setTimeout(garnish,300); },reg));
   const method=()=>show('기법 고르기',st=>ckMethod(st,m=>{ ctx.method=m; tech(m); }));
-  const free=()=>show('재료 섞기',st=>ckFreeBuild(st,ctx,have=>{ r.ing={...have}; if(!have.hot) r.ing.ice=1; ctx.have=have; method(); }));
+  const free=()=>show('재료 섞기',st=>ckFreeBuild(st,ctx,have=>{ r.ing={...have}; if(!have.hot) r.ing.ice=1; ctx.have=have; method(); },reg));
   const end=()=>{ runCl(); const tc=ckTaste(ctx.have,ctx.method,ctx.gidx); const vals=Object.values(ctx.scores), oa=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:.5; const f=Math.min(1,.5*tc.score+.5*oa+(ctx.basalt?.05:0)); const j=f>=.9?2:f>=.6?1:0, extra=[0,6,15][j]+(ctx.basalt?3:0);
     ach('cocktail'); ach('drink'); r.name=tc.name; r.emoji=tc.emo;
     const msg=`<div class="cutin${j===2?' p3':''}">${CK_JUDGE[j]} · ${CK_CUT[j]}</div>${tc.emo} <b>${tc.name}</b><br><small>${tc.desc}</small>${tc.note?`<br><small>💡 ${tc.note}</small>`:''}`;
@@ -3785,26 +3858,27 @@ function brunchGame(r,box,finish,setClean){
   const n=r.steps.length; let idx=0, mist=0, raf=0; const stack=[];
   const tiles=shuffle([...new Set(r.steps),...shuffle(Object.keys(BI).filter(k=>!r.steps.includes(k))).slice(0,9-new Set(r.steps).size)]);
   box.innerHTML=`<p class="sub">${r.story}</p><div class="need" id="ord"></div>
-    <div class="glassbox"><div class="glass" id="gl" style="width:150px;height:130px;border-radius:12px 12px 50px 50px"></div></div><div class="msg" id="m">레시피 순서대로 재료를 눌러요</div>
-    <div class="ings">${tiles.map(k=>`<button class="ing" data-k="${k}"><i>${ico(k,38)}</i>${BI[k][0]}</button>`).join('')}</div>`;
-  const draw=()=>{ $('#ord').innerHTML=r.steps.map((k,i)=>`${i<idx?'✅':i===idx?'👉':'⬜'} ${BI[k][0]}`).join(' → ');
-    $('#gl').innerHTML=stack.map(k=>`<div style="height:${Math.min(100/ n,26)}%;min-height:14px;background:${BI[k][2]};border-top:2px solid rgba(0,0,0,.08)"></div>`).join(''); };
+    <canvas class="prcv" id="brcv" width="720" height="360" style="height:min(34vh,150px);width:calc(min(34vh,150px)*2)"></canvas><div class="msg" id="m">레시피 순서대로 재료를 눌러요</div>
+    <div class="ings">${tiles.map(k=>`<button class="ing" data-k="${k}"><i>${PR_BR[k]?prArt(PR_BR[k],44,38):ico(k,38)}</i>${BI[k][0]}</button>`).join('')}</div>`;
+  const draw=()=>{ $('#ord').innerHTML=r.steps.map((k,i)=>`${i<idx?'✅':i===idx?'👉':'⬜'} ${BI[k][0]}`).join(' → '); };
   draw();
+  const cl=[], reg=fn=>cl.push(fn), runCl=()=>cl.splice(0).forEach(f=>{ try{ f(); }catch(e){} }); setClean(()=>{ runCl(); cancelAnimationFrame(raf); });
+  prBrunch($('#brcv'),stack,false,reg);
   box.querySelectorAll('.ing').forEach(b=>b.onclick=()=>{ const k=b.dataset.k;
     if(k===r.steps[idx]){ stack.push(k); idx++; tone(520+idx*60,.1,'sine',.08); $('#m').textContent=`좋아요! (${idx}/${n})`; draw(); if(idx>=n) setTimeout(cook,500); }
     else { mist++; tone(130,.2,'triangle',.1); $('#m').textContent='앗, 순서가 달라요! 레시피를 확인해요'; } });
   function cook(){
-    let round=0,hits=0,pos=0,zone,w,waiting=false; const R=2,t0=performance.now(); const verb=r.id==='latte'||r.id==='omegi'?'마무리':'굽기';
+    let round=0,hits=0,pos=0,zone,w,waiting=false,fx=null; const R=2,t0=performance.now(); const verb=r.id==='latte'||r.id==='omegi'?'마무리':'굽기';
     const setup=()=>{ w=Math.max(.16,.26-round*.05); zone=rnd(.05,.95-w); waiting=false;
-      box.innerHTML=`<p class="sub">재료가 모두 올라갔어요! ${verb} ${round+1}/${R} — 초록 구간에서 눌러 주세요.</p><div class="glassbox"><div class="glass" style="width:150px;height:130px;border-radius:12px 12px 50px 50px">${stack.map(k=>`<div style="height:${Math.min(100/n,26)}%;min-height:14px;background:${BI[k][2]}"></div>`).join('')}</div></div>
+      runCl(); box.innerHTML=`<p class="sub">${verb} ${round+1}/${R} — 초록 구간에서 ${verb==='굽기'?'팬을 위로 쓸어 올려 뒤집어요':'눌러 주세요'}.</p><canvas class="prcv" id="brcv" width="720" height="360" style="height:min(34vh,150px);width:calc(min(34vh,150px)*2)"></canvas>
         <div class="bar"><div class="zone" style="left:${zone*100}%;width:${w*100}%"></div><div class="mark" id="mk2"></div></div><div class="msg" id="m"></div><button class="b" id="hit">${verb} 🔥</button>`;
-      $('#hit').onclick=press; };
+      $('#hit').onclick=press; const cv=$('#brcv'); fx=prBrunch(cv,stack,verb==='굽기',reg); let sy=null; cv.addEventListener('pointerdown',e=>{ sy=e.clientY; try{ cv.setPointerCapture(e.pointerId); }catch(_){} }); cv.addEventListener('pointerup',e=>{ if(sy!=null&&sy-e.clientY>24) press(); sy=null; }); };
     const loop=t=>{ pos=(1+Math.sin((t-t0)*.0026*(1+round*.25)))/2; const mk=$('#mk2'); if(mk) mk.style.left=`calc(${pos*100}% - 3px)`; raf=requestAnimationFrame(loop); };
-    const press=()=>{ if(waiting) return; waiting=true;
+    const press=()=>{ if(waiting) return; waiting=true; if(fx&&verb==='굽기') fx.flip();
       if(pos>=zone&&pos<=zone+w){ hits++; chord([392,523],.4); $('#m').textContent='✔ 지글지글, 딱 좋아요!'; } else { tone(150,.2,'triangle',.1); $('#m').textContent='✘ 살짝 아쉬워요'; }
       setTimeout(()=>{ if(closedGame) return; round++; if(round>=R){ cancelAnimationFrame(raf); const f=.7*Math.max(0,1-mist/(n+1))+.3*hits/R; serve(r.name); ach('brunch');
         finish(f,`${r.emoji} <b>${r.name}</b> 완성!<br>실수 ${mist}번 · ${verb} ${hits}/${R}<br><small>${r.tip}</small>`); } else setup(); },800); };
-    setup(); raf=requestAnimationFrame(loop); setClean(()=>cancelAnimationFrame(raf));
+    setup(); raf=requestAnimationFrame(loop);
   }
 }
 
