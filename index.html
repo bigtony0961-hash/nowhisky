@@ -463,8 +463,8 @@ const OBJ=[
  {id:'turn', name:'턴테이블', r:[6,20,7,21], stand:[6,19], act:()=>turntableMenu()},
  {id:'shelf', name:'위스키 선반', r:[13,8,13,12], stand:[9,10], fromSeat:['bar'], act:()=>whiskyBook()},
  {id:'bartA', name:'Jinsu', r:[11,8,12,9], stand:[9,9], fromSeat:['bar'], act:()=>PERF.on&&PERF.who===0?toast('Jinsu님은 지금 공연 중이에요 🥁'):talkTo(0)},
- {id:'bartB', name:'Dana', r:[11,10,12,10], stand:[9,10], fromSeat:['bar'], act:()=>PERF.on?toast('Dana님은 지금 공연 중이에요 🎤'):BT[1].wan?toast('Dana님은 잠깐 바 밖으로 나가 있어요 🌿'):talkTo(1)},
- {id:'bartC', name:'Rebecca', r:[11,11,12,12], stand:[9,11], fromSeat:['bar'], act:()=>BT[2].wan?toast('Rebecca님은 잠깐 바 밖으로 나가 있어요 🌿'):talkTo(2)},
+ {id:'bartB', name:'Dana', r:[11,10,12,10], stand:[9,10], fromSeat:['bar'], act:()=>PERF.on?toast('Dana님은 지금 공연 중이에요 🎤'):meetBt(1)},
+ {id:'bartC', name:'Rebecca', r:[11,11,12,12], stand:[9,11], fromSeat:['bar'], act:()=>meetBt(2)},
 ];
 OBJ.push(
  {id:'stairDown', name:'계단 · 1층으로', r:[6,1,7,3], stand:[3,2], act:()=>stairNav('down')},
@@ -1419,7 +1419,9 @@ BT.forEach((b,i)=>{ b.ch=makeChar(b.style); if(b.ch.parts&&b.ch.parts.head&&!b.c
   const cvn=document.createElement('canvas'); cvn.width=256; cvn.height=80; const g=cvn.getContext('2d');
   g.fillStyle='rgba(20,14,10,.78)'; g.beginPath(); if(g.roundRect) g.roundRect(8,10,240,60,30); else g.rect(8,10,240,60); g.fill(); g.lineWidth=3; g.strokeStyle='#D4A853'; g.stroke();
   g.fillStyle='#F7EBD3'; g.font='bold 34px "Noto Sans KR",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(b.name,128,41);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cvn),transparent:true,depthTest:false})); sp.scale.set(1.6,.5,1); sp.position.set(0,4.35,0); sp.renderOrder=10; b.ch.group.add(sp); });
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cvn),transparent:true,depthTest:false})); sp.scale.set(1.6,.5,1); sp.position.set(0,3.6,0); sp.renderOrder=10; b.ch.group.add(sp);
+  /* 머리 위 마름모: 바텐더를 따라다녀요 */
+  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.24),new THREE.MeshStandardMaterial({color:0x35e06a,emissive:0x0f8a3a,roughness:.25,flatShading:true})); gem.scale.set(1,1.55,1); gem.position.set(0,4.3,0); b.ch.group.add(gem); b.gem=gem; });
 /* ── Dana · Rebecca 는 가끔 가게 밖 테라스까지 산책해요 ── */
 const SPOTS_OUT=[ {pts:[[9.3,13.8],[9,9.5],[8.7,6.8]],face:Math.PI},{pts:[[9.3,13.8],[8.6,16.8]],face:null},{pts:[[9.3,13.8],[7.5,17.2],[4.6,17.2]],face:null},{pts:[[9.3,13.8],[9,9],[8.4,7.4],[5,7.2]],face:Math.PI} ]; let awayCnt=0;
 BT.forEach((b,i)=>{ b.wanT=i===1?18+Math.random()*10:i===2?45+Math.random()*15:1e9; b.wan=null; b.off=0; });
@@ -1600,10 +1602,10 @@ const tmpC=new THREE.Color(); let isDay=true, lightK=.5, nightK=0;
 const pick=new THREE.Group(); scene.add(pick);
 function hitbox(th,x,y,z,w,h,d){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false})); m.position.set(x,y,z); m.userData.thing=th; pick.add(m); }
 const MARK_Y={stageRug:2.4,convexMirror:3.9,fullMirror:2.9,door:3.3,door2:3.3,mirror:2.8,shopClothes:3.2,shopFood:4.0,panel:3.9,tree:4.9,lp:2.6,letters:2.4,turn:3.4,shelf:4.4,bartA:3.6,bartB:3.6,bartC:3.6,stairDown:3.4,stairUp:2.6,doorUp:8.8,wishWall:5.8,taxi:3.4};
-const markerTex=ctex(64,64,g=>{ g.strokeStyle='#ffcf7a'; g.lineWidth=5; g.beginPath(); g.arc(32,32,18,0,7); g.stroke(); g.fillStyle='#ffcf7a'; g.beginPath(); g.arc(32,32,6,0,7); g.fill(); });
+const markerTex=ctex(128,128,g=>{ g.strokeStyle='#3a2410'; g.lineWidth=16; g.beginPath(); g.arc(64,64,36,0,7); g.stroke(); g.strokeStyle='#ffcf7a'; g.lineWidth=10; g.stroke(); g.fillStyle='#ffcf7a'; g.beginPath(); g.arc(64,64,13,0,7); g.fill(); });
 OBJ.forEach(o=>{ const cx=(o.r[0]+o.r[2]+1)/2, cz=(o.r[1]+o.r[3]+1)/2;
   hitbox(o,cx,1.6,cz,o.r[2]-o.r[0]+1,3.2,o.r[3]-o.r[1]+1);
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:markerTex,transparent:true,depthTest:false})); s.scale.set(1.05,1.05,1); s.userData.thing=o; s.position.set(o.id==='shelf'?12.4:cx,MARK_Y[o.id]||2.5,cz); s.renderOrder=10; scene.add(s); o.marker=s; });
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:markerTex,transparent:true,depthTest:false})); s.scale.set(1.05,1.05,1); s.userData.thing=o; const at={taxi:[7.3,1.35,25.85],letters:[4.45,.62,5.8],tree:[2,2.1,9.7],lp:[6.75,1.5,5.75],turn:[7,2.3,21],stageRug:[6.5,.75,19],fullMirror:[8.7,2,5.3]}[o.id]; at?s.position.set(...at):s.position.set(o.id==='shelf'?12.4:cx,MARK_Y[o.id]||2.5,cz); s.renderOrder=10; scene.add(s); o.marker=s; });
 SEATS.forEach(s=>hitbox(s,s.x+.5,.9,s.y+.5,1,1.8,1));
 const SEAT_H={bar:1.15,table:.8,piano:.3+.7,drums:.3+.7};
 const FACE_ANG={d:0,u:Math.PI,r:Math.PI/2,l:-Math.PI/2};
@@ -1928,6 +1930,19 @@ function placeCamera(){ const cp=Math.cos(cam.pitch), ar=camera.aspect, D=cam.di
 
 /* ── 프레임 그리기 ── */
 let lastX=p.x/TS, lastZ=p.y/TS, faceAng=0, gyNow=0;
+/* 지금 있는 공간의 것만 그려요: 2층 복도 · 가게 안 · 길거리 · 1층과 계단은 한 평면에 이어져 있어서, 다른 공간의 물건·이름표·표시는 빼요.
+   visible 은 그대로 두고 레이어만 바꿔서 기존 숨김 처리와 섞이지 않아요 */
+let zcKey='', zcN=0; const zcBox=new THREE.Box3();
+function zoneCull(){
+  const x=p.x/TS, z=p.y/TS, open=DOORS.main.open;
+  const key=z<4?(x<9.6?(open?'door':'top'):(DOORS.rest.open?'rest1':'rest')):z<23.6?(open&&z<9?'door':DOORS.rest.open&&x>11&&z<8?'rest1':'in'):z<32.6?'street':'low';
+  if(key===zcKey&&(zcN++%5)) return; zcKey=key;
+  const R={top:[-9,4.2],rest:[-9,4.2],rest1:[-9,23.8],door:[-9,23.8],in:[3.8,23.8],street:[22.9,32.25],low:[31.8,80]}[key];
+  scene.updateMatrixWorld();
+  scene.traverse(o=>{ if(!(o.isMesh||o.isSprite||o.isLine||o.isPoints)||o.isInstancedMesh) return; const g=o.geometry; if(!g) return; if(!g.boundingBox) g.computeBoundingBox(); if(!g.boundingBox) return;
+    zcBox.copy(g.boundingBox).applyMatrix4(o.matrixWorld); const off=zcBox.max.z<R[0]||zcBox.min.z>R[1];
+    if(off){ if(o.userData.zm==null){ o.userData.zm=o.layers.mask; o.layers.set(31); } } else if(o.userData.zm!=null){ o.layers.mask=o.userData.zm; o.userData.zm=null; } });
+}
 function fadeWalls(){ const cp=camera.position, pz=p.y/TS, px0=p.x/TS;
   { const showS=(pz<4.6&&px0<9.6)||(DOORS.main.open&&pz<9); if(window.STRIP_OBJS&&window.__stripShow!==showS){ window.__stripShow=showS; STRIP_OBJS.forEach(o=>{ o.visible=showS; }); } }   // 가게 안에 있을 땐 계단 복도 물건(계단·신청곡·간판)을 숨겨요
   walls.forEach(w=>{ let fade=false;
@@ -1958,9 +1973,11 @@ function drinkPose(ch,dt){ const P=ch.parts; DRINK.t+=dt; const t=DRINK.t, T=3.8
     let ta; if(mv) ta=vz>0?0:Math.PI; else { const px=p.x/TS-12.42, pz=p.y/TS-(b.z+dz); ta=Math.hypot(px,pz)<9?Math.atan2(px,pz):-Math.PI/2; ta=-Math.PI/2+Math.max(-1.1,Math.min(1.1,Math.atan2(Math.sin(ta+Math.PI/2),Math.cos(ta+Math.PI/2)))); }
     let d=ta-b.fy; d=Math.atan2(Math.sin(d),Math.cos(d)); b.fy+=d*Math.min(1,dt*5); b.ch.group.rotation.y=b.fy;
     const sh=!mv&&Math.sin(t*.7+i*2.1)>.8; animChar(b.ch,t,{moving:mv,seated:false,pose:'stand',glass:false}); b.ch.group.position.y=.6+(mv?0:Math.sin(t*1.6+i)*.02); if(sh) b.ch.parts.armR.rotation.x=-1.2+Math.sin(t*30)*.35; });
+  pick.children.forEach(h=>{ const o=h.userData.thing; if(o&&o.id in BART){ const b=outBt(o); if(b){ h.position.x=b.ch.group.position.x; h.position.z=b.ch.group.position.z; } else h.position.set((o.r[0]+o.r[2]+1)/2,1.6,(o.r[1]+o.r[3]+1)/2); } });
+  BT.forEach((b,i)=>{ if(b.gem){ b.gem.rotation.y=t*1.8-b.ch.group.rotation.y; b.gem.position.y=4.3+Math.sin(t*2.5+i)*.09; b.gem.visible=!photo; } });
   // 문
   Object.values(DOORS).forEach(d=>{ d.anim+=((d.open?1:0)-d.anim)*Math.min(1,dt*9); d.leaves.forEach(l=>{ l.g.rotation.y=l.s*d.anim*Math.PI/2; }); });
-  const pzT=p.y/TS, pxT=p.x/TS, zoneOf=(x,z)=>z<4?(x<9?0:3):z<23?1:2; OBJ.forEach(o=>{ if(o.marker){ const oz=(o.r[1]+o.r[3]+1)/2, ox=(o.r[0]+o.r[2]+1)/2; const sameZone=o.door?(o.id==='door2'?(pzT<4&&pxT>=9)||pzT>=4&&pzT<23:(pzT<23)):(zoneOf(ox,oz)===zoneOf(pxT,pzT)&&o.id!=='shopClothes'&&o.id!=='shopFood'); o.marker.visible=sameZone&&!(o.door&&o.door.open)&&!photo; o.marker.material.opacity=.5+.4*Math.sin(t*3); } });
+  const pzT=p.y/TS, pxT=p.x/TS, zoneOf=(x,z)=>z<4?(x<9?0:3):z<23?1:2; OBJ.forEach(o=>{ if(o.marker){ const oz=(o.r[1]+o.r[3]+1)/2, ox=(o.r[0]+o.r[2]+1)/2; const sameZone=o.door?(o.id==='door2'?(pzT<4&&pxT>=9)||pzT>=4&&pzT<23:(pzT<23)):(zoneOf(ox,oz)===zoneOf(pxT,pzT)&&o.id!=='shopClothes'&&o.id!=='shopFood'); o.marker.visible=sameZone&&!(o.door&&o.door.open)&&!photo&&!(o.id in BART); o.marker.material.opacity=.5+.4*Math.sin(t*3); } });
   // 불빛 애니메이션
   flames.forEach((f,i)=>{ f.scale.set(1+.1*Math.sin(t*7+i),1.5+.4*Math.sin(t*9+i*2),1+.1*Math.sin(t*7+i)); });
   bulbs.forEach((b0,i)=>{ b0.scale.setScalar(.75+.5*Math.abs(Math.sin(t*2.4+i*1.3))); });
@@ -1975,7 +1992,7 @@ function drinkPose(ch,dt){ const P=ch.parts; DRINK.t+=dt; const t=DRINK.t, T=3.8
   else if(DRINK.on){ if(DRINK.ang===undefined||DRINK.ang===null){ let best=null, rr=3.2; for(const R of [3.2,2.5,1.9]){ for(const o of [0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1,Math.PI]){ const aa=faceAng+o; if([.45,1].every(m=>free((px+Math.sin(aa)*R*m)*TS,(pz+Math.cos(aa)*R*m)*TS))){ best=aa; rr=R; break; } } if(best!==null) break; } DRINK.ang=best===null?faceAng+Math.PI:best; DRINK.r=best===null?1.9:rr; }
     const f=DRINK.ang, a=Math.min(1,dt*4), tx=px+Math.sin(f)*DRINK.r, tz=pz+Math.cos(f)*DRINK.r; if(DRINK.cx===null){ DRINK.cx=camera.position.x; DRINK.cz=camera.position.z; } DRINK.cx+=(tx-DRINK.cx)*a; DRINK.cz+=(tz-DRINK.cz)*a; camera.position.set(DRINK.cx,gyNow+2.6,DRINK.cz); camera.lookAt(px,gyNow+2.45,pz); }
   else { cam.tx+=(px-cam.tx)*Math.min(1,dt*6); cam.tz+=(pz-cam.tz)*Math.min(1,dt*6); cam.ty=(GTA?2.1:1.2)+((wz>=27||wz<4)?gyNow:0); placeCamera(); }
-  fadeWalls(); updateMirror(); CORNER.update(!!photo); renderer.render(scene,camera);
+  fadeWalls(); zoneCull(); updateMirror(); CORNER.update(!!photo); renderer.render(scene,camera);
 }
 /* ── 거울 촬영 (둥근 거울 앞) ── */
 let mshot={pose:'stand',filt:'warm'};
@@ -1990,13 +2007,13 @@ function mirrorUI(){
   $('#sn').onclick=mirrorSnap;
 }
 function renderMirrorShot(g,sw,sh,pose){
-  const ox=p.x, oy=p.y; p.x=1.0*TS; p.y=6.4*TS; const hid=[]; scene.traverse(o=>{ if(o.isSprite&&o.renderOrder===10&&o.visible){ o.visible=false; hid.push(o); } }); /* 제단 앞에서 거울을 마주 보게 */
+  const ox=p.x, oy=p.y; p.x=1.0*TS; p.y=6.4*TS; zoneCull(); const hid=[]; scene.traverse(o=>{ if(o.isSprite&&o.renderOrder===10&&o.visible){ o.visible=false; hid.push(o); } }); /* 제단 앞에서 거울을 마주 보게 */
   const pos=[2.2,1.72,7.6], look=[1.15,1.95,5.03], ang=Math.PI;
   const keep={pr:renderer.getPixelRatio()};
   renderer.setPixelRatio(1); renderer.setSize(sw*2,sh*2,false); camera.aspect=sw/sh; camera.updateProjectionMatrix();
   p.pose=pose; render3D(performance.now(),.016,{pos,look,ang});
   g.drawImage(cv,0,0,cv.width,cv.height,0,0,sw,sh);
-  p.x=ox; p.y=oy; hid.forEach(o=>o.visible=true); renderer.setPixelRatio(keep.pr); resize3D(); camera.aspect=stageEl.clientWidth/stageEl.clientHeight; camera.updateProjectionMatrix();
+  p.x=ox; p.y=oy; zoneCull(); hid.forEach(o=>o.visible=true); renderer.setPixelRatio(keep.pr); resize3D(); camera.aspect=stageEl.clientWidth/stageEl.clientHeight; camera.updateProjectionMatrix();
 }
 function mirrorSnap(){
   $('#modal').classList.remove('on'); modalOn=false;
@@ -2051,7 +2068,7 @@ function tapAt(e){
   /* 손가락으로도 잘 눌리도록: 탭한 곳 근처(약 52px)에 있는 대상·마커를 찾아요 */
   { let best=null, bd=52; const v=new THREE.Vector3();
     const test=(th,x,y,z)=>{ v.set(x,y,z).project(camera); if(v.z>1) return; const sx=(v.x+1)/2*r.width+r.left, sy=(1-v.y)/2*r.height+r.top, d=Math.hypot(sx-e.clientX,sy-e.clientY); if(d<bd){ bd=d; best=th; } };
-    OBJ.forEach(o=>{ const cx=(o.r[0]+o.r[2]+1)/2, cz=(o.r[1]+o.r[3]+1)/2; test(o,cx,1.6,cz); if(o.marker) test(o,o.marker.position.x,o.marker.position.y,o.marker.position.z); });
+    OBJ.forEach(o=>{ const q=rectOf(o), cx=(q[0]+q[2]+1)/2, cz=(q[1]+q[3]+1)/2; test(o,cx,1.6,cz); if(o.marker) test(o,o.marker.position.x,o.marker.position.y,o.marker.position.z); });
     SEATS.forEach(s=>test(s,s.x+.5,.9,s.y+.5));
     if(best){ useThing(best); return; } }
   const pt3=new THREE.Vector3(); floorPlane.constant=0; if(!ray.ray.intersectPlane(floorPlane,pt3)) return; if(pt3.z>=36){ let hy=0; for(let k=0;k<3;k++){ floorPlane.constant=-hy; if(!ray.ray.intersectPlane(floorPlane,pt3)) break; hy=stairH(pt3.x,pt3.z); } floorPlane.constant=0; }
@@ -2074,7 +2091,8 @@ function useThing(o){
     if(o.fromSeat&&o.fromSeat.includes(p.seat.type)){ o.act(); return; }
     standUp();
   }
-  const st=typeof o.stand==='function'?o.stand():o.stand;
+  let st=typeof o.stand==='function'?o.stand():o.stand;
+  if(o.id&&outBt(o)){ const [bx0,by0]=rectOf(o), me=pt(); const near=[[-1,0],[0,1],[1,0],[0,-1],[-1,1],[1,1],[-1,-1],[1,-1],[0,0]].map(([a,b])=>[bx0+a,by0+b]).filter(([x,y])=>inb(x,y)&&!solid[y][x]).sort((a,b)=>Math.hypot(a[0]-me[0],a[1]-me[1])-Math.hypot(b[0]-me[0],b[1]-me[1])); if(near.length){ st=near[0]; const w=outBt(o).wan; if(w.st!=='stay'){ w.st='stay'; w.t=15; } else w.t=Math.max(w.t,15); } }
   go(st[0],st[1],()=>o.act());
 }
 const goLandscape=()=>{ const de=document.documentElement; Promise.resolve(de.requestFullscreen?de.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{}); };
@@ -2173,7 +2191,12 @@ function danceStart(i){ if(!started||modalOn||p.seat) { toast('서 있을 때만
   b.addEventListener('pointerdown',e=>{ e.stopPropagation(); tr.classList.toggle('on'); });
   tr.addEventListener('pointerdown',e=>{ e.stopPropagation(); const i=e.target.closest('button'); if(!i) return; tr.classList.remove('on'); danceStart(+i.dataset.i); }); }
 const near={o:null};
-function rectOf(o){ return o.r||[o.x,o.y,o.x,o.y]; }
+const BART={bartA:0,bartB:1,bartC:2};
+function offBar(b){ const g=b.ch.group.position; return !(g.x>12&&g.z<13.3); }
+function outBt(o){ const i=BART[o.id]; return i!=null&&BT[i].wan&&offBar(BT[i])?BT[i]:null; }
+/* 바 밖에 나온 바텐더는 지금 서 있는 자리에서 말을 걸어요 */
+function rectOf(o){ const b=o.id&&outBt(o); if(b){ const g=b.ch.group.position, x=Math.floor(g.x), y=Math.floor(g.z); return [x,y,x,y]; } return o.r||[o.x,o.y,o.x,o.y]; }
+function meetBt(i){ const b=BT[i], w=b.wan; if(w&&offBar(b)){ const g=b.ch.group.position; w.st='stay'; w.t=25; w.fixed=true; w.face=Math.atan2(p.x/TS-g.x,p.y/TS-g.z); w.back=w.back.slice(); } talkTo(i); }
 function nearestThing(){
   const px=p.x/TS, pz=p.y/TS; let best=null, bd=2.1;
   for(const o of things){ if(o.door&&o.door.open&&false) continue; const r=rectOf(o); const nx=Math.max(r[0],Math.min(px,r[2]+1)), nz=Math.max(r[1],Math.min(pz,r[3]+1)); const d=Math.hypot(px-nx,pz-nz); if(d<bd){ bd=d; best=o; } }
@@ -2192,6 +2215,7 @@ function curMission(){
   return {text:chp&&chp.need.some(n=>!needDone(n))?chp.t+' — 체험 목록을 이어가세요':'모든 이야기를 마쳤어요. 자유롭게 즐기세요',tg:null,head:chp?chp.t:'자유 모드'};
 }
 const mkTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d'); g.fillStyle='#ffd23a'; g.strokeStyle='#14100d'; g.lineWidth=4; g.beginPath(); g.moveTo(32,4); g.lineTo(52,32); g.lineTo(32,60); g.lineTo(12,32); g.closePath(); g.fill(); g.stroke(); return new THREE.CanvasTexture(c); })();
+{ const st=document.createElement('style'); st.textContent="#mh.tg::before{content:'';display:inline-block;width:12px;height:17px;margin-right:6px;vertical-align:-3px;background:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%2210 2 44 60%22><path d=%22M32 4L52 32 32 60 12 32Z%22 fill=%22%23ffd23a%22 stroke=%22%2314100d%22 stroke-width=%224%22/></svg>') center/contain no-repeat}"; document.head.appendChild(st); }
 const missionMk=new THREE.Sprite(new THREE.SpriteMaterial({map:mkTex,transparent:true,depthTest:false})); missionMk.scale.set(.55,.7,1); missionMk.renderOrder=12; missionMk.visible=false; scene.add(missionMk);
 let gtaN=0, curM={text:'',tg:null};
 function gtaTick(dt){
@@ -2199,6 +2223,7 @@ function gtaTick(dt){
   if((gtaN++%12)===0){ curM=curMission(); }
   const px=p.x/TS, pz=p.y/TS;
   const mh=$('#mh'); if(mh&&curM.head&&mh.textContent!==curM.head) mh.textContent=curM.head;
+  if(mh) mh.classList.toggle('tg',!!curM.tg);   /* 지도 위 노란 마름모와 같은 표시 */
   const mt=$('#mt'); if(mt){ const d=curM.tg?Math.round(Math.hypot(curM.tg.x-px,curM.tg.z-pz)):null; const h=curM.text+(d!=null?` <span>· ${d}m</span>`:''); if(mt._h!==h){ mt._h=h; mt.innerHTML=h; } }
   if(curM.tg&&!modalOn){ missionMk.visible=true; missionMk.position.set(curM.tg.x,3.9+.15*Math.sin(t*3),curM.tg.z); } else missionMk.visible=false;
   const o=modalOn?null:nearestThing(), eb=$('#eb');
