@@ -2532,9 +2532,23 @@ function driveBuild(){ if(DRIVE.sc) return; const sc=new THREE.Scene(); const L=
   for(let i=0;i<50;i++) add(new THREE.BoxGeometry(.5,.9,2.2),L(0x4c4c4c),-5.8,.45,-i*6+2);
   const car=(c)=>{ const g=new THREE.Group(); const b=new THREE.Mesh(new THREE.BoxGeometry(1.7,.7,3.8),L(c)); b.position.y=.55; g.add(b); const t=new THREE.Mesh(new THREE.BoxGeometry(1.5,.5,1.9),L(c)); t.position.set(0,1.1,0); g.add(t); sc.add(g); return g; };
   DRIVE.cars=[{s:45,x:-2,c:0xc0392b},{s:95,x:2.2,c:0x2f6fa8},{s:140,x:-.6,c:0xdddddd},{s:178,x:2,c:0x7a3b3b}].map(o=>Object.assign(o,{m:car(o.c),hit:false}));
-  const tg=new THREE.Group(); const tb=(w,h,d,x,y,z,c)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L(c)); o.position.set(x,y,z); tg.add(o); };
-  tb(1.8,.6,4.2,0,.6,0,0xf3f1e8); tb(1.55,.5,2.1,0,1.12,.15,0xf3f1e8); tb(1.57,.38,1.9,0,1.14,.15,0x1b2a38); tb(1.82,.1,4.22,0,.42,0,0xe0a800); tb(.6,.16,.22,0,1.5,.15,0xffd23a); tb(.4,.12,.05,-.6,.75,2.12,0xcc2222); tb(.4,.12,.05,.6,.75,2.12,0xcc2222);
-  [[-.9,1.35],[.9,1.35],[-.9,-1.4],[.9,-1.4]].forEach(([x,z])=>{ const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.28,14),L(0x151515)); w.rotation.z=Math.PI/2; w.position.set(x,.36,z); tg.add(w); });
+  /* 내 택시: 길가 택시 그림과 같은 모습의 뒷모습 */
+  const tg=new THREE.Group();
+  { const tex=mkTex(512,420,(g)=>{ const ln='#3a2a1e';
+      const box=(x,y,w,h,r,f,s)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); g.fillStyle=f; g.fill(); if(s!==0){ g.strokeStyle=ln; g.lineWidth=s||6; g.stroke(); } };
+      const poly=(pts,f)=>{ g.beginPath(); pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y)); g.closePath(); g.fillStyle=f; g.fill(); g.strokeStyle=ln; g.lineWidth=6; g.lineJoin='round'; g.stroke(); };
+      [44,378].forEach(x=>box(x,300,90,112,26,'#1c1a1c'));   /* 바퀴 */
+      poly([[96,210],[140,82],[372,82],[416,210]],'#efe4c9'); poly([[128,200],[160,104],[352,104],[384,200]],'#33506a');   /* 지붕과 뒷유리 */
+      g.fillStyle='#ffffff55'; g.beginPath(); g.moveTo(176,110); g.lineTo(222,110); g.lineTo(160,196); g.lineTo(140,196); g.fill();
+      [190,286].forEach(x=>box(x,160,40,42,16,'#1d2b38',0));   /* 좌석 */
+      box(20,196,52,30,12,'#efe4c9'); box(440,196,52,30,12,'#efe4c9');   /* 옆 거울 */
+      box(34,196,444,150,38,'#f6eeda'); box(38,262,436,26,6,'#f4b81c',0); g.strokeStyle='#c79212'; g.lineWidth=3; g.strokeRect(40,262,432,26);
+      [52,378].forEach(x=>{ box(x,222,82,34,10,'#e2362c',5); box(x+8,228,30,22,6,'#ff9a5a',0); });   /* 미등 */
+      box(196,292,120,40,7,'#ffd23a',4); g.fillStyle='#2a1a0a'; g.font='bold 24px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('제주 33',256,313);
+      box(24,332,464,40,18,'#8d8f96'); g.fillStyle='#ffffff55'; g.fillRect(44,340,424,7);   /* 범퍼 */
+      box(188,30,136,54,14,'#ffc928'); g.fillStyle='#2a1a0a'; g.font='bold 32px sans-serif'; g.fillText('TAXI',256,58); for(let i=0;i<6;i++){ g.fillRect(196+i*20+(i%2?10:0),72,10,7); } });
+    tex.anisotropy=4; const W=2.9, H=W*420/512; const body=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.4,side:THREE.DoubleSide,color:dayK?0xffffff:0xaab0cc,fog:false})); body.position.set(0,H/2,1.2); tg.add(body);
+    const sh=new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35,depthWrite:false})); sh.rotation.x=-Math.PI/2; sh.scale.set(1.5,1.1,1); sh.position.set(0,.05,1); tg.add(sh); }
   sc.add(tg); DRIVE.taxi=tg; DRIVE.sc=sc; DRIVE.cam=new THREE.PerspectiveCamera(58,1,.1,300); }
 function driveStart(dest){ closeModal(); ac(); driveBuild(); const D=DRIVE; Object.assign(D,{on:true,t:0,s:0,x:0,v:0,crash:0,shake:0,dest,tt:0}); D.cars.forEach(c=>{ c.hit=false; }); D.ctl={l:0,r:0,g:0,b:0}; modalOn=true; document.body.classList.add('driving');
   const nm=dest==='sea'?'🌊 한림 바다':'⛰️ 한라산 숲길'; const h=document.createElement('div'); h.id='drivehud'; h.style.cssText='position:absolute;inset:0;z-index:30;pointer-events:none;font-family:"Noto Sans KR",sans-serif;color:#fff;user-select:none';
@@ -4600,7 +4614,13 @@ const SH={tab:'buy',slot:'all',sel:null,del:false};
 #shoproom .sp .det{position:static;width:auto;display:flex;align-items:center;gap:8px;background:#0006;border:0;border-radius:10px;padding:6px 8px}
 #shoproom .sp .det .dtx{flex:1;min-width:0;line-height:1.3;font-size:11.5px}#shoproom .sp .det .bt{margin:0;flex:0 0 92px}#shoproom .sp .det b{font-size:13px}
 @media (max-height:380px){#shoproom .ttl{font-size:12px;padding:2px 10px}#shoproom .tabs button{padding:4px 12px;font-size:13px}#shoproom .xb{width:30px;height:30px}#shoproom .sp{padding:6px}#shoproom .sg{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:5px}#shoproom .it2{padding:3px 2px}}
-#shoproom .empty{padding:14px;font-size:13px;color:#d8c8b0}
+#shoproom .empty{padding:14px;font-size:13px;color:#5a4030}
+/* 옷가게 창: 뒤 가게가 비치는 흰 창 */
+#shoproom .sp{background:rgba(255,255,255,.55);border-color:#fff;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#shoproom .it2,#shoproom .it2.on{background:rgba(255,255,255,.72);color:#3a2412}#shoproom .it2.on{background:#fff3c4}#shoproom .it2 .pr{color:#a85a08;font-weight:800}
+#shoproom .sp .det{background:rgba(255,255,255,.75);color:#3a2412}
+#shoproom .sl button{background:rgba(255,255,255,.8);color:#3a2412}#shoproom .sl button.on{background:#e89a2e}
+#shoproom .ttl,#shoproom .coin,#shoproom .tabs button{background:rgba(255,255,255,.78);color:#3a2412}#shoproom .tabs button.on{background:#e89a2e}
 @media (orientation:landscape) and (max-height:480px){ #shoproom .top{padding:4px 8px} #shoproom .ttl{font-size:13px} #shoproom .it{width:68px} #shoproom .it .sw{height:34px} #shoproom .det{font-size:12px;padding:6px 8px} }`; document.head.appendChild(st); }
 const sellPrice=it=>Math.floor(it.price*.5);
 const RARC={'일반':'#cfc6b8','희귀':'#6ab4ff','한정':'#ffb340'}, rarOf=i=>i.rar||'일반', descOf=i=>i.desc||(SLOT_NAME[i.slot]+' 아이템이에요.');
@@ -4627,9 +4647,9 @@ function openShop(id,sel){
   $('#shx').onclick=closeShop;
   r.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ SH.tab=b.dataset.t; SH.sel=null; openShop(id); });
   r.querySelectorAll('.sl button').forEach(b=>b.onclick=()=>{ SH.slot=b.dataset.s; openShop(id); });
-  r.querySelectorAll('.it').forEach(b=>b.onclick=()=>openShop(id,b.dataset.id));
+  r.querySelectorAll('.it2').forEach(b=>b.onclick=()=>{ const x=ITEMS.find(i=>i.id===b.dataset.id); if(x&&owned(x)&&!worn(x)){ SAVE.worn[x.slot]=x.id; save(); syncChar(); toast(`${x.name}을(를) 입었어요`); } openShop(id,b.dataset.id); });   /* 가진 옷은 고르면 바로 입어요 */
   const by=$('#shby'); if(by) by.onclick=()=>{ if(SAVE.coins<it.price){ toast('코인이 부족해요. 미니게임으로 모아보세요!'); return; }
-    SAVE.coins-=it.price; SAVE.owned.push(it.id); save(); hud(); chord([523,659,784],.8); toast(`${it.name} 구매! 내 옷장에 들어갔어요 👚`); openShop(id); };
+    SAVE.coins-=it.price; SAVE.owned.push(it.id); SAVE.worn[it.slot]=it.id; save(); syncChar(); hud(); chord([523,659,784],.8); toast(`${it.name} 구매! 바로 입었어요 👚`); openShop(id); };
   const eq=$('#sheq'); if(eq) eq.onclick=()=>{ SAVE.worn[it.slot]=worn(it)?null:it.id; save(); syncChar(); toast(worn(it)?`${it.name}을(를) 벗었어요`:`${it.name}을(를) 입었어요`); openShop(id); };
   const sl=$('#shsl'); if(sl) sl.onclick=()=>{ if(!SH.del){ SH.del=true; sl.textContent='정말 팔기?'; return; }
     const g=sellPrice(it); if(SAVE.worn[it.slot]===it.id) SAVE.worn[it.slot]=null; SAVE.owned=SAVE.owned.filter(x=>x!==it.id); SAVE.coins+=g; SH.sel=null; save(); syncChar(); hud(); chord([392,523],.5); toast(`${it.name}을(를) 팔았어요 💰+${g}`); openShop(id); };
