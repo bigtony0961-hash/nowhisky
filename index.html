@@ -3008,7 +3008,13 @@ const prIco=(k,size)=>PR_KEY[k]?prArt(PR_KEY[k],size||52,size||48):ico(k,38);
 .prart{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none} .prart.shake{animation:shk .25s}
 .ing.prhold{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}`; document.head.appendChild(st); }
 /* 잔 속 좌표는 잔 그림 가운데 기준(그림 픽셀) */
-const PR_GL={hb:[-52,52,-112,108],rocks:[-62,62,-78,68],mug:[-84,26,-94,84]};
+const PR_GL={hb:[-53,53,-112,104],rocks:[-62,62,-78,58],mug:[-82,24,-94,80]};
+/* 재료가 유리를 뚫지 않게: 크기를 잔에 맞추고, 잔 안쪽으로 위치를 잡고, 안쪽만 그려요 */
+function prFit(glass,n,h,a,x,y){ const s=PR.S[n], [l,r,t,b]=PR_GL[glass], c=Math.abs(Math.cos(a)), si=Math.abs(Math.sin(a)); let w=h*s[2]/s[3], hw=(w*c+h*si)/2, hh=(w*si+h*c)/2;
+  if(n==='herb'){ hw=h*.26; hh=h*.82; }
+  const f=Math.min(1,(r-l-8)/(hw*2),(b-t-8)/(hh*2)); h*=f; hw*=f; hh*=f;
+  return {h,x:prCl(x,l+hw+2,r-hw-2),y:prCl(y,t+hh,b-hh)}; }
+function prClip(g,glass,cx,cy,k){ const [l,r,t,b]=PR_GL[glass]; g.beginPath(); [[l-4,-900],[r+4,-900],[r+4,t],[r-4,b-10],[r-14,b],[l+14,b],[l+4,b-10],[l-4,t]].forEach(([x,y],i)=>i?g.lineTo(cx+x*k,cy+y*k):g.moveTo(cx+x*k,cy+y*k)); g.closePath(); g.clip(); }
 const prGlassOf=r=>r.ing&&r.ing.hot?'mug':r.ing&&(r.ing.soda||r.ing.gingerbeer)?'hb':'rocks';
 /* 잔 + 음료 층. layers=[[색,잔 높이 비율]] */
 function prGlass(g,n,cx,bottom,H,layers,o){ o=o||{}; const s=PR.S[n], k=H/s[3], cy=bottom-H/2, [l,r,t,b]=PR_GL[n], L=cx+l*k, R=cx+r*k, T=cy+t*k, B=cy+b*k, IH=B-T, time=o.t||0;
@@ -3019,7 +3025,7 @@ function prGlass(g,n,cx,bottom,H,layers,o){ o=o||{}; const s=PR.S[n], k=H/s[3], 
   if(total>0){ const top=B-IH*total; g.globalAlpha=.9; g.strokeStyle='#fff2bd'; g.lineWidth=2.5; g.beginPath(); for(let x=L;x<=R+1;x+=5){ const yy=top+Math.sin(x*.12+time*9)*(o.wave||1); x===L?g.moveTo(x,yy):g.lineTo(x,yy); } g.stroke();
     if(o.fizz){ g.fillStyle='rgba(255,255,255,.85)'; for(let i=0;i<14;i++){ const bx=L+6+((i*37)%Math.max(8,R-L-12)), by=B-((time*(28+i%5*10)+i*23)%(IH*total)); g.beginPath(); g.arc(bx,by,1+(i%3)*.6,0,7); g.fill(); } } }
   g.restore();
-  (o.items||[]).forEach(it=>prDraw(g,it.n,cx+it.x*k+(o.swirl?Math.cos(time*7+it.x)*7:0),cy+it.y*k,it.h*k,it.a,.9));
+  g.save(); prClip(g,n,cx,cy,k); (o.items||[]).forEach(it=>{ const p=prFit(n,it.n,it.h,it.a,it.x+(o.swirl?Math.cos(time*7+it.x)*9:0),it.y); prDraw(g,it.n,cx+p.x*k,cy+p.y*k,p.h*k,it.a,.92); }); g.restore();
   prDraw(g,n,cx,cy,H,0,.45);
   return {L,R,T,B,IH,surface:B-IH*total,mid:(L+R)/2}; }
 /* 병 따르기: a=기울기 0~1, 완전히 기울면 물줄기가 나와요 */
@@ -3037,9 +3043,12 @@ function prBuild(host,glass,reg){
     layers.forEach((l,i)=>{ if(!shown[i]||shown[i][0]!==l[0]) shown[i]=[l[0],0]; shown[i][1]+=(l[1]-shown[i][1])*Math.min(1,dt*(a>.8||!active?5:0)); }); shown.length=layers.length;
     const H=glass==='hb'?190:glass==='mug'?172:160, fizz=shown.some(l=>l[0]===ING.soda[2]||l[0]===ING.gingerbeer[2]);
     const q=prGlass(g,glass,105,294,H,shown,{t,wave:a>.8?3:1,fizz,items});
-    falls=falls.filter(f=>{ f.v+=1500*dt; f.y+=f.v*dt; const k=H/PR.S[glass][3], end=294-H/2+f.ey*k; if(f.y>=end){ if(f.stay){ items.push({n:f.n,x:f.x,y:f.ey,h:f.h,a:f.a}); if(items.length>7) items.shift(); } return false; } prDraw(g,f.n,105+f.x*k,f.y,f.h*k,f.a+f.y*.01); return true; });
+    falls=falls.filter(f=>{ f.v+=1500*dt; f.y+=f.v*dt; const k=H/PR.S[glass][3], end=294-H/2+f.ey*k; if(f.y>=end){ if(f.stay){ items.push({n:f.n,x:f.x,y:f.ey,h:f.h,a:f.a}); if(items.length>7) items.shift(); } return false; } g.save(); prClip(g,glass,105,294-H/2,k); prDraw(g,f.n,105+f.x*k,f.y,f.h*k,f.a); g.restore(); return true; });
     if(a>0&&src) prPour(g,src,a,q.mid+14,q.T-26,src==='jigger'||src==='honey'||src==='mug'?96:132,col,q.surface,t); });
-  const drop=(k,stay)=>{ const m=PR_GL[glass], n=PR_KEY[k], i=items.length+falls.length; falls.push({n,x:(m[0]+m[1])/2+[-18,18,-2,22,-24,6][i%6],y:-10,v:0,ey:m[3]-30-(i%4)*34,h:n==='herb'?80:64,a:(i%3-1)*.35,stay}); };
+  const drop=(k,stay)=>{ const m=PR_GL[glass], n=PR_KEY[k], i=items.length+falls.length, ices=items.concat(falls).filter(f=>f.n==='ice').length, mid=(m[0]+m[1])/2;
+    const herb=n==='herb', a=herb?-.78+((i%3)-1)*.14:n==='ice'?((i%3)-1)*.25:(i%3-1)*.3, h=herb?(m[3]-m[2])*.5:n==='ice'?58:56;
+    const p=prFit(glass,n,h,a,mid+[-16,16,-6,18,-20,8][i%6],herb?m[3]:n==='ice'?m[3]-34-ices*38:m[3]-30);
+    falls.push({n,x:p.x,y:-10,v:0,ey:p.y,h:p.h,a,stay}); };
   return { set(order,have,full){ layers=order.filter(k=>k!=='ice'&&k!=='herb').map(k=>[ING[k][2],have[k]/full*.86]); if(!order.length){ items=[]; falls=[]; shown=[]; } },
     add(k){ if(k==='ice'||k==='herb'){ drop(k,true); return; } if(k==='hallabong'||k==='cheonggyul'){ drop(k,false); return; }
       src=PR_KEY[k]||(k==='bitters'?'jigger':'mug'); col=k==='soda'?'rgba(225,244,255,.95)':ING[k][2]; until=now()+.75; } }; }
@@ -3053,11 +3062,11 @@ function prBrunch(c,stack,pan,reg){
   const g=c.getContext('2d'), P=[[0,0,86],[-34,-14,58],[36,-14,58],[2,-28,54],[-54,6,46],[56,6,46],[0,-42,46],[-24,-40,40]]; let flipT=-9, born=[];
   const now=()=>performance.now()/1000;
   gLoop(reg,dt=>{ if(!c.isConnected) return; const t=now(); g.setTransform(2,0,0,2,0,0); g.clearRect(0,0,360,180);
-    if(pan){ const f=g.createRadialGradient(150,170,4,150,170,95); f.addColorStop(0,'rgba(255,140,30,.85)'); f.addColorStop(1,'rgba(255,80,0,0)'); g.fillStyle=f; g.fillRect(50,110,200,70); prDraw(g,'pan',205,128,128); }
+    if(pan){ const f=g.createRadialGradient(176,160,4,176,160,95); f.addColorStop(0,'rgba(255,140,30,.85)'); f.addColorStop(1,'rgba(255,80,0,0)'); g.fillStyle=f; g.fillRect(76,100,200,80); prDraw(g,'pan',205,112,128); }
     else prDraw(g,'plate',180,132,106);
-    const cx=pan?172:180, u=prCl((t-flipT)/.6,0,1), lift=Math.sin(u*Math.PI)*78, sq=u>0&&u<1?Math.max(.12,Math.abs(Math.cos(u*Math.PI))):1;
-    g.save(); g.translate(cx,(pan?112:116)-lift); g.scale(1,sq);
-    stack.forEach((k,i)=>{ if(born[i]==null) born[i]=t; const [x,y,h]=P[i%P.length], d=prCl((t-born[i])/.35,0,1), fall=-(1-d*d)*120, n=PR_BR[k];
+    const cx=pan?176:180, u=prCl((t-flipT)/.6,0,1), lift=Math.sin(u*Math.PI)*78, sq=u>0&&u<1?Math.max(.12,Math.abs(Math.cos(u*Math.PI))):1;
+    g.save(); g.translate(cx,(pan?122:116)-lift); g.scale(1,sq);
+    stack.forEach((k,i)=>{ if(born[i]==null) born[i]=t; const p=P[i%P.length], x=p[0]*(pan?.72:1), y=p[1]*(pan?.45:1), h=p[2]*(pan?.72:1), d=prCl((t-born[i])/.35,0,1), fall=-(1-d*d)*120, n=PR_BR[k];
       if(n) prDraw(g,n,x,y+fall,n==='cactus'||n==='honey'?h*.85:h*.8); else { g.font=`${Math.round(h*.62)}px sans-serif`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(BI[k][1],x,y+fall); } });
     g.restore();
     if(pan){ for(let i=0;i<4;i++){ const v=(t*.7+i*.27)%1; g.strokeStyle=`rgba(255,255,255,${.45*(1-v)})`; g.lineWidth=4; g.lineCap='round'; const x=112+i*40; g.beginPath(); g.moveTo(x,92-v*50); g.quadraticCurveTo(x-11,78-v*50,x,64-v*50); g.stroke(); }
@@ -3102,7 +3111,7 @@ function ckPour(st,r,ctx,done,reg){
   reg(()=>{ window.removeEventListener('pointerup',off); window.removeEventListener('keydown',kd); window.removeEventListener('keyup',ku); });
   const stop=gLoop(reg,dt=>{ if(hold&&!ended){ level=Math.min(1,level+dt*.42); if(level>=1) fin(); }
     g.clearRect(0,0,320,200); const tm=performance.now()/1000; tilt=prCl(tilt+(hold&&!ended?dt*7:-dt*5),0,1);
-    const q=prGlass(g,gn,135,197,138,[[col,level*.9]],{t:tm,wave:hold?3:1,fizz:!!(r.ing.soda||r.ing.gingerbeer),items:r.ing.ice?[{n:'ice',x:-18,y:40,h:64,a:.2},{n:'ice',x:20,y:8,h:64,a:-.3}]:[]});
+    const q=prGlass(g,gn,135,197,138,[[col,level*.9]],{t:tm,wave:hold?3:1,fizz:!!(r.ing.soda||r.ing.gingerbeer),items:r.ing.ice?[{n:'ice',x:-14,y:70,h:58,a:.2},{n:'ice',x:14,y:30,h:58,a:-.25}]:[]});
     const ty=q.B-q.IH*target*.9; g.setLineDash([6,4]); g.strokeStyle='#6adf7a'; g.lineWidth=3; g.beginPath(); g.moveTo(q.L-14,ty); g.lineTo(q.R+14,ty); g.stroke(); g.setLineDash([]);
     if(tilt>0) prPour(g,src,tilt,q.mid+10,q.T-14,96,col,q.surface,tm);
     gt(res||`수위 ${Math.round(level*100)}%`); });
@@ -3122,8 +3131,8 @@ function ckStir(st,r,ctx,done,reg){
   reg(()=>{ window.removeEventListener('pointerup',up); window.removeEventListener('keydown',kd); });
   gLoop(reg,dt=>{ if(ended) return; T-=dt; const pr=Math.min(1,total/need); rot+=dt*(1+pr*5);
     g.clearRect(0,0,230,230); spin+=(total*1.3-spin)*Math.min(1,dt*9); const moving=Math.abs(total*1.3-spin)>.08;
-    prGlass(g,prGlassOf(r)==='mug'?'mug':prGlassOf(r)==='hb'?'hb':'rocks',115,222,188,[[A,.62*(1-pr*.8)],[B,.62*pr*.8]],{t:performance.now()/1000,wave:moving?5:1,swirl:moving,fizz:!!(r.ing.soda||r.ing.gingerbeer),items:r.ing.ice?[{n:'ice',x:-24,y:44,h:66,a:.2},{n:'ice',x:22,y:6,h:66,a:-.3}]:[]});
-    prDraw(g,'spoon',128+Math.cos(spin)*20,84+Math.sin(spin)*6,112,-.84+Math.cos(spin)*.16);
+    prGlass(g,prGlassOf(r)==='mug'?'mug':prGlassOf(r)==='hb'?'hb':'rocks',115,222,188,[[A,.62*(1-pr*.8)],[B,.62*pr*.8]],{t:performance.now()/1000,wave:moving?5:1,swirl:moving,fizz:!!(r.ing.soda||r.ing.gingerbeer),items:r.ing.ice?[{n:'ice',x:-18,y:70,h:58,a:.2},{n:'ice',x:18,y:30,h:58,a:-.25}]:[]});
+    const gn=prGlassOf(r); prDraw(g,'spoon',(gn==='mug'?99:gn==='hb'?119:128)+Math.cos(spin)*(gn==='rocks'?18:9),84+Math.sin(spin)*6,112,-.84+Math.cos(spin)*.16);
     $('#lrs').textContent=` ⏱ ${Math.max(0,Math.ceil(T))}초 · 섞임 ${Math.round(pr*100)}%`; if(pr>=1||T<=0) fin(); });
 }/* 시안 이미지(img/ckui.webp 1344x756)에서 잘라 쓰는 일러스트 */
 const CKART={shaker:[350,250,230,340],ice:[760,462,130,160],bottle:[895,305,110,265],board:[915,470,260,175]};
