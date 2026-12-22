@@ -2638,7 +2638,7 @@ function talk(id){
   const openWrite=()=>{ if(done===false) showOpts(); dropBar(); const bar=document.createElement('div'); bar.id='vwb'; bar.innerHTML=`<div class="vwl"><b>${curB.name}</b> · ${txt.replace(/</g,'&lt;')}</div><div class="vwr"><input id="vin" maxlength="${isVip()?1000:80}" autocomplete="off" placeholder="${n.ph||'예: 요즘 회사 일이 너무 힘들어요'}"><button id="vmic" type="button" aria-label="음성으로 입력">${MIC_SVG}</button><button id="vsend">보내기</button><button id="vcan" aria-label="취소">✕</button></div>`; $('#modal').appendChild(bar);
     ['#vnb','#vnp','#rpgs'].forEach(s=>{ const e=$(s); if(e) e.style.visibility='hidden'; }); const inp=$('#vin'); const micStop=voiceMic($('#vmic'),inp);
     const back=()=>{ micStop(); inp.blur(); dropBar(); ['#vnb','#vnp','#rpgs'].forEach(s=>{ const e=$(s); if(e) e.style.visibility=''; }); };
-    $('#vcan').onclick=back; $('#vsend').onclick=()=>{ micStop(); inp.blur(); send(); }; inp.addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'&&!e.isComposing){ micStop(); inp.blur(); send(); } }); setTimeout(()=>inp.focus(),50); };
+    $('#vcan').onclick=back; $('#vsend').onclick=()=>{ micStop(); inp.blur(); send(); }; inp.addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'&&!e.isComposing){ micStop(); inp.blur(); send(); } }); };
   document.querySelectorAll('#card .vno button').forEach(el=>el.onclick=()=>{
     if(el.dataset.w){ openWrite(); return; } const o=n.o[+el.dataset.i]; let to=o[1];
     if(typeof to==='function') to=to();
@@ -4150,7 +4150,16 @@ const enterGame=(nmIn)=>{ const nm=(typeof nmIn==='string'?nmIn:lgNick()); if(!n
 #intro .is:active{transform:translateY(2px)}
 #intro .ih{margin-top:10px;font:400 11px "Noto Sans KR",sans-serif;opacity:.6;letter-spacing:.06em}
 @media (orientation:landscape) and (max-height:480px){ #intro h1{font-size:28px} #intro .id{font-size:12px;line-height:1.6;margin-bottom:8px} #intro .ig{gap:8px;margin-bottom:10px} #intro .ic{padding:8px} #intro .ic span{font-size:11px;line-height:1.5} #intro .ih{display:none} #intro .il{margin:8px auto} }
-@media (max-width:560px) and (orientation:portrait){ #intro .ig{grid-template-columns:1fr} }`; document.head.appendChild(st); }
+@media (max-width:560px) and (orientation:portrait){ #intro .ig{grid-template-columns:1fr} }
+/* 예전 분위기 그대로, 설명 칸만 더 또렷하게 */
+#intro .ibox{width:min(95vw,740px)}
+#intro .id{opacity:1;text-shadow:0 1px 8px #000}
+#intro .ig{gap:12px}
+#intro .ic{position:relative;border:1px solid rgba(255,208,130,.85);background:linear-gradient(180deg,rgba(42,22,12,.92),rgba(20,10,6,.92));box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 14px rgba(255,170,60,.18),inset 0 0 0 4px rgba(20,10,6,.9),inset 0 0 0 5px rgba(232,184,106,.32);padding:13px 10px 14px}
+#intro .ie{font-size:20px;line-height:1.3}
+#intro .ic b{font-size:15px;color:#ffdf9e;letter-spacing:.06em;margin:3px 0 0;text-shadow:0 0 12px rgba(255,170,60,.45)}
+#intro .ic b::after{content:"";display:block;width:34px;height:1px;margin:7px auto 7px;background:linear-gradient(90deg,transparent,#ffd08a,transparent)}
+#intro .ic span{display:block;font:400 12.5px/1.65 "Noto Sans KR",sans-serif;opacity:1;color:#fbeeda;word-break:keep-all}`; document.head.appendChild(st); }
 function introScreen(go){
   const el=document.createElement('div'); el.id='intro';
   el.innerHTML=`<div class="ibg"></div><div class="ibox"><div class="ik">LP CAFÉ &amp; BAR · JEJU</div><h1>NO WHISKY</h1><div class="il"></div>
