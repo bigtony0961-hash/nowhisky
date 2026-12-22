@@ -239,7 +239,7 @@ const ACH = {
 function ach(id){
   if(SAVE.ach[id]) return; SAVE.ach[id]=1; SAVE.coins+=30; save();
   const n=Object.keys(SAVE.ach).length, tot=Object.keys(ACH).length;
-  toast(`체험 달성 ✔ ${ACH[id]} (${n}/${tot}) · 💰+30`);
+  QQ.push(id);   /* 퀘스트 완료 창은 다른 화면이 닫힌 뒤 하나씩 */
   if(n===tot) setTimeout(()=>toast('🌙 오늘 밤 노위스키의 모든 걸 즐기셨어요!'),2800);
   storyCheck();
   hud();
@@ -827,11 +827,10 @@ const WISH_MESH=[], FAC=[];
     g.fillStyle='#4a4a4a'; g.fillRect(0,440,2048,72); for(let row=0;row<3;row++) for(let x=(row%2)*-24;x<2048;x+=46){ const v=70+R()*55|0; g.fillStyle=`rgb(${v},${v},${v+4})`; g.beginPath(); g.ellipse(x+23,452+row*24,24,13,0,0,7); g.fill(); }
     const tx=new THREE.CanvasTexture(c); tx.encoding=THREE.sRGBEncoding; const bm=new THREE.MeshBasicMaterial({map:tx,fog:false});
     const pl=new THREE.Mesh(new THREE.PlaneGeometry(56,7.6),bm); pl.position.set(5,2.7,23.2); pl.visible=false; scene.add(pl); window.STREET_BG=pl; }
-  /* 택시 (길가에 세워 둠) */
-  { const T=new THREE.Group(); const tb=(w,h,d,x,y,z,c)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c)); o.position.set(x,y,z); T.add(o); return o; };
-    tb(1.8,.6,4.2,0,.6,0,0xf3f1e8); tb(1.55,.5,2.1,0,1.12,.15,0xf3f1e8); tb(1.57,.38,1.9,0,1.14,.15,0x1b2a38); tb(1.82,.1,4.22,0,.42,0,0xe0a800); const ts=tb(.6,.16,.22,0,1.5,.15,0xffd23a); ts.material=new THREE.MeshBasicMaterial({color:0xffd23a});
-    [[-.9,1.35],[.9,1.35],[-.9,-1.4],[.9,-1.4]].forEach(([x,z])=>{ const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.28,14),mat(0x151515)); w.rotation.z=Math.PI/2; w.position.set(x,.36,z); T.add(w); });
-    T.scale.set(1.8,1.8,1.8); T.position.set(8,0,24); T.rotation.y=Math.PI/2; scene.add(T); }
+  /* 택시 (길가에 세워 둠): 그림 한 장을 세우고, 바라보는 쪽으로 살짝 돌려요 */
+  { const W=7, H=W*330/720, tx=new THREE.TextureLoader().load('img/taxi.webp'); tx.encoding=renderer.outputEncoding; tx.anisotropy=4;
+    const car=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.35,side:THREE.DoubleSide})); car.position.set(8,H/2-.03,24); car.userData.zz=24; scene.add(car); window.TAXI=car;
+    const sh=new THREE.Mesh(new THREE.CircleGeometry(1,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28,depthWrite:false})); sh.rotation.x=-Math.PI/2; sh.scale.set(W*.46,.85,1); sh.position.set(8,.03,24); sh.userData.zz=24; scene.add(sh); }
   plight(6,6,28.5,0xffe0a8,.5,16);
 }
 /* ── 문 (홀 입구 2짝 · 화장실 1짝) ── */
@@ -1605,7 +1604,7 @@ const MARK_Y={stageRug:2.4,convexMirror:3.9,fullMirror:2.9,door:3.3,door2:3.3,mi
 const markerTex=ctex(128,128,g=>{ g.strokeStyle='#3a2410'; g.lineWidth=16; g.beginPath(); g.arc(64,64,36,0,7); g.stroke(); g.strokeStyle='#ffcf7a'; g.lineWidth=10; g.stroke(); g.fillStyle='#ffcf7a'; g.beginPath(); g.arc(64,64,13,0,7); g.fill(); });
 OBJ.forEach(o=>{ const cx=(o.r[0]+o.r[2]+1)/2, cz=(o.r[1]+o.r[3]+1)/2;
   hitbox(o,cx,1.6,cz,o.r[2]-o.r[0]+1,3.2,o.r[3]-o.r[1]+1);
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:markerTex,transparent:true,depthTest:false})); s.scale.set(1.05,1.05,1); s.userData.thing=o; const at={taxi:[7.3,1.35,25.85],letters:[4.45,.62,5.8],tree:[2,2.1,9.7],lp:[6.75,1.5,5.75],turn:[7,2.3,21],stageRug:[6.5,.75,19],fullMirror:[8.7,2,5.3]}[o.id]; at?s.position.set(...at):s.position.set(o.id==='shelf'?12.4:cx,MARK_Y[o.id]||2.5,cz); s.renderOrder=10; scene.add(s); o.marker=s; });
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:markerTex,transparent:true,depthTest:false})); s.scale.set(1.05,1.05,1); s.userData.thing=o; const at={taxi:[8.45,1.45,24.3],letters:[4.45,.62,5.8],tree:[2,2.1,9.7],lp:[6.75,1.5,5.75],turn:[7,2.3,21],stageRug:[6.5,.75,19],fullMirror:[8.7,2,5.3]}[o.id]; at?s.position.set(...at):s.position.set(o.id==='shelf'?12.4:cx,MARK_Y[o.id]||2.5,cz); s.renderOrder=10; scene.add(s); o.marker=s; });
 SEATS.forEach(s=>hitbox(s,s.x+.5,.9,s.y+.5,1,1.8,1));
 const SEAT_H={bar:1.15,table:.8,piano:.3+.7,drums:.3+.7};
 const FACE_ANG={d:0,u:Math.PI,r:Math.PI/2,l:-Math.PI/2};
@@ -1940,7 +1939,7 @@ function zoneCull(){
   const R={top:[-9,4.2],rest:[-9,4.2],rest1:[-9,23.8],door:[-9,23.8],in:[3.8,23.8],street:[22.9,32.25],low:[31.8,80]}[key];
   scene.updateMatrixWorld();
   scene.traverse(o=>{ if(!(o.isMesh||o.isSprite||o.isLine||o.isPoints)||o.isInstancedMesh) return; const g=o.geometry; if(!g) return; if(!g.boundingBox) g.computeBoundingBox(); if(!g.boundingBox) return;
-    zcBox.copy(g.boundingBox).applyMatrix4(o.matrixWorld); const off=zcBox.max.z<R[0]||zcBox.min.z>R[1];
+    zcBox.copy(g.boundingBox).applyMatrix4(o.matrixWorld); const zz=o.userData.zz, off=zz!=null?zz<R[0]||zz>R[1]:zcBox.max.z<R[0]||zcBox.min.z>R[1];
     if(off){ if(o.userData.zm==null){ o.userData.zm=o.layers.mask; o.layers.set(31); } } else if(o.userData.zm!=null){ o.layers.mask=o.userData.zm; o.userData.zm=null; } });
 }
 function fadeWalls(){ const cp=camera.position, pz=p.y/TS, px0=p.x/TS;
@@ -1975,6 +1974,7 @@ function drinkPose(ch,dt){ const P=ch.parts; DRINK.t+=dt; const t=DRINK.t, T=3.8
     const sh=!mv&&Math.sin(t*.7+i*2.1)>.8; animChar(b.ch,t,{moving:mv,seated:false,pose:'stand',glass:false}); b.ch.group.position.y=.6+(mv?0:Math.sin(t*1.6+i)*.02); if(sh) b.ch.parts.armR.rotation.x=-1.2+Math.sin(t*30)*.35; });
   pick.children.forEach(h=>{ const o=h.userData.thing; if(o&&o.id in BART){ const b=outBt(o); if(b){ h.position.x=b.ch.group.position.x; h.position.z=b.ch.group.position.z; } else h.position.set((o.r[0]+o.r[2]+1)/2,1.6,(o.r[1]+o.r[3]+1)/2); } });
   BT.forEach((b,i)=>{ if(b.gem){ b.gem.rotation.y=t*1.8-b.ch.group.rotation.y; b.gem.position.y=4.3+Math.sin(t*2.5+i)*.09; b.gem.visible=!photo; } });
+  if(window.TAXI){ TAXI.rotation.y=Math.max(-.6,Math.min(.6,Math.atan2(camera.position.x-TAXI.position.x,camera.position.z-TAXI.position.z))); TAXI.material.color.set(isDay?0xffffff:0xaab0cc); }
   // 문
   Object.values(DOORS).forEach(d=>{ d.anim+=((d.open?1:0)-d.anim)*Math.min(1,dt*9); d.leaves.forEach(l=>{ l.g.rotation.y=l.s*d.anim*Math.PI/2; }); });
   const pzT=p.y/TS, pxT=p.x/TS, zoneOf=(x,z)=>z<4?(x<9?0:3):z<23?1:2; OBJ.forEach(o=>{ if(o.marker){ const oz=(o.r[1]+o.r[3]+1)/2, ox=(o.r[0]+o.r[2]+1)/2; const sameZone=o.door?(o.id==='door2'?(pzT<4&&pxT>=9)||pzT>=4&&pzT<23:(pzT<23)):(zoneOf(ox,oz)===zoneOf(pxT,pzT)&&o.id!=='shopClothes'&&o.id!=='shopFood'); o.marker.visible=sameZone&&!(o.door&&o.door.open)&&!photo&&!(o.id in BART); o.marker.material.opacity=.5+.4*Math.sin(t*3); } });
@@ -2307,7 +2307,15 @@ function resetAsk(){
 (function(){ const st=$('#stage'); const b=document.createElement('button'); b.id='svb'; b.textContent='💾'; b.title='저장 · 메뉴'; st.appendChild(b);
   const css=document.createElement('style'); css.textContent='#svb{position:absolute;right:8px;top:68px;width:42px;height:42px;border-radius:50%;border:2px solid #e9e2d2;background:rgba(0,0,0,.55);font-size:20px;cursor:pointer;z-index:4;padding:0}'; document.head.appendChild(css);
   b.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(started&&!modalOn) saveMenu(); }); })();
-function storyTick(){ if(started&&!modalOn&&SAVE.story.pend) storyShow(); }
+const QQ=[];
+{ const st=document.createElement('style'); st.textContent=`.qq{text-align:center}.qq i.gm{display:block;width:24px;height:34px;margin:0 auto;background:#ffd23a;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.qq h2{margin:4px 0!important;color:#ffd23a!important;font-size:23px!important}.qq .dn{background:#fdf3dc;color:#3a2412;border-radius:12px;padding:7px;font-weight:800;font-size:15px}.qq .dn u{text-decoration:none;color:#1e8449}.qq .rw{margin:6px 0;font-size:13px}.qq .nx{border-top:1px dashed #a8804a;padding-top:6px;font-size:13px}.qq .nx b{display:block;font-size:16px;margin-top:2px}#modal.on:has(.qq) .card{max-width:380px!important;border:3px solid #ffd23a!important;padding:10px 16px!important}#modal.on:has(.qq) .qq .b{width:100%;margin:8px 0 0!important}`; document.head.appendChild(st); }
+function questShow(){
+  const id=QQ.shift(), chp=STORY[SAVE.story.done], end=!!SAVE.story.pend&&!QQ.length;
+  const no=chp?chp.t.split(' · ')[0]:'', got=chp?chp.need.filter(needDone).length:0, nx=curMission();
+  openModal(`<div class="qq"><i class="gm"></i><h2>${end&&no?no+' 완료!':'퀘스트 완료!'}</h2><div class="dn"><u>✔</u> ${ACH[id]}</div><div class="rw">💰 코인 +30${chp?` · ${no} ${got} / ${chp.need.length}`:''}</div>${end?'':`<div class="nx">다음 퀘스트<b>${nx.tg?'◆ ':''}${nx.text}</b></div>`}<button class="b" id="qok">${end?'이야기 듣기 ▶':'확인'}</button></div>`);
+  chord([523,659,784],.5); $('#qok').onclick=()=>{ closeModal(); if(end) storyShow(); };
+}
+function storyTick(){ if(!started||modalOn||window.__intro!==false) return; if(QQ.length) questShow(); else if(SAVE.story.pend) storyShow(); }
 
 /* =========================================================
    UI 공통
