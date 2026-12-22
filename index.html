@@ -413,7 +413,7 @@ SEATS.forEach(s=>{ s.name=s.type==='bar'?'바 의자':s.type==='piano'?'피아�
 
 /* 플레이어 — 계단실에서 시작 */
 const P0=[3,3];   // 시작 위치: 2층 노위스키 문 앞
-const p={x:P0[0]*TS+TS/2,y:P0[1]*TS+TS/2,path:[],then:null,face:'d',seat:null,walk:0,pose:'stand'};
+const p={x:3.0*TS,y:3.25*TS,path:[],then:null,face:'d',seat:null,walk:0,pose:'stand'};
 const pt=()=>[Math.floor(p.x/TS),Math.floor(p.y/TS)];
 const inb=(x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS;
 
@@ -615,7 +615,6 @@ wall(9,1,10,4,'part',0,0); wall(12,1,13,4,'part',0,0);
   { const em=mat(0x7d7f80,{roughness:.6}); bx(.85,1.0,.06,em,5.4,2.7,3.97,scene,false); bx(.85,1.0,.06,em,6.6,3.2,3.97,scene,false);
     bx(.9,1.9,.08,mat(0x3a3d46),8.45,2.7+1.0,3.96,scene,false); }                              // 계단 맨 위 = 옥상 문 (아직 잠김)
   /* 우산꽂이 · 화분 · 바닥 LP */
-  bx(.45,.55,.45,brass0,3.55,.28,3.6,scene,false);
   { const pot=cyl(.28,.22,.4,mat(0xc9a36b),1.5,.2,1.5,scene,false,14); for(let q=0;q<5;q++){ const lf=new THREE.Mesh(new THREE.SphereGeometry(.32,8,6),mat(0x2f8a3e)); lf.scale.set(1,.25,.7); lf.position.set(1.5+Math.cos(q*1.3)*.2,.75+q*.07,1.5+Math.sin(q*1.3)*.2); lf.rotation.set(Math.sin(q)*.6,q,.4); scene.add(lf); } }
   { const lab=[0xc0392b,0xd9a21b,0xe8e4d8,0x2f6fa8,0xe07a1f]; let k=0; const disc2=(x,y)=>{ const m=new THREE.Mesh(new THREE.CircleGeometry(.5,26),new THREE.MeshBasicMaterial({color:0x141414,side:THREE.DoubleSide})); m.position.set(x,y,1.03); scene.add(m); const l=new THREE.Mesh(new THREE.CircleGeometry(.18,18),new THREE.MeshBasicMaterial({color:lab[(k++)%5]})); l.position.set(x,y,1.04); scene.add(l); };
     [2.3,3.0,3.7].forEach(x=>disc2(x,.55)); for(let x=4.35;x<8.4;x+=.62) disc2(x,-.3*Math.ceil((x-4)/.5)+.55); }          // 바닥(참)과 내려가는 계단 가장자리에 세워 둔 LP
@@ -1605,10 +1604,15 @@ function placeCamera(){ const cp=Math.cos(cam.pitch), ar=camera.aspect, D=cam.di
   const two=cam.tz<4&&cam.tx<9, stair=two||(cam.tz>=33.2&&cam.tz<44&&cam.tx>3&&cam.tx<8);   // 2층 계단 복도 · 1~1.5층 계단
   window.__bb=stair;
   if(window.RAILS&&window.__rb!==stair){ window.__rb=stair; RAILS.forEach(o=>{ if(!o.material) return; if(!o.userData.own){ o.material=o.material.clone(); o.userData.own=1; } o.material.visible=!stair; }); }   // 계단에서는 난간·손잡이를 숨겨요
-  if(!stair){ CUTY.constant=CUTZ.constant=1e6; camera.position.set(cam.tx+Math.sin(cam.yaw)*cp*D,cam.ty+Math.sin(cam.pitch)*D,cam.tz+Math.cos(cam.yaw)*cp*D); camera.lookAt(cam.tx,cam.ty,cam.tz); if(window.STRIP_LBL) STRIP_LBL.forEach(s=>{ s.visible=window.__stripShow!==false; }); return; }
+  /* 시작 화면: 캐릭터 뒤에서 노위스키 입구를 바라봐요. 문으로 들어가면 그대로 이어지고, 계단 쪽으로 가면 고정 카메라로 바뀌어요 */
+  if(window.__intro!==false){ const px=p.x/TS, pz=p.y/TS;
+    if(two&&px<4.8&&pz>2.2){ cam.yaw=Math.PI; CUTY.constant=1e6; CUTZ.normal.set(0,0,1); CUTZ.constant=-1.1; camera.position.set(3.0,gyNow+2.35,-1.0); camera.lookAt(3.0,gyNow+1.3,4); if(window.STRIP_LBL) STRIP_LBL.forEach(s=>{ s.visible=false; }); return; }
+    window.__intro=false; CUTZ.normal.set(0,0,-1);
+    if(two){ window.__hold=true; WARP.style.opacity='1'; setTimeout(()=>{ WARP.style.opacity='0'; },300); } }
+  if(!stair){ CUTY.constant=CUTZ.constant=1e6; camera.position.set(cam.tx+Math.sin(cam.yaw)*cp*D,cam.ty+Math.sin(cam.pitch)*D,cam.tz+Math.cos(cam.yaw)*cp*D); camera.lookAt(cam.tx,cam.ty,cam.tz); const back=cam.tz>=4&&cam.tz<12&&cam.tx<9&&camera.position.z<4.1; CUTZ.normal.set(0,0,back?1:-1); CUTZ.constant=back?-4.05:1e6;   /* 문으로 막 들어왔을 때 복도 벽이 앞을 가리지 않게 */ if(window.STRIP_LBL) STRIP_LBL.forEach(s=>{ s.visible=!back&&window.__stripShow!==false; }); return; }
   /* 계단·복도: 카메라는 북쪽을 보는 방향으로 고정 (화면이 돌지 않고 조이스틱 방향이 늘 같아요) · 벽을 허리 위에서 잘라 위에서 내려다봐요 */
   cam.yaw=0; const d=two?8:7.2, pt=two?1.2:1.0, tx=two?Math.max(3.8,Math.min(6.8,cam.tx)):cam.tx, tz=two?2.4:cam.tz;
-  CUTY.constant=gyNow+(two?2.6:2.4); CUTZ.constant=two?4.05:1e6;
+  CUTY.constant=gyNow+(two?2.6:2.4); CUTZ.normal.set(0,0,-1); CUTZ.constant=two?4.05:1e6;
   camera.position.set(tx,gyNow+.9+d*Math.sin(pt),tz+d*Math.cos(pt)); camera.lookAt(tx,gyNow+.9,tz); if(window.STRIP_LBL) STRIP_LBL.forEach(s=>{ s.visible=false; }); }
 
 /* ── 프레임 그리기 ── */
