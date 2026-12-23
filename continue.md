@@ -16,7 +16,7 @@
 - 확인하지 못한 것은 확인 못 했다고 말해.
 ```
 
-## 지금 상태 (2026-12-22)
+## 지금 상태 (2026-12-23)
 
 - 게임 배포됨: https://nowhisky.vercel.app
 - 발표 파일 올라감: https://bigtony0961-hash.github.io/nowhisky/presentation.html
